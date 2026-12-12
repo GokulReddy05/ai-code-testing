@@ -1,0 +1,20 @@
+{
+  "name": "@testingtool/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The recursive loop: analyze, write tests, run them in Docker, measure, decide; with checkpoints and live events",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@testingtool/analyzer": "*",
+    "@testingtool/core": "*",
+    "@testingtool/generator": "*",
+    "@testingtool/sandbox": "*"
+  }
+}

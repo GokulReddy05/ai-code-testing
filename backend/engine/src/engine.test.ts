@@ -1,0 +1,240 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import type { Coverage, RunEvent } from "@testingtool/core";
+import { QuotaError, type GeneratedTestDraft, type Usage, type WriteTestsInput } from "@testingtool/generator";
+import type { TestCaseResult } from "@testingtool/sandbox";
+import { afterEach, describe, expect, it } from "vitest";
+import { decideStop, looksLikeEsm, RunStore, runEngine, toCommonJs, UnsupportedModuleError, type RoundRun, type TestSession, type TestWriter } from "./index.ts";
+
+const SOURCE = `/** Add two numbers. */
+function add(a, b) {
+  return a + b;
+}
+module.exports = { add };
+`;
+
+/** Scripted test writer: one batch of drafts per call (or an error). */
+class FakeWriter implements TestWriter {
+  readonly model = "fake-model";
+  readonly usage: Usage = { calls: 0, cachedCalls: 0, inputTokens: 0, outputTokens: 0 };
+  readonly inputs: WriteTestsInput[] = [];
+  constructor(private readonly batches: Array<GeneratedTestDraft[] | Error>) {}
+  async writeTests(input: WriteTestsInput) {
+    this.inputs.push(input);
+    const next = this.batches.shift() ?? [];
+    if (next instanceof Error) throw next;
+    this.usage.calls++;
+    this.usage.inputTokens += 100;
+    return next;
+  }
+  dailyCallsRemaining() {
+    return 400 - this.usage.calls;
+  }
+  manifest() {
+    return { model: this.model };
+  }
+}
+
+/** Scripted sandbox: each run reports the next coverage; a test fails if its name contains "fails". */
+class FakeSession implements TestSession {
+  readonly files: string[] = [];
+  prepared = 0;
+  disposed = 0;
+  constructor(
+    private readonly coverages: Coverage[],
+    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean } = {},
+  ) {}
+  async prepare() {
+    if (this.opts.failPrepare) throw new Error("npm install failed");
+    this.prepared++;
+  }
+  async run(file: { path: string; content: string }): Promise<RoundRun> {
+    this.files.push(file.content);
+    const i = this.files.length - 1;
+    const names = [...file.content.matchAll(/it\(("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]!) as string);
+    const cases: TestCaseResult[] = names.map((n) => ({
+      fullTitle: `x ${n}`,
+      title: n,
+      outcome: n.includes("fails") ? "failed" : "passed",
+      durationMs: 1,
+      linesByFile: { "add.js": [3] },
+      ...(n.includes("fails") ? { message: "expected 1 to equal 2", assertion: { expected: "2", actual: "1" } } : {}),
+    }));
+    const coverage = this.coverages[Math.min(i, this.coverages.length - 1)]!;
+    return {
+      reportFound: this.opts.reportFound?.[i] ?? true,
+      cases,
+      coverage,
+      lineStatus: { covered: [2, 3], partial: [], missed: coverage.line >= 100 ? [] : [5] },
+      stderrTail: "",
+    };
+  }
+  async dispose() {
+    this.disposed++;
+  }
+}
+
+const draft = (name: string, body = "assert.strictEqual(mod.add(1, 1), 2);"): GeneratedTestDraft => ({ name, body, targets: ["add"] });
+
+const dirs: string[] = [];
+function runsDir() {
+  const d = mkdtempSync(path.join(tmpdir(), "tt-runs-"));
+  dirs.push(d);
+  return d;
+}
+afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+function engineOpts(writer: TestWriter, session: TestSession, extra: { maxRounds?: number; store?: RunStore; events?: RunEvent[] } = {}) {
+  return {
+    runId: "r1",
+    input: { kind: "paste" as const, fileName: "add.js" },
+    source: SOURCE,
+    targetFile: "add.js",
+    settings: { coverageTarget: 90, maxRounds: extra.maxRounds ?? 6, testKinds: ["unit" as const] },
+    writer,
+    session,
+    ...(extra.store ? { store: extra.store } : {}),
+    onEvent: (e: RunEvent) => extra.events?.push(e),
+  };
+}
+
+describe("the loop", () => {
+  it("runs the six steps per round, in order, and stops when coverage reaches the target", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("adds two numbers")], [draft("adds negatives")]]);
+    const session = new FakeSession([{ line: 60, branch: 50 }, { line: 100, branch: 100 }]);
+    const final = await runEngine(engineOpts(writer, session, { events }));
+
+    expect(final.stop).toEqual({ reason: "coverage-target" });
+    expect(final.history).toEqual([{ line: 60, branch: 50 }, { line: 100, branch: 100 }]);
+    const steps = events.filter((e) => e.type === "step.started").map((e) => (e.type === "step.started" ? `${e.round}:${e.step}` : ""));
+    expect(steps.slice(0, 6)).toEqual(["1:analyze", "1:generate", "1:execute", "1:oracle", "1:measure", "1:decide"]);
+    expect(events[0]!.type).toBe("run.started");
+    expect(events.at(-1)).toMatchObject({ type: "run.stopped", reason: "coverage-target", rounds: 2 });
+    expect(events.map((e) => e.seq)).toEqual(events.map((_, i) => i + 1));
+    expect(session.prepared).toBe(1);
+    expect(session.disposed).toBe(1);
+  });
+
+  it("aims later rounds at the uncovered lines and tells the writer which tests exist", async () => {
+    const writer = new FakeWriter([[draft("adds two numbers")], [draft("adds negatives")]]);
+    await runEngine(engineOpts(writer, new FakeSession([{ line: 60, branch: 50 }, { line: 100, branch: 100 }])));
+    expect(writer.inputs[0]).toMatchObject({ uncoveredLines: [], existingTestNames: [] });
+    expect(writer.inputs[1]).toMatchObject({ uncoveredLines: [5], existingTestNames: ["adds two numbers"] });
+    expect(writer.inputs[0]!.units.map((u) => u.name)).toEqual(["add"]);
+  });
+
+  it("reports each test's outcome, assertion and covered lines", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("adds two numbers"), draft("fails on purpose")]]);
+    await runEngine(engineOpts(writer, new FakeSession([{ line: 100, branch: 100 }]), { events }));
+    const executed = events.find((e) => e.type === "tests.executed");
+    expect(executed?.type === "tests.executed" && executed.results).toEqual([
+      { testId: "t1", outcome: "passed", durationMs: 1, coveredLines: [3] },
+      { testId: "t2", outcome: "failed", durationMs: 1, message: "expected 1 to equal 2", assertion: { expected: "2", actual: "1" }, coveredLines: [3] },
+    ]);
+  });
+
+  it("stops on a plateau: less than 1 point gained for 2 rounds in a row", async () => {
+    const writer = new FakeWriter([[draft("a")], [draft("b")], [draft("c")], [draft("d")]]);
+    const session = new FakeSession([{ line: 50, branch: 40 }, { line: 50.5, branch: 40 }, { line: 50.9, branch: 40.2 }]);
+    const final = await runEngine(engineOpts(writer, session));
+    expect(final.stop?.reason).toBe("plateau");
+    expect(final.history).toHaveLength(3);
+  });
+
+  it("stops at the round limit", async () => {
+    const writer = new FakeWriter([[draft("a")], [draft("b")]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 40, branch: 30 }, { line: 60, branch: 50 }]), { maxRounds: 2 }));
+    expect(final.stop?.reason).toBe("round-limit");
+  });
+
+  it("never puts a test that does not even parse into the file", async () => {
+    const session = new FakeSession([{ line: 100, branch: 100 }]);
+    const final = await runEngine(engineOpts(new FakeWriter([[draft("good"), draft("broken", "assert.strictEqual(mod.add(1, 1), 2")]]), session));
+    expect(final.tests.map((t) => t.name)).toEqual(["good"]);
+    expect(session.files[0]).not.toContain("broken");
+  });
+
+  it("drops a round's new tests when the test file would not load, keeping the earlier ones", async () => {
+    const writer = new FakeWriter([[draft("first")], [draft("second")], [draft("third")]]);
+    const session = new FakeSession([{ line: 40, branch: 30 }, { line: 40, branch: 30 }, { line: 100, branch: 100 }], { reportFound: [true, false, true] });
+    const final = await runEngine(engineOpts(writer, session));
+    expect(final.tests.map((t) => [t.name, t.state])).toEqual([
+      ["first", "active"],
+      ["second", "dropped"],
+      ["third", "active"],
+    ]);
+    expect(session.files[2]).not.toContain("second");
+  });
+
+  it("fails cleanly if the sandbox cannot be prepared", async () => {
+    const events: RunEvent[] = [];
+    const final = await runEngine(engineOpts(new FakeWriter([]), new FakeSession([], { failPrepare: true }), { events }));
+    expect(final.stop?.reason).toBe("error");
+    expect(events.map((e) => e.type)).toEqual(["run.started", "run.failed", "run.stopped"]);
+  });
+});
+
+describe("checkpoints and resuming after the quota runs out", () => {
+  it("stops with 'quota', saves where it was, and resumes from that exact step", async () => {
+    const root = runsDir();
+    const store = new RunStore(root, "r1");
+    const first = await runEngine(
+      engineOpts(new FakeWriter([[draft("a")], new QuotaError("daily cap")]), new FakeSession([{ line: 50, branch: 40 }]), { store }),
+    );
+    expect(first.stop?.reason).toBe("quota");
+    expect(first.next).toEqual({ round: 2, step: "generate" });
+    expect(RunStore.exists(root, "r1")).toBe(true);
+
+    // The next day: load the checkpoint and continue.
+    const saved = store.loadState();
+    const resumed = await runEngine(
+      engineOpts(new FakeWriter([[draft("b")]]), new FakeSession([{ line: 100, branch: 100 }]), { store }),
+      saved,
+    );
+    expect(resumed.stop?.reason).toBe("coverage-target");
+    expect(resumed.tests.map((t) => t.name)).toEqual(["a", "b"]);
+
+    const events = store.readEvents();
+    expect(events.filter((e) => e.type === "run.started")).toHaveLength(1); // no second start
+    expect(events.filter((e) => e.type === "run.stopped").map((e) => (e.type === "run.stopped" ? e.reason : ""))).toEqual(["quota", "coverage-target"]);
+    expect(events.map((e) => e.seq)).toEqual(events.map((_, i) => i + 1)); // sequence continues across the resume
+
+    const manifest = JSON.parse(readFileSync(path.join(store.dir, "manifest.json"), "utf8"));
+    expect(manifest).toMatchObject({ engine: "@testingtool/engine@0.1.0", targetFile: "add.js", generator: { model: "fake-model" } });
+  });
+});
+
+describe("stop rules", () => {
+  const rules = { coverageTarget: 90, maxRounds: 6, plateauRounds: 2, minGain: 1 };
+  it("needs BOTH line and branch coverage at the target", () => {
+    expect(decideStop([{ line: 95, branch: 80 }], rules)).toBeNull();
+    expect(decideStop([{ line: 95, branch: 90 }], rules)).toBe("coverage-target");
+  });
+  it("a gain in either measure keeps the loop going", () => {
+    expect(decideStop([{ line: 50, branch: 40 }, { line: 50, branch: 42 }, { line: 50.2, branch: 42 }], rules)).toBeNull();
+  });
+  it("nothing to decide before the first round", () => expect(decideStop([], rules)).toBeNull());
+});
+
+describe("pasted ES-module code", () => {
+  const esm = `/** Add. */\nexport function add(a, b) {\n  return a + b;\n}\nexport const PI = 3.14;\nconst sq = (x) => x * x;\nexport { sq as square };\nexport default function main() {\n  return 1;\n}\n`;
+
+  it("becomes CommonJS without moving a single line", () => {
+    const cjs = toCommonJs(esm);
+    expect(cjs.split("\n")).toHaveLength(esm.split("\n").length);
+    expect(cjs.split("\n")[2]).toBe("  return a + b;");
+    const mod = { exports: {} as Record<string, unknown> };
+    new Function("module", "exports", cjs)(mod, mod.exports);
+    expect(Object.keys(mod.exports).sort()).toEqual(["PI", "add", "default", "square"]);
+    expect((mod.exports["square"] as (x: number) => number)(3)).toBe(9);
+  });
+
+  it("leaves CommonJS alone and refuses files that import other modules", () => {
+    expect(looksLikeEsm(SOURCE)).toBe(false);
+    expect(toCommonJs(SOURCE)).toBe(SOURCE);
+    expect(() => toCommonJs('import fs from "fs";\nexport const a = 1;')).toThrow(UnsupportedModuleError);
+  });
+});

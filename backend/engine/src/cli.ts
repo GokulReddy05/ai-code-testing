@@ -1,0 +1,207 @@
+/**
+ * Run TestingTool from the terminal.
+ *
+ *   npm run tt -- path/to/file.js [--target 90] [--rounds 6] [--tests 6] [--image node:22-slim]
+ *   npm run tt -- --dir path/to/project --file lib/x.js [--image node:8] [--trust benchmark]
+ *   npm run tt -- --resume <runId>
+ *
+ * Reads GEMINI_API_KEY (and optionally GEMINI_MODEL, GEMINI_DAILY_CALL_LIMIT) from the repo's .env.
+ * Everything about the run is saved in runs/<runId>/.
+ */
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import type { RunEvent, RunInput } from "@testingtool/core";
+import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
+import type { Trust } from "@testingtool/sandbox";
+import { RunStore } from "./checkpoint.ts";
+import { runEngine } from "./engine.ts";
+import { DockerSession, type SessionSource } from "./session.ts";
+import { toCommonJs } from "./to-commonjs.ts";
+
+const REPO = path.resolve(import.meta.dirname, "../../..");
+const RUNS = path.join(REPO, "runs");
+
+interface RunSpec {
+  input: RunInput;
+  targetFile: string;
+  source: string; // as the user wrote it
+  sessionSource: SessionSource;
+  image: string;
+  trust: Trust;
+  coverageTarget: number;
+  maxRounds: number;
+  maxTests: number;
+  readme?: string;
+}
+
+function newRunId(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `run-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${randomBytes(2).toString("hex")}`;
+}
+
+function gitCommit(): string | null {
+  try {
+    return execFileSync("git", ["-C", REPO, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function specFromArgs(): RunSpec | { resume: string } {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      target: { type: "string", default: "90" },
+      rounds: { type: "string", default: "6" },
+      tests: { type: "string", default: "6" },
+      image: { type: "string" },
+      dir: { type: "string" },
+      file: { type: "string" },
+      trust: { type: "string" },
+      resume: { type: "string" },
+    },
+  });
+  if (values.resume) return { resume: values.resume };
+
+  const common = { coverageTarget: Number(values.target), maxRounds: Number(values.rounds), maxTests: Number(values.tests) };
+  if (values.dir) {
+    if (!values.file) throw new Error("--dir needs --file <path inside the project>");
+    const dir = path.resolve(values.dir);
+    const targetFile = values.file.replace(/\\/g, "/");
+    const readmePath = ["README.md", "Readme.md", "readme.md"].map((f) => path.join(dir, f)).find(existsSync);
+    return {
+      ...common,
+      input: { kind: "git", url: `file://${dir}`, filePath: targetFile },
+      targetFile,
+      source: readFileSync(path.join(dir, targetFile), "utf8"),
+      sessionSource: { kind: "dir", dir },
+      image: values.image ?? "node:22-slim",
+      trust: (values.trust as Trust | undefined) ?? "user",
+      ...(readmePath ? { readme: readFileSync(readmePath, "utf8") } : {}),
+    };
+  }
+  const file = positionals[0];
+  if (!file) throw new Error("Usage: npm run tt -- path/to/file.js   (or --dir <project> --file <path>, or --resume <runId>)");
+  const code = readFileSync(path.resolve(file), "utf8");
+  const fileName = path.basename(file);
+  return {
+    ...common,
+    input: { kind: "paste", fileName },
+    targetFile: fileName,
+    source: code,
+    sessionSource: { kind: "paste", fileName, code: toCommonJs(code) },
+    image: values.image ?? "node:22-slim",
+    trust: "user", // pasted code never runs install scripts
+  };
+}
+
+// ── progress printing ────────────────────────────────────────────
+
+const names = new Map<string, string>();
+function print(e: RunEvent) {
+  switch (e.type) {
+    case "run.started":
+      console.log(`\nTestingTool run ${e.runId}: ${e.input.kind === "paste" ? e.input.fileName : e.input.filePath} with ${e.model}`);
+      console.log(`Stops at ${e.settings.coverageTarget}% line and branch coverage, a plateau, or ${e.settings.maxRounds} rounds.\n`);
+      break;
+    case "step.started":
+      if (e.step === "analyze") console.log(`Round ${e.round}`);
+      break;
+    case "tests.generated":
+      for (const t of e.tests) names.set(t.id, t.name);
+      console.log(`  wrote ${e.tests.length} new ${e.tests.length === 1 ? "test" : "tests"}`);
+      break;
+    case "tests.executed": {
+      const passed = e.results.filter((r) => r.outcome === "passed").length;
+      console.log(`  ran ${e.results.length}: ${passed} passed, ${e.results.length - passed} failed`);
+      for (const r of e.results.filter((x) => x.outcome !== "passed")) {
+        console.log(`    ✗ ${names.get(r.testId) ?? r.testId}: ${(r.message ?? "").split("\n")[0]}`);
+      }
+      break;
+    }
+    case "coverage":
+      console.log(`  coverage: ${e.coverage.line}% lines, ${e.coverage.branch}% branches${e.uncoveredLines.length ? ` (never ran: lines ${e.uncoveredLines.join(", ")})` : ""}`);
+      break;
+    case "budget":
+      console.log(`  AI calls this run: ${e.calls}${e.dailyCallsRemaining !== null ? `, ${e.dailyCallsRemaining} left today` : ""}`);
+      break;
+    case "run.failed":
+      console.log(`\nThe run failed: ${e.message}`);
+      break;
+    case "run.stopped":
+      console.log(`\nStopped: ${e.reason} after ${e.rounds} ${e.rounds === 1 ? "round" : "rounds"}, ${e.finalCoverage.line}% lines, ${e.finalCoverage.branch}% branches.`);
+      break;
+    default:
+      break;
+  }
+}
+
+async function main() {
+  const fromArgs = specFromArgs();
+  const envFile = path.join(REPO, ".env");
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+  let runId: string;
+  let spec: RunSpec;
+  let resume;
+  if ("resume" in fromArgs) {
+    runId = fromArgs.resume;
+    if (!RunStore.exists(RUNS, runId)) throw new Error(`No saved run ${runId} in ${RUNS}`);
+    const store = new RunStore(RUNS, runId);
+    spec = JSON.parse(readFileSync(path.join(store.dir, "spec.json"), "utf8")) as RunSpec;
+    resume = store.loadState();
+    console.log(`Resuming ${runId} at round ${resume.next?.round}, step ${resume.next?.step}.`);
+  } else {
+    runId = newRunId();
+    spec = fromArgs;
+  }
+  const store = new RunStore(RUNS, runId);
+  if (!resume) writeFileSync(path.join(store.dir, "spec.json"), JSON.stringify(spec, null, 2));
+
+  const client = new GeminiClient();
+  const model = process.env["GEMINI_MODEL"] || pickFlashLite(await client.listModels());
+  if (!model) throw new Error("No Gemini Flash-Lite or Flash model is available to this API key.");
+  const generator = new Generator({
+    client,
+    model,
+    cacheDir: path.join(REPO, ".cache", "llm"),
+    dailyCallLimit: Number(process.env["GEMINI_DAILY_CALL_LIMIT"] || 400),
+    maxCallsPerRun: 30,
+  });
+
+  const final = await runEngine(
+    {
+      runId,
+      input: spec.input,
+      source: spec.source,
+      targetFile: spec.targetFile,
+      ...(spec.readme !== undefined ? { readme: spec.readme } : {}),
+      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"] },
+      maxTestsPerRound: spec.maxTests,
+      writer: generator,
+      session: new DockerSession({ source: spec.sessionSource, targetFile: spec.targetFile, image: spec.image, trust: spec.trust }),
+      store,
+      onEvent: print,
+      manifestExtras: { image: spec.image, trust: spec.trust, gitCommit: gitCommit() },
+    },
+    resume,
+  );
+
+  console.log(`\nTests (${final.tests.filter((t) => t.state === "active").length} in the suite):`);
+  for (const t of final.tests) {
+    const mark = t.state === "dropped" ? "–" : t.lastOutcome === "passed" ? "✓" : "✗";
+    console.log(`  ${mark} [round ${t.round}] ${t.name}${t.state === "dropped" ? " (dropped: did not load)" : ""}`);
+  }
+  console.log(`\nAI usage: ${generator.usage.calls} calls, ${generator.usage.cachedCalls} from cache, ${generator.usage.inputTokens + generator.usage.outputTokens} tokens.`);
+  console.log(`Saved in ${path.relative(REPO, store.dir)} (checkpoint.json, events.jsonl, manifest.json).`);
+  if (final.stop?.reason === "quota") console.log(`Resume tomorrow with: npm run tt -- --resume ${runId}`);
+}
+
+main().catch((e: unknown) => {
+  console.error(`\n${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+});
