@@ -16,7 +16,7 @@ coverage/
 .nyc_output/
 
 # Run checkpoints and LLM response cache (large, regenerated)
-runs/
+/runs/
 .cache/
 
 # BugsJS checkouts (downloaded subject projects)
@@ -33,3 +33,8 @@ desktop.ini
 
 # Claude Code: personal settings stay local; shared settings.json is committed
 .claude/settings.local.json
+
+# Next.js and Playwright output
+next-env.d.ts
+test-results/
+playwright-report/

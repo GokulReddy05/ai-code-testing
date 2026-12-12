@@ -1,0 +1,35 @@
+{
+  "name": "@testingtool/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TestingTool web UI: paste code, watch the loop, read the verdicts",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "dev:mock": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
+    "@testingtool/core": "*",
+    "@uiw/react-codemirror": "4.25.14",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}

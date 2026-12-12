@@ -14,7 +14,9 @@
       "Bash(docker ps)",
       "Bash(docker ps:*)",
       "Bash(docker images)",
-      "Bash(docker images:*)"
+      "Bash(docker images:*)",
+      "Bash(npm run test:e2e)",
+      "Bash(npm run test:e2e:*)"
     ],
     "deny": [
       "Read(./.env)",

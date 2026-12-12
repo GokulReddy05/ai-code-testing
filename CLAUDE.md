@@ -72,4 +72,7 @@ Model: Gemini Flash-Lite on the free tier (exact id in `.env` → `GEMINI_MODEL`
 
 - `npm test`: all workspace tests (Vitest)
 - `npm run typecheck`: TypeScript across workspaces
+- `npm run dev:web`: the UI at http://localhost:3000 (mock data by default; `NEXT_PUBLIC_DATA=api` for the real API)
+- `npm run test:e2e`: Playwright UI tests on a production build, desktop + phone, mock data
+- `TT_SLOW=1 npx vitest run` in `backend/sandbox`: also runs the Express bug 1 end-to-end check (~2 min)
 - `npm run eval -- --project express`: BugsJS evaluation (see `/run-eval`; available once `backend/eval` exists)

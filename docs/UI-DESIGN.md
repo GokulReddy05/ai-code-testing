@@ -20,6 +20,7 @@ The user approved this design on 2026-12-12. It came from the frontend-design sk
 | `cobalt` | `#2853C2` | The **test** side, test bugs, the main action |
 | `carmine` | `#B0203F` | The **code** side, code bugs |
 | `ochre` | `#8F6400` | `unsure` |
+| `teal` | `#00897B` | **Chart only:** coverage of branches. Added in the build because ink failed the dataviz chroma check as a data series; cobalt + teal passes the validator. |
 
 - Passed tests are shown in `ink` with a check mark. There is no default green.
 - A failed test takes the colour of its verdict, so colour always means **who is at fault**.
@@ -60,7 +61,7 @@ No shadows anywhere.
 │ ┌─────────────────────────────────────┐ │ [x] Unit  [x] API   │
 │ │ 1  export function applyDiscount(   │ │                     │
 │ │ 2    price, pct) {                  │ │ Stop when           │
-│ │      (Monaco, ~70% width,           │ │ coverage ≥ [90] %   │
+│ │      (CodeMirror, ~70% width,       │ │ coverage ≥ [90] %   │
 │ │       full height)                  │ │ or after [6] rounds │
 │ │                                     │ │                     │
 │ └─────────────────────────────────────┘ │ [ Start run ]       │
@@ -143,4 +144,16 @@ No shadows anywhere.
 - Visible keyboard focus. A whole run can be done with the keyboard alone.
 - Respects `prefers-reduced-motion`.
 - The `@axe-core/playwright` scan finds no serious problems.
-- The coverage chart follows the `dataviz` skill, using `cobalt` for lines and `ink` for branches, with the target drawn as a dashed rule.
+- The coverage chart follows the `dataviz` skill:
+  - `cobalt` for lines and `teal` for branches (validated pair)
+  - the target drawn as a solid ink reference line (the skill forbids dashed rules)
+  - a hover tooltip, plus a table for screen readers
+
+## 7. Build notes (Dec 12)
+
+- **Editor: CodeMirror 6 instead of Monaco.**
+  - Monaco downloads itself from a CDN by default, and bundling it locally in Next.js needs web-worker setup. CodeMirror is bundled with the app, works offline, and is lighter.
+  - The editor is monochrome: syntax is shown with weight and italics, because colour only means blame.
+  - `Tab` moves focus out of the editor, so keyboard users can't get trapped inside it.
+- **Tailwind `@source "./runs"`:** automatic class detection skipped the `app/runs/[id]` route folders.
+- **`.gitignore`:** `runs/` became `/runs/`. The old rule also hid `frontend/app/runs/` from git and from Tailwind.

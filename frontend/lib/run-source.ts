@@ -1,0 +1,65 @@
+/**
+ * Where run events come from. Two sources share one interface, picked by NEXT_PUBLIC_DATA:
+ * - "mock" (default): replays the recorded sample run with its real timing (sped up by NEXT_PUBLIC_MOCK_SPEED).
+ * - "api": starts a run on the TestingTool API and listens to its server-sent events.
+ */
+import { isRunEvent, type RunEvent, type RunInput, type RunSettings } from "@testingtool/core";
+import { SAMPLE_RUN } from "@/fixtures/sample-run";
+
+export interface StartRunRequest {
+  input: RunInput;
+  /** The pasted code (only for input.kind === "paste"). */
+  code?: string;
+  settings: RunSettings;
+}
+
+export interface RunSource {
+  readonly kind: "mock" | "api";
+  start(req: StartRunRequest): Promise<string>;
+  /** Calls onEvent for every event of the run, from the first one. Returns a function that stops listening. */
+  subscribe(runId: string, onEvent: (e: RunEvent) => void): () => void;
+}
+
+const MOCK_SPEED = Math.max(0.1, Number(process.env["NEXT_PUBLIC_MOCK_SPEED"] ?? "1") || 1);
+
+export const mockSource: RunSource = {
+  kind: "mock",
+  async start() {
+    return "sample";
+  },
+  subscribe(runId, onEvent) {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const t0 = Date.parse(SAMPLE_RUN[0]!.at);
+    for (const e of SAMPLE_RUN) {
+      const delay = (Date.parse(e.at) - t0) / MOCK_SPEED;
+      timers.push(setTimeout(() => onEvent({ ...e, runId }), delay));
+    }
+    return () => timers.forEach(clearTimeout);
+  },
+};
+
+const API_URL = process.env["NEXT_PUBLIC_API_URL"] ?? "http://127.0.0.1:4000";
+
+export const apiSource: RunSource = {
+  kind: "api",
+  async start(req) {
+    const res = await fetch(`${API_URL}/api/runs`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) throw new Error(`The server refused the run (${res.status}): ${await res.text()}`);
+    const body = (await res.json()) as { runId: string };
+    return body.runId;
+  },
+  subscribe(runId, onEvent) {
+    const es = new EventSource(`${API_URL}/api/runs/${encodeURIComponent(runId)}/events`);
+    es.onmessage = (m: MessageEvent<string>) => {
+      const data: unknown = JSON.parse(m.data);
+      if (isRunEvent(data)) onEvent(data);
+    };
+    return () => es.close();
+  },
+};
+
+export const runSource: RunSource = process.env["NEXT_PUBLIC_DATA"] === "api" ? apiSource : mockSource;

@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Next.js dynamic-route folders like runs/[id] are skipped by automatic detection; list them explicitly. */
+@source "./runs";
+
+/* Design tokens from docs/UI-DESIGN.md. Change the design doc first, then these. */
+@theme {
+  --color-paper: #f4f6f8;
+  --color-ink: #18222d;
+  --color-ink-muted: #4d5a67; /* secondary text, 6.9:1 on paper */
+  --color-rule: #d3dae0;
+  --color-cobalt: #2853c2; /* the test side, test bugs, main action, coverage: lines */
+  --color-carmine: #b0203f; /* the code side, code bugs */
+  --color-ochre: #8f6400; /* unsure */
+  --color-teal: #00897b; /* chart only: coverage: branches (dataviz-validated pair with cobalt) */
+  --color-white: #ffffff;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Type scale: ratio 1.25, base 15px */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-section: 19px;
+  --text-section--line-height: 26px;
+  --text-page: 23px;
+  --text-page--line-height: 30px;
+  --text-verdict: 29px;
+  --text-verdict--line-height: 34px;
+  --text-figure: 36px;
+  --text-figure--line-height: 40px;
+
+  --radius-input: 2px;
+  --radius-panel: 6px;
+
+  --animate-vote-in: vote-in 280ms ease-out both;
+  @keyframes vote-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}
