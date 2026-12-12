@@ -1,4 +1,4 @@
-# Arbiter — UI Design
+# TestingTool — UI Design
 
 The user approved this design on 2026-12-12. It came from the frontend-design skill's planning step. The UI build (Dec 15–17) follows it exactly. Any change goes back through this file first.
 
@@ -54,7 +54,7 @@ No shadows anywhere.
 ### New run: the editor is the main element (LeetCode style)
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│ Arbiter                                   Runs   About        │
+│ TestingTool                                   Runs   About        │
 ├─────────────────────────────────────────┬─────────────────────┤
 │ [Paste code]  [Git repository]          │ Test types          │
 │ ┌─────────────────────────────────────┐ │ [x] Unit  [x] API   │

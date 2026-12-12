@@ -1,9 +1,9 @@
 ---
 name: run-eval
-description: Run or resume the Arbiter BugsJS evaluation (full tool, baselines, ablations) within the Gemini daily quota, and say where the results landed.
+description: Run or resume the TestingTool BugsJS evaluation (full tool, baselines, ablations) within the Gemini daily quota, and say where the results landed.
 ---
 
-# Run the Arbiter evaluation
+# Run the TestingTool evaluation
 
 > Status: `backend/eval` is built on Dec 21–22. Until then, say so and stop; don't improvise a harness.
 

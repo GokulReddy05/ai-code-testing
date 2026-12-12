@@ -1,5 +1,5 @@
 {
-  "name": "arbiter",
+  "name": "testingtool",
   "version": "0.1.0",
   "private": true,
   "description": "Recursive AI test generation with an intent-aware oracle that tells test bugs from code bugs",

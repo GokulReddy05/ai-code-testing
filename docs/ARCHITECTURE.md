@@ -1,8 +1,8 @@
-# Arbiter — Architecture
+# TestingTool — Architecture
 
 ## 1. The big picture
 
-A developer gives Arbiter code (pasted, or a Git URL). Arbiter loops:
+A developer gives TestingTool code (pasted, or a Git URL). TestingTool loops:
 1. AI writes tests.
 2. They run in a Docker sandbox.
 3. Every failing test goes to the **oracle**, which decides whether the test or the code is wrong.

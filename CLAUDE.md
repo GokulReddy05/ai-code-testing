@@ -1,6 +1,6 @@
-# Arbiter
+# TestingTool
 
-Arbiter recursively generates unit and API tests for pasted code or a Git repo, round after round, until a fixed stop rule ends the loop.
+TestingTool recursively generates unit and API tests for pasted code or a Git repo, round after round, until a fixed stop rule ends the loop.
 Its research contribution is an **intent-aware oracle**: when an AI-written test fails, it decides whether the **test** is wrong (repair it) or the **code** is wrong (report a bug, keep the test), using intent extracted *without* seeing the function body.
 Evaluated on real bugs from BugsJS (later BugsInPy) against TestPilot and a no-oracle loop. This is a research-paper project; deadline for system + evaluation is **2026-12-31**.
 

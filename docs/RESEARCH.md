@@ -1,4 +1,4 @@
-# Arbiter — Research Plan
+# TestingTool — Research Plan
 
 ## 1. Problem
 
@@ -15,7 +15,7 @@ An **intent-aware oracle** inside a coverage-driven generation loop. For each fa
 | RQ | Question | Metric |
 |---|---|---|
 | RQ1 | How accurate is the oracle? | precision, recall and F1 for "code bug" |
-| RQ2 | How many real bugs does Arbiter find? | BugsJS bugs detected vs. TestPilot and the no-oracle loop |
+| RQ2 | How many real bugs does TestingTool find? | BugsJS bugs detected vs. TestPilot and the no-oracle loop |
 | RQ3 | Does "repair everything" hide bugs? | bugs lost by the no-oracle loop |
 | RQ4 | Coverage and cost | final line/branch coverage, rounds, calls, tokens, time, stop reasons |
 | RQ5 | Which intent sources matter? | ablation: no JSDoc / no README / body shown to the oracle |
@@ -44,7 +44,7 @@ Every failing test generated on the **buggy** version is also run on the **fixed
 - **Subjects:** a BugsJS subset of about 40 bugs from 3–4 projects, starting with Express. BugsInPy comes later, in the Python phase.
 - **Baselines:**
   - **TestPilot** (githubnext), re-run with the same Gemini model so the comparison is fair.
-  - **No-oracle loop**: Arbiter with the oracle off, so every failure is repaired (CoverUp-style).
+  - **No-oracle loop**: TestingTool with the oracle off, so every failure is repaired (CoverUp-style).
   - Real CoverUp joins with BugsInPy.
 
 ## 7. Model settings
@@ -68,7 +68,7 @@ Everything is recorded in each run's `RunManifest`.
 
 | Configuration | Calls per bug |
 |---|---|
-| Arbiter, full (run 2×) | ~21 × 2 |
+| TestingTool, full (run 2×) | ~21 × 2 |
 | No-oracle loop | ~9 |
 | TestPilot with Gemini | ~10 |
 | RQ5 ablations (oracle only, on the failures already recorded) | ~36 |
@@ -76,7 +76,7 @@ Everything is recorded in each run's `RunManifest`.
 
 - 40 bugs × 97 ≈ **3,900 calls ≈ 29M tokens** (23.4M input, 5.9M output), which is about **8 days** at 500 calls a day.
 - **If the limits are lower, cut in this order:**
-  1. Arbiter runs once instead of twice.
+  1. TestingTool runs once instead of twice.
   2. RQ5 drops to 2 variants.
   3. 30 bugs instead of 40.
 - **Paid backup (Flash-Lite):**
@@ -85,7 +85,7 @@ Everything is recorded in each run's `RunManifest`.
 
 ## 9. Related work (to cite and set apart)
 
-| Work | What it does | How Arbiter differs |
+| Work | What it does | How TestingTool differs |
 |---|---|---|
 | "Design choices made by LLM-based test generators prevent them from finding bugs" (arXiv 2412.14137) | Shows that repair/discard designs hide bugs | Our motivation. We propose and evaluate a fix: classify, then repair or report |
 | "Can we find bugs using LLM-generated oracles?" (arXiv 2410.21136) | Studies whether LLM oracles catch bugs | We classify failures **inside** a coverage loop, using intent extracted without the body |

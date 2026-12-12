@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { assertNever, EVENT_TYPES, isArbiterEvent, type ArbiterEvent } from "./index.ts";
+import { assertNever, EVENT_TYPES, isRunEvent, type RunEvent } from "./index.ts";
 
 const base = { runId: "run-1", at: "2026-12-12T10:00:00.000Z" };
 
 /** A tiny run: one round, one code-bug verdict, then a stop. Every event must type-check. */
-const sampleRun: ArbiterEvent[] = [
+const sampleRun: RunEvent[] = [
   {
     ...base,
     seq: 1,
@@ -48,7 +48,7 @@ const sampleRun: ArbiterEvent[] = [
 ];
 
 /** A UI-style reducer: the switch must handle every type, or assertNever stops compilation. */
-function describeEvent(e: ArbiterEvent): string {
+function describeEvent(e: RunEvent): string {
   switch (e.type) {
     case "run.started": return `started ${e.input.kind}`;
     case "step.started": return `round ${e.round}: ${e.step}`;
@@ -68,7 +68,7 @@ function describeEvent(e: ArbiterEvent): string {
 describe("event contract", () => {
   it("every event in a sample run is recognised and described", () => {
     for (const e of sampleRun) {
-      expect(isArbiterEvent(JSON.parse(JSON.stringify(e)))).toBe(true);
+      expect(isRunEvent(JSON.parse(JSON.stringify(e)))).toBe(true);
     }
     expect(sampleRun.map(describeEvent)).toContain("t1: code-bug");
     expect(describeEvent(sampleRun.at(-1)!)).toBe("stopped: round-limit");
@@ -79,11 +79,11 @@ describe("event contract", () => {
     expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
   });
 
-  it("rejects data that is not an Arbiter event", () => {
-    expect(isArbiterEvent(null)).toBe(false);
-    expect(isArbiterEvent("verdict")).toBe(false);
-    expect(isArbiterEvent({ ...base, seq: 1, type: "made.up" })).toBe(false);
-    expect(isArbiterEvent({ type: "verdict", seq: 1, at: base.at })).toBe(false); // no runId
+  it("rejects data that is not a TestingTool event", () => {
+    expect(isRunEvent(null)).toBe(false);
+    expect(isRunEvent("verdict")).toBe(false);
+    expect(isRunEvent({ ...base, seq: 1, type: "made.up" })).toBe(false);
+    expect(isRunEvent({ type: "verdict", seq: 1, at: base.at })).toBe(false); // no runId
   });
 
   it("lists all 11 event types", () => {

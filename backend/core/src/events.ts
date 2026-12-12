@@ -159,7 +159,7 @@ export interface RunFailedEvent extends EventBase {
   step?: StepName;
 }
 
-export type ArbiterEvent =
+export type RunEvent =
   | RunStartedEvent
   | StepStartedEvent
   | StepFinishedEvent
@@ -172,7 +172,7 @@ export type ArbiterEvent =
   | RunStoppedEvent
   | RunFailedEvent;
 
-export type ArbiterEventType = ArbiterEvent["type"];
+export type RunEventType = RunEvent["type"];
 
 export const EVENT_TYPES = [
   "run.started",
@@ -186,10 +186,10 @@ export const EVENT_TYPES = [
   "budget",
   "run.stopped",
   "run.failed",
-] as const satisfies readonly ArbiterEventType[];
+] as const satisfies readonly RunEventType[];
 
 /** Compile-time check: EVENT_TYPES lists every event type, no more, no less. */
-type _AllListed = Exclude<ArbiterEventType, (typeof EVENT_TYPES)[number]> extends never ? true : never;
+type _AllListed = Exclude<RunEventType, (typeof EVENT_TYPES)[number]> extends never ? true : never;
 const _allListed: _AllListed = true;
 void _allListed;
 
@@ -201,7 +201,7 @@ void _allListed;
  * Both ends compile against these same types, so a full schema check
  * would only repeat what TypeScript already guarantees.
  */
-export function isArbiterEvent(value: unknown): value is ArbiterEvent {
+export function isRunEvent(value: unknown): value is RunEvent {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
