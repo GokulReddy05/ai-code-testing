@@ -1,0 +1,17 @@
+{
+  "name": "@testingtool/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs untrusted code only inside locked-down Docker containers: install, run tests, measure coverage",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@testingtool/core": "*"
+  }
+}

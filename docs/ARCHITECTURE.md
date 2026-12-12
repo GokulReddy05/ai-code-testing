@@ -64,8 +64,29 @@ How it works:
 There is one image per Node version, because BugsJS projects need older Node versions.
 
 Coverage:
-- **c8** (V8 coverage) works with any test runner.
-- **nyc** (Istanbul) is the fallback for Node versions too old for c8.
+- **nyc** (Istanbul) is used for old-Node subjects (BugsJS).
+- **c8** or Vitest's own coverage for modern pasted code.
+
+### Rules learned in the BugsJS trial (Dec 12), implemented in `backend/sandbox`
+1. **Workspaces are Docker volumes, never bind-mounted host folders.**
+   - Why: npm's renames failed with `EACCES` on a Windows/OneDrive bind mount, and OneDrive would also sync `node_modules`.
+   - How: code goes in with `docker cp` and is chowned to `node`. Generated files go in through stdin. Results come out by reading them in a locked container.
+2. **Test reports go to a file inside the container, never to stdout.**
+   - Why: old Mocha exits before a pipe drains, which cut its JSON off at 64 KB.
+3. **Coverage is collected under the subject's Node and reported under Node 22.**
+   - Why: nyc 15's reporter uses syntax Node 8 can't parse.
+   - The report step only reads data files; no project code runs.
+
+**Code map** (`backend/sandbox/src`):
+
+| File | Role |
+|---|---|
+| `policy.ts` | All `docker run` security flags; the only place they exist |
+| `docker.ts` | Runs Docker without a shell; on timeout it kills the container, not just the CLI |
+| `workspace.ts` | Workspace volumes and file transfer |
+| `install.ts` | Dependency install, by trust level |
+| `run-tests.ts` | `runInSandbox`, `runMocha` |
+| `coverage.ts` | nyc collection and the coverage report |
 
 ## 5. Unit tests and API tests
 

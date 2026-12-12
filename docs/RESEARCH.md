@@ -12,13 +12,77 @@ An **intent-aware oracle** inside a coverage-driven generation loop. For each fa
 
 ## 3. Research questions
 
-| RQ | Question | Metric |
+| RQ | Question | Main metric |
 |---|---|---|
-| RQ1 | How accurate is the oracle? | precision, recall and F1 for "code bug" |
-| RQ2 | How many real bugs does TestingTool find? | BugsJS bugs detected vs. TestPilot and the no-oracle loop |
-| RQ3 | Does "repair everything" hide bugs? | bugs lost by the no-oracle loop |
-| RQ4 | Coverage and cost | final line/branch coverage, rounds, calls, tokens, time, stop reasons |
-| RQ5 | Which intent sources matter? | ablation: no JSDoc / no README / body shown to the oracle |
+| RQ1 | How accurate is the oracle? | **MCC** for "code bug" vs. not |
+| RQ2 | How many real bugs does TestingTool find? | **Bugs detected** (number and %) |
+| RQ3 | Does "repair everything" hide bugs? | **Bug-hiding rate** of the no-oracle loop |
+| RQ4 | Test quality and cost | **Mutation score** and coverage of the target file, plus calls and tokens |
+| RQ5 | Which intent sources matter? | **ΔMCC** when each source is removed |
+
+## 3a. Metrics (the exact definitions used in the paper)
+
+**Unit of analysis.**
+- A *verdict* is one failing generated test, together with the oracle's label for it.
+- A *bug* is one BugsJS bug.
+- The truth label comes from comparing the buggy and fixed versions (§4).
+
+### RQ1: Oracle accuracy
+| Metric | Definition | Why |
+|---|---|---|
+| **MCC** (main metric) | Matthews correlation coefficient over code bug vs. not | Failing tests are mostly test bugs, so the classes are very unbalanced. MCC can't be inflated by always guessing the common class. |
+| Precision / recall / F1 (code bug) | `unsure` counts as "not flagged" (§5) | The numbers readers know |
+| Confusion matrix and per-class results | 3 predicted labels (code bug / test bug / unsure) × 2 true classes | Shows what kind of mistakes happen |
+| Abstention rate | share of `unsure` verdicts; we also report precision and recall on decided verdicts only | An honest picture of abstaining |
+| Calibration | Brier score + reliability diagram of the confidence scores | Whether the confidence shown in the UI can be trusted |
+| Vote agreement | share of 3-0 vs. 2-1 votes, and the accuracy of each | Justifies the 3-vote design |
+
+### RQ2: Bug detection
+| Metric | Definition |
+|---|---|
+| **Bugs detected** (main metric) | Bugs with at least one generated test that fails on buggy, passes on fixed, **and was reported as a code bug** |
+| Revealed but not reported | A bug-revealing test existed, but the oracle didn't flag it |
+| Overlap diagram | Which bugs each tool finds: TestingTool, TestPilot, no-oracle |
+| False alarms per bug | Code-bug reports that are not real (the cost to developers) |
+
+### RQ3: Bug hiding
+| Metric | Definition |
+|---|---|
+| **Bug-hiding rate** (main metric) | Bug-revealing tests that the no-oracle loop "repaired" until they pass on the buggy code, so they now assert the buggy behaviour, ÷ all bug-revealing tests generated |
+| Bugs lost | Bugs TestingTool reports but the no-oracle loop ends up hiding |
+
+### RQ4: Test quality and cost
+| Metric | Definition |
+|---|---|
+| Coverage of the target file | line and branch coverage: the final value and the value after each round |
+| **Mutation score** of the target file | Stryker kills ÷ (kills + survivors) on the final suite. It needs no LLM calls. |
+| Coverage per call | area under the coverage-vs-LLM-calls curve |
+| Valid-test rate | generated tests that load and run |
+| Flaky-test rate | tests with different results across 3 re-runs |
+| Cost | LLM calls, input/output tokens, the paid-price $ equivalent, wall-clock time, rounds |
+| Stop reasons | how often each `StopReason` ended a run |
+
+### RQ5: Ablation
+- The change in MCC and F1 against the full oracle when each source is removed: JSDoc, README, OpenAPI.
+- Plus "body visible", which tests whether hiding the function body is really what helps.
+
+### Statistics
+- **Repeats:** results are reported as mean ± standard deviation, with **95% bootstrap confidence intervals** for precision, recall and MCC.
+- **Paired, per-bug comparisons** (every tool runs on the same bugs):
+  - bug detected yes/no: **McNemar's test**
+  - coverage, mutation score and cost: **Wilcoxon signed-rank test** + **Vargha–Delaney Â12** effect size
+- **Many comparisons at once:** Holm correction.
+- **Label check:** about 100 randomly sampled verdicts are labelled by hand by 2 people. We report **Cohen's κ** between them, and the automatic labels' accuracy against the agreed manual labels.
+- **Target:** 3 repeats of TestingTool. The final bug count (about 25–40) and whether to use the paid backup are decided after the Dec 23 trial run.
+
+### Reproducibility package
+- Code, Docker image digests, every `RunManifest` and checkpoint.
+- **The LLM response cache**, so anyone can replay the evaluation without an API key.
+- The scripts that build every table and figure.
+- All archived on Zenodo with a DOI, aiming for the Available and Reusable artifact badges.
+- An arXiv preprint at submission.
+
+`backend/eval` computes all of the above and writes tables (LaTeX + CSV) and figures to `backend/eval/results/report/`.
 
 ## 4. Ground truth (automatic)
 
@@ -27,6 +91,18 @@ Every failing test generated on the **buggy** version is also run on the **fixed
 - fails on both → **test bug**
 - each test is re-run 3× to filter out flaky tests
 - a random sample is checked by hand
+
+### Protocol for each bug (agreed 2026-12-12)
+1. **Code under test:** the buggy version (`Bug-N^`), with the project's own tests **removed**. Otherwise the existing suite (about 99% line coverage on Express) leaves nothing to generate, and the bug-revealing test would be handed to the tool.
+2. **Target:** the file(s) changed by the fix, for example `lib/router/index.js` for Express bug 1. Coverage is measured on the target only.
+3. **Labelling:** after the run, every failing generated test is re-run on the fixed version (`Bug-N-full`), as described above.
+4. **Environment noise:** under the Docker Node image, some of the project's own tests fail on both versions. Express bug 1 has 11 such tests, and BugsJS records the same 11. Generated tests that fail on both versions for environmental reasons count as test bugs. That is the correct verdict, because the test does not reveal the real bug.
+
+### Trial result (Express bug 1, Node 8, Docker, `--network none`)
+- 741 tests in total.
+- 12 fail on the buggy version and 11 on the fixed version.
+- **Exactly one** test fails on buggy and passes on fixed: "OPTIONS should only include each method once" (buggy output `GET,PUT,GET`).
+- Coverage is 98.9% lines and 91.5% branches, against 98.95% / 91.96% in BugsJS.
 
 ## 5. How `unsure` counts in RQ1
 
