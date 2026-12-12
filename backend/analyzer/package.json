@@ -1,0 +1,18 @@
+{
+  "name": "@testingtool/analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finds functions, methods and routes in JS/TS code and builds each one's intent without its body",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@testingtool/core": "*",
+    "typescript-api": "npm:typescript@5.9.3"
+  }
+}

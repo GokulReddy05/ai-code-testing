@@ -88,6 +88,20 @@ Coverage:
 | `run-tests.ts` | `runInSandbox`, `runMocha` |
 | `coverage.ts` | nyc collection and the coverage report |
 
+## 4a. Analyzer (`backend/analyzer`)
+
+- Parses each file with the **TypeScript 5.9 compiler API**, installed as `typescript-api`. TypeScript 7, our type checker, is written in Go and has no JS API.
+- **It reads code as text and never runs it**, so it doesn't need the sandbox.
+- It finds:
+  - top-level functions (ESM and CommonJS)
+  - `obj.name = function` assignments, such as Express's `proto.handle`
+  - public class methods
+  - HTTP routes: `app.get("/path", handler)` and the other HTTP methods
+- Each `Unit` has two views (types in `backend/core/src/units.ts`):
+  - `source`: the full code, JSDoc included. Only the **test writer** sees it.
+  - `intent`: signature, JSDoc (summary, `@param`, `@returns`, `@throws`, other tags), plain comments directly above the unit, and the matching README section. **Never the body.** Only the **oracle** sees it.
+- A test checks every unit, including the real Express router, to make sure no body line leaks into the intent.
+
 ## 5. Unit tests and API tests
 
 - **Unit tests** are written in the project's own framework: Mocha for most BugsJS subjects, Vitest for pasted code.

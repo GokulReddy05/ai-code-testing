@@ -174,6 +174,8 @@ Everything is recorded in each run's `RunManifest`.
 
 ## 10. Threats to validity
 
+- **Thin intent in older projects.** In Express bug 1, `proto.handle` (153 lines) has intent consisting only of its signature and the one-line summary "Dispatch a req, res into the router.", with no `@param` types and no README section. The oracle will often have little to go on in BugsJS, and we expect more `unsure` verdicts there. RQ5 measures exactly this; we also report how much intent each unit has, counted by source.
+
 - Gemini may have seen BugsJS during training (data leakage).
 - The free-tier quota forces a small model and a subset of bugs.
 - A fixed version may be incomplete, which can mislabel a test bug.
