@@ -23,5 +23,8 @@
       "Bash(type .env*)",
       "Bash(git add .env*)"
     ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
   }
 }

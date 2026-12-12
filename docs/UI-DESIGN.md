@@ -1,0 +1,146 @@
+# Arbiter — UI Design
+
+The user approved this design on 2026-12-12. It came from the frontend-design skill's planning step. The UI build (Dec 15–17) follows it exactly. Any change goes back through this file first.
+
+## 1. Brief
+
+- **Subject:** a tool that writes tests for code and, when a test fails, decides who is at fault: the test or the code.
+- **Audience:** developers, plus the examiners and reviewers at the demo.
+- **Main job:** watch the loop work, then trust or question each verdict.
+- **Everyday terms:** diffs, an assertion's "expected vs. received", coverage marks in the editor margin, a judge weighing two sides.
+
+## 2. Tokens (Tailwind v4 `@theme`)
+
+### Colour
+| Token | Hex | Role |
+|---|---|---|
+| `paper` | `#F4F6F8` | Page background (cool grey, not cream) |
+| `ink` | `#18222D` | Text (blue-slate, not a tinted black) |
+| `rule` | `#D3DAE0` | Dividers, outlines |
+| `cobalt` | `#2853C2` | The **test** side, test bugs, the main action |
+| `carmine` | `#B0203F` | The **code** side, code bugs |
+| `ochre` | `#8F6400` | `unsure` |
+
+- Passed tests are shown in `ink` with a check mark. There is no default green.
+- A failed test takes the colour of its verdict, so colour always means **who is at fault**.
+- Every colour must meet WCAG AA contrast on `paper`.
+
+### Type
+- **IBM Plex Sans** for the interface. Numbers use fixed-width digits (`tabular-nums`).
+- **IBM Plex Mono** for code only, never for labels or numbers.
+
+**Scale** (ratio 1.25, base 15px):
+
+| Size | Used for |
+|---|---|
+| 12 | captions |
+| 15 | body |
+| 19 | section headings |
+| 23 | page headings |
+| 29 | verdict word |
+| 36 | coverage number |
+
+### Shape
+| Element | Corner rounding |
+|---|---|
+| inputs | 2px |
+| panels | 6px |
+| the editor | 0 |
+
+No shadows anywhere.
+
+## 3. Screens
+
+### New run: the editor is the main element (LeetCode style)
+```
+┌───────────────────────────────────────────────────────────────┐
+│ Arbiter                                   Runs   About        │
+├─────────────────────────────────────────┬─────────────────────┤
+│ [Paste code]  [Git repository]          │ Test types          │
+│ ┌─────────────────────────────────────┐ │ [x] Unit  [x] API   │
+│ │ 1  export function applyDiscount(   │ │                     │
+│ │ 2    price, pct) {                  │ │ Stop when           │
+│ │      (Monaco, ~70% width,           │ │ coverage ≥ [90] %   │
+│ │       full height)                  │ │ or after [6] rounds │
+│ │                                     │ │                     │
+│ └─────────────────────────────────────┘ │ [ Start run ]       │
+│ File name: pricing.js                   │                     │
+├─────────────────────────────────────────┴─────────────────────┤
+│ Free-tier Gemini: Google may use what you submit to improve   │
+│ its products. Don't paste private or company code.            │
+└───────────────────────────────────────────────────────────────┘
+```
+- **Git repository tab:** URL, branch (optional), file path. The URL is checked before "Start run" is enabled.
+- **Phone width:** the settings move under the editor.
+
+### Live run view
+```
+┌───────────────┬──────────────────────────────────────────────┐
+│ Round 2 of ≤6 │  Coverage   84% lines      71% branches      │
+│               │  ┌───────────────────────────────── 90% ───┐ │
+│ 1 Analyze     │  │      ●───────●                          │ │
+│ 2 Generate    │  │  ●───╯                                  │ │
+│ 3 Execute     │  └─────────────────────────────────────────┘ │
+│ 4 Oracle 0:12 │  Tests (14)                                  │
+│ 5 Measure     │  ✓ applies 10% discount           passed     │
+│ 6 Decide      │  ● rejects negative pct           code bug   │
+│               │  ● rounds to 2 decimals  test bug, repaired  │
+│ Round 1 done  │  ◌ handles NaN                    unsure     │
+│ 41 calls      │  [ View verdicts ]                           │
+└───────────────┴──────────────────────────────────────────────┘
+```
+- The step list is numbered because it really is a sequence.
+- The current step shows a running timer.
+- Finished steps show the time they took.
+- When the run ends, the stop reason replaces the round header, for example "Stopped: coverage reached 90%".
+
+### Verdicts & bug report: the one bold element
+```
+┌──────────────────────────────────────────────────────────────┐
+│ rejects negative pct                                         │
+│                                                              │
+│  The test expects        Intent says            The code did │
+│  throws RangeError  ◀──  "pct must be 0–100;  ──▶  returns   │
+│                          throws otherwise"         105.0     │
+│                                                              │
+│              Code bug                                        │
+│              ▮ ▮ ▯   2 of 3 votes, confidence 0.82           │
+│                                                              │
+│  Evidence: JSDoc @throws RangeError when pct < 0; the code   │
+│  has no bounds check.                                        │
+│  ▸ Test code   ▸ Intent spec   ▸ Function signature          │
+└──────────────────────────────────────────────────────────────┘
+  Bug report (1)                                [ Export Markdown ]
+```
+- The intent column sits in the middle, as the judge.
+- The column at fault gets its colour (`carmine` for code, `cobalt` for test) and a heavier divider line.
+- The other column stays quiet.
+- `unsure` keeps both sides quiet and marks the verdict in `ochre`.
+
+## 4. Principles
+
+1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.
+2. **One moment of motion.** When a verdict comes in, the three votes appear one at a time, then the verdict settles. Nothing else animates on its own. With reduced motion turned on, everything appears at once.
+3. **Text says what happens.**
+   - "Start run" leads to "Run started".
+   - Errors say what went wrong and how to fix it.
+   - An empty verdict list says what to do: "No failing tests yet. Verdicts appear here when a test fails."
+4. **Regions, not a pile of cards.** Dividers and alignment separate the areas. Text is left-aligned. Lines stay under 80 characters.
+
+## 5. Generic defaults rejected
+
+| First instinct | Problem | Chosen instead |
+|---|---|---|
+| Dark IDE theme, neon-green accent | Generic "dark + acid accent" look | Light `paper`, Monaco theme built from the tokens |
+| Red for failed, green for passed | The default, and it doesn't say who is at fault | Failed tests take the verdict's colour, passed is ink with a check |
+| Identical rounded cards with shadows | The "SaaS card kit" | Dividers, three radii chosen by role, no shadows |
+| ALL-CAPS monospace labels | Template chrome | Sentence case, monospace only inside code |
+| `→` on buttons, `·` separators | Template tells | Plain button text, separate fields |
+
+## 6. Quality floor
+
+- Works down to 375px wide with no sideways scrolling.
+- Visible keyboard focus. A whole run can be done with the keyboard alone.
+- Respects `prefers-reduced-motion`.
+- The `@axe-core/playwright` scan finds no serious problems.
+- The coverage chart follows the `dataviz` skill, using `cobalt` for lines and `ink` for branches, with the target drawn as a dashed rule.

@@ -1,0 +1,219 @@
+/**
+ * The event contract: every message a run sends while it works.
+ *
+ * The engine emits these events. The API forwards them over SSE, one JSON
+ * object per message. The UI reads them to draw the live view. The fake-data
+ * fixture used to build the UI is a recorded list of exactly these events,
+ * so switching the UI from mock to the real API changes nothing else.
+ *
+ * Every event shares `runId`, `seq` (1, 2, 3… in send order) and `at`
+ * (ISO time). The `type` field tells TypeScript which shape the rest has.
+ */
+
+// ── Building blocks ────────────────────────────────────────────────
+
+/** The six steps of one round, in order. */
+export const STEPS = ["analyze", "generate", "execute", "oracle", "measure", "decide"] as const;
+export type StepName = (typeof STEPS)[number];
+
+export type TestKind = "unit" | "api";
+
+/** What the oracle decided about one failing test. */
+export type VerdictKind = "code-bug" | "test-bug" | "unsure";
+
+/** Why the loop ended. Only fixed rules end it, never the AI's own judgement. */
+export type StopReason =
+  | "coverage-target" // line AND branch coverage reached the target
+  | "plateau" //         coverage gained < 1 point for 2 rounds in a row
+  | "round-limit" //     the maximum number of rounds was used
+  | "budget" //          the call/token budget for this run was used
+  | "quota" //           the Gemini daily quota ran out; resumable from the checkpoint
+  | "cancelled" //       the user stopped it
+  | "error"; //          something broke; see run.failed
+
+export type RunInput =
+  | { kind: "paste"; fileName: string }
+  | { kind: "git"; url: string; ref?: string; filePath: string };
+
+export interface RunSettings {
+  coverageTarget: number; // percent, e.g. 90
+  maxRounds: number; //      e.g. 6
+  testKinds: TestKind[];
+}
+
+export interface GeneratedTest {
+  id: string;
+  name: string;
+  kind: TestKind;
+  code: string;
+}
+
+export interface TestResult {
+  testId: string;
+  outcome: "passed" | "failed" | "error";
+  message?: string; // assertion message or error output when not passed
+  durationMs: number;
+}
+
+/** One of the oracle's three independent votes. */
+export interface Vote {
+  verdict: VerdictKind;
+  confidence: number; // 0–1
+}
+
+/** Where a piece of intent came from. The function body is never a source. */
+export type IntentSource = "signature" | "name" | "jsdoc" | "comment" | "readme" | "openapi" | "route-doc";
+
+export interface Coverage {
+  line: number; //   percent
+  branch: number; // percent
+}
+
+// ── The events ─────────────────────────────────────────────────────
+
+interface EventBase {
+  runId: string;
+  seq: number;
+  at: string; // ISO 8601
+}
+
+export interface RunStartedEvent extends EventBase {
+  type: "run.started";
+  input: RunInput;
+  settings: RunSettings;
+  model: string; // exact Gemini model id, also in the RunManifest
+}
+
+export interface StepStartedEvent extends EventBase {
+  type: "step.started";
+  round: number;
+  step: StepName;
+}
+
+export interface StepFinishedEvent extends EventBase {
+  type: "step.finished";
+  round: number;
+  step: StepName;
+  durationMs: number;
+}
+
+export interface TestsGeneratedEvent extends EventBase {
+  type: "tests.generated";
+  round: number;
+  tests: GeneratedTest[];
+}
+
+export interface TestsExecutedEvent extends EventBase {
+  type: "tests.executed";
+  round: number;
+  results: TestResult[];
+}
+
+export interface VerdictEvent extends EventBase {
+  type: "verdict";
+  round: number;
+  testId: string;
+  verdict: VerdictKind; // majority of the votes; a 1-1-1 split is "unsure"
+  votes: [Vote, Vote, Vote];
+  confidence: number; //  0–1, average confidence of the winning votes
+  evidence: string; //    plain-language reason
+  intent: { summary: string; sources: IntentSource[] };
+  testExpects: string; // what the test asserted
+  expected: string; //    what the intent says should happen
+  actual: string; //      what the code really did
+}
+
+export interface RepairEvent extends EventBase {
+  type: "repair";
+  round: number;
+  testId: string;
+  attempt: 1 | 2;
+  outcome: "fixed" | "still-failing" | "dropped";
+}
+
+export interface CoverageEvent extends EventBase {
+  type: "coverage";
+  round: number;
+  coverage: Coverage;
+  uncoveredLines: number[];
+}
+
+export interface BudgetEvent extends EventBase {
+  type: "budget";
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  dailyCallsRemaining: number | null; // null when unknown
+}
+
+export interface RunStoppedEvent extends EventBase {
+  type: "run.stopped";
+  reason: StopReason;
+  rounds: number;
+  finalCoverage: Coverage;
+}
+
+export interface RunFailedEvent extends EventBase {
+  type: "run.failed";
+  message: string;
+  step?: StepName;
+}
+
+export type ArbiterEvent =
+  | RunStartedEvent
+  | StepStartedEvent
+  | StepFinishedEvent
+  | TestsGeneratedEvent
+  | TestsExecutedEvent
+  | VerdictEvent
+  | RepairEvent
+  | CoverageEvent
+  | BudgetEvent
+  | RunStoppedEvent
+  | RunFailedEvent;
+
+export type ArbiterEventType = ArbiterEvent["type"];
+
+export const EVENT_TYPES = [
+  "run.started",
+  "step.started",
+  "step.finished",
+  "tests.generated",
+  "tests.executed",
+  "verdict",
+  "repair",
+  "coverage",
+  "budget",
+  "run.stopped",
+  "run.failed",
+] as const satisfies readonly ArbiterEventType[];
+
+/** Compile-time check: EVENT_TYPES lists every event type, no more, no less. */
+type _AllListed = Exclude<ArbiterEventType, (typeof EVENT_TYPES)[number]> extends never ? true : never;
+const _allListed: _AllListed = true;
+void _allListed;
+
+// ── Reading events that arrive as JSON ─────────────────────────────
+
+/**
+ * A light check for data arriving over SSE or from a fixture file.
+ * It confirms the envelope (type, runId, seq, at), not every field.
+ * Both ends compile against these same types, so a full schema check
+ * would only repeat what TypeScript already guarantees.
+ */
+export function isArbiterEvent(value: unknown): value is ArbiterEvent {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v["type"] === "string" &&
+    (EVENT_TYPES as readonly string[]).includes(v["type"]) &&
+    typeof v["runId"] === "string" &&
+    typeof v["seq"] === "number" &&
+    typeof v["at"] === "string"
+  );
+}
+
+/** Use in the `default` branch of a switch over event types: it stops compiling if a type is left unhandled. */
+export function assertNever(x: never): never {
+  throw new Error(`Unhandled event: ${JSON.stringify(x)}`);
+}

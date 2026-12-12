@@ -105,14 +105,38 @@ Every run writes `runs/<id>/manifest.json` with:
 
 The paper's settings table is generated from these manifests.
 
-## 8. Build order
+## 8. Event contract (`backend/core/src/events.ts`)
+
+The engine, the API and the UI all use one set of TypeScript event types.
+
+There are 11 events:
+- `run.started`
+- `step.started` / `step.finished`
+- `tests.generated` / `tests.executed`
+- `verdict` (with all 3 votes, plus intent, expected and actual)
+- `repair`
+- `coverage`
+- `budget`
+- `run.stopped` (with its `StopReason`)
+- `run.failed`
+
+Every event carries `runId`, `seq` and `at`. Over SSE, each event is one JSON message.
+
+The UI reads events from one of two sources, picked by `NEXT_PUBLIC_DATA=mock|api`:
+- **mock:** replays `frontend/fixtures/sample-run.json`, a recorded list of these same events. The UI build and the Playwright tests use this.
+- **api:** the real SSE stream.
+
+Both sources share one interface, so switching is one setting.
+
+## 9. Build order
 
 | Dates | Step |
 |---|---|
-| Dec 12 | repo setup, CLAUDE.md, `.claude/`, docs |
+| Dec 12 | repo setup, CLAUDE.md, `.claude/`, docs, UI design (`docs/UI-DESIGN.md`), event contract |
 | Dec 13–14 | BugsJS trial in Docker (first version of the sandbox) |
-| Dec 15–17 | analyzer, generator + cache + manifest, execute + coverage, stop rules, engine (CLI) |
-| Dec 18–20 | oracle, repair or report branch, API tests |
-| Dec 21–22 | BugsJS harness + trial run (5 bugs) |
-| Dec 23–29 | full evaluation, baselines, ablations; UI built alongside |
-| Dec 30–31 | results tables, freeze, paper outline |
+| Dec 15–17 | UI on fake data: 3 screens, Playwright tests |
+| Dec 18–20 | analyzer, generator + cache + manifest, execute + coverage, stop rules, engine, API (SSE); UI switches to the real API |
+| Dec 21–22 | oracle, repair or report branch, API tests |
+| Dec 23 | BugsJS harness + trial run (5 bugs) |
+| Dec 24–30 | full evaluation, baselines, ablations |
+| Dec 31 | results tables, freeze, paper outline |

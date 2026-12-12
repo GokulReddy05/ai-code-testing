@@ -30,7 +30,10 @@ Only then write it, and afterwards say in plain words what changed.
   - Test runs use `--network none`, CPU/memory/pids/time limits, and receive **no secrets**.
 - **Never read or commit `.env`.** The Gemini key lives only in the API/engine process.
 - Folder layout: `frontend/` for the UI, `backend/<name>` for everything else. No `apps/` or `packages/`.
-- UI is styled with Tailwind v4 utilities, not hand-written CSS.
+- UI work uses the **frontend-design** skill and follows `docs/UI-DESIGN.md` (tokens, wireframes, principles). Change the design doc first, then the code.
+- UI is styled with Tailwind v4 `@theme` tokens and utilities, not hand-written CSS.
+- UI is tested with **Playwright** (`frontend/e2e/`) against mock data, which uses no Gemini quota.
+- Engine, API and UI share the event contract in `backend/core/src/events.ts`. Change the contract there, never ad hoc.
 - The loop never stops because the AI "feels done" — only by the stop rules below.
 
 ## Architecture map
