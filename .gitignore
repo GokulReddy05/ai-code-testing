@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit. Copy .env.example to .env and fill it in yourself.
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+*.tsbuildinfo
+.next/
+
+# Coverage reports (ours and the sandbox's)
+coverage/
+.nyc_output/
+
+# Run checkpoints and LLM response cache (large, regenerated)
+runs/
+.cache/
+
+# BugsJS checkouts (downloaded subject projects)
+backend/eval/subjects/
+
+# Evaluation results ARE committed (paper data) — see backend/eval/results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code: personal settings stay local; shared settings.json is committed
+.claude/settings.local.json

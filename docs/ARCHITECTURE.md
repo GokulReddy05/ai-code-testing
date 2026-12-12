@@ -1,0 +1,118 @@
+# Arbiter — Architecture
+
+## 1. The big picture
+
+A developer gives Arbiter code (pasted, or a Git URL). Arbiter loops:
+1. AI writes tests.
+2. They run in a Docker sandbox.
+3. Every failing test goes to the **oracle**, which decides whether the test or the code is wrong.
+4. Coverage is measured.
+5. A fixed rule decides whether to go again.
+
+```mermaid
+flowchart TD
+    IN[Code: paste / Git URL / BugsJS subject] --> AN[Analyze<br/>units, routes, intent]
+    AN --> GEN[Generate tests<br/>Gemini, temp 0]
+    GEN --> EX[Execute in Docker<br/>--network none]
+    EX --> F{Any failing tests?}
+    F -- no --> ME[Measure coverage<br/>c8 / nyc]
+    F -- yes --> OR[Oracle<br/>intent-aware, 3-vote]
+    OR -- test bug --> RE[Repair test<br/>max 2 tries]
+    RE --> EX
+    OR -- code bug --> BR[Bug report<br/>keep the test]
+    OR -- unsure --> UN[Set aside for review]
+    BR --> ME
+    UN --> ME
+    ME --> D{Stop rule?}
+    D -- "coverage ≥ 90%<br/>plateau 2 rounds<br/>round/token budget" --> OUT[Result: tests, bugs, StopReason, manifest]
+    D -- otherwise --> GEN
+```
+
+## 2. Folder layout
+
+| Folder | Role in the loop |
+|---|---|
+| `backend/core` | Shared types used by every step: `Unit`, `TestCase`, `RoundRecord`, `Verdict`, `StopReason`, `RunManifest` |
+| `backend/analyzer` | **Analyze.** Parses JS/TS with the TypeScript compiler API. Finds functions and Express/Koa/Fastify routes. Builds an intent spec from names, types, JSDoc, README and OpenAPI, **without function bodies**. |
+| `backend/generator` | **Generate / Repair.** Gemini client, prompt templates, on-disk response cache keyed by hash(prompt + settings). |
+| `backend/sandbox` | **Execute / Measure.** Docker runner: installs dependencies, runs tests, collects coverage. The only place user code ever runs. |
+| `backend/oracle` | **Oracle.** Classifies failing tests as test bug, code bug or unsure. The research contribution. |
+| `backend/engine` | **The loop.** A plain TypeScript state machine. Writes a JSON checkpoint after every step and emits progress events. |
+| `backend/api` | Express server for the UI: jobs plus live progress over SSE. Binds to 127.0.0.1 only. |
+| `backend/eval` | BugsJS harness, baselines (TestPilot, no-oracle), ablations, metrics, paper tables. |
+| `frontend/` | Next.js + Tailwind v4: paste code or Git URL, watch rounds live, see verdicts and the bug report. |
+
+## 3. The loop engine: plain loop + JSON checkpoints
+
+We chose a plain TypeScript loop over LangGraph.js:
+- The loop is small and runs in a straight line.
+- The checkpoint JSON doubles as the experiment log for the paper.
+
+How it works:
+- After every step the engine writes `runs/<id>/checkpoint.json`. It holds the current step, all rounds, tests, verdicts, coverage numbers, and calls and tokens used.
+- When the Gemini daily quota runs out, the run stops with `StopReason: quota`. The next day it resumes from the checkpoint.
+- Progress events (`step`, `round`, `verdict`, `coverage`, `stop`) go out through an EventEmitter. The API forwards them to the UI over SSE.
+
+## 4. Docker sandbox
+
+| Phase | Network | Install scripts | Limits | Secrets |
+|---|---|---|---|---|
+| Install (user code) | on | **off** (`npm ci --ignore-scripts`, or `npm install --ignore-scripts` without a lockfile) | non-root user | none |
+| Install (BugsJS subject) | on | allowed (known projects at pinned commits) | non-root user | none |
+| Run tests | **`--network none`** | n/a | CPU, memory, pids, time limit; read-only root, read-write workspace | none |
+
+There is one image per Node version, because BugsJS projects need older Node versions.
+
+Coverage:
+- **c8** (V8 coverage) works with any test runner.
+- **nyc** (Istanbul) is the fallback for Node versions too old for c8.
+
+## 5. Unit tests and API tests
+
+- **Unit tests** are written in the project's own framework: Mocha for most BugsJS subjects, Vitest for pasted code.
+- **API tests** use Supertest against the exported app object, so no real network port is needed. Route docs and OpenAPI specs feed the oracle's intent spec.
+
+## 6. Intent-aware oracle
+
+```mermaid
+flowchart LR
+    S[Signature, names, JSDoc,<br/>README, OpenAPI<br/>NO function body] --> I[Intent spec]
+    I --> P[Predict expected value<br/>from intent only, temp 0]
+    T[Failing test + error/diff] --> C
+    P --> C[Classify ×3<br/>temp 0.7]
+    I --> C
+    C --> V{Majority vote}
+    V --> TB[test bug]
+    V --> CB[code bug]
+    V --> U[unsure<br/>incl. 1-1-1 split]
+```
+
+Steps:
+1. **Blind intent extraction.** The model never sees the implementation, so it can't just accept what the code does now.
+2. **Independent expected value.** The model predicts what the result *should* be for the test's input.
+3. **Classification, 3 samples with a majority vote.** Each sample returns a verdict, a confidence score and evidence.
+
+## 7. Reproducibility: RunManifest
+
+Every run writes `runs/<id>/manifest.json` with:
+- the model id and SDK version
+- temperature, topP, topK, maxOutputTokens and seed (if supported)
+- prompt template hashes
+- the stop-rule values
+- the Docker image digests
+- the date
+- our git commit
+
+The paper's settings table is generated from these manifests.
+
+## 8. Build order
+
+| Dates | Step |
+|---|---|
+| Dec 12 | repo setup, CLAUDE.md, `.claude/`, docs |
+| Dec 13–14 | BugsJS trial in Docker (first version of the sandbox) |
+| Dec 15–17 | analyzer, generator + cache + manifest, execute + coverage, stop rules, engine (CLI) |
+| Dec 18–20 | oracle, repair or report branch, API tests |
+| Dec 21–22 | BugsJS harness + trial run (5 bugs) |
+| Dec 23–29 | full evaluation, baselines, ablations; UI built alongside |
+| Dec 30–31 | results tables, freeze, paper outline |
