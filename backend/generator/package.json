@@ -1,0 +1,22 @@
+{
+  "name": "@testingtool/generator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The single door to Gemini: prompts, structured output, response cache, budget and quota, run manifest",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@google/genai": "3.9.0",
+    "@testingtool/core": "*"
+  },
+  "devDependencies": {
+    "@testingtool/analyzer": "*",
+    "@testingtool/sandbox": "*"
+  }
+}

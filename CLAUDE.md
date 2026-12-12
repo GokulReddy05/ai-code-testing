@@ -66,13 +66,14 @@ Stop when any holds (recorded as `StopReason`):
 | generation, repair, intent extraction, expected-value prediction | 0 | 1 |
 | oracle classification | 0.7 | 3, majority vote (1-1-1 → unsure) |
 
-Model: Gemini Flash-Lite on the free tier (exact id in `.env` → `GEMINI_MODEL`). Every LLM response is cached; re-runs cost 0 calls.
+Model: Gemini Flash-Lite on the free tier, via `models.generateContent` (it keeps `temperature`). Currently `gemini-3.5-flash-lite`, picked automatically unless `GEMINI_MODEL` is set. Every LLM response is cached; re-runs cost 0 calls.
 
 ## Commands
 
 - `npm test`: all workspace tests (Vitest)
 - `npm run typecheck`: TypeScript across workspaces
 - `npm run dev:web`: the UI at http://localhost:3000 (mock data by default; `NEXT_PUBLIC_DATA=api` for the real API)
+- `TT_LIVE=1 npx vitest run src/generator.live.test.ts` in `backend/generator`: one real Gemini call (cached afterwards), and its tests run in Docker
 - `npm run test:e2e`: Playwright UI tests on a production build, desktop + phone, mock data
 - `TT_SLOW=1 npx vitest run` in `backend/sandbox`: also runs the Express bug 1 end-to-end check (~2 min)
 - `npm run eval -- --project express`: BugsJS evaluation (see `/run-eval`; available once `backend/eval` exists)

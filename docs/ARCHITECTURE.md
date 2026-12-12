@@ -102,6 +102,24 @@ Coverage:
   - `intent`: signature, JSDoc (summary, `@param`, `@returns`, `@throws`, other tags), plain comments directly above the unit, and the matching README section. **Never the body.** Only the **oracle** sees it.
 - A test checks every unit, including the real Express router, to make sure no body line leaks into the intent.
 
+## 4a-2. Generator (`backend/generator`)
+
+The single door to Gemini.
+
+- **API:** `models.generateContent` from `@google/genai` 3.9.0, not the newer Interactions API. In the Interactions API `temperature` is deprecated, and our method depends on it.
+- **Settings (fixed, recorded in the manifest):**
+  - write-tests: temperature 0, seed 7, 8192 output tokens
+  - repair-test: temperature 0, seed 7, 2048 output tokens
+- **Structured output:** `responseJsonSchema`. Every reply is validated, with one retry, then `InvalidResponseError`.
+- **Cache:** `.cache/llm/<sha256>.json`, keyed by model + prompt + schema + settings + sample. A cached answer costs 0 calls, and that is what makes demos and evaluations replayable.
+- **Budget:** a per-run call cap (`BudgetError`) and a daily cap counted in Pacific time (`QuotaError`). Per-minute 429s are retried; per-day 429s become a `quota` stop.
+- **Prompts:** `src/prompts/*.ts`. Each file's SHA-256 is in the manifest. The test writer is told to write expectations **from the documented intent, not from the implementation**.
+- **Test format:** bodies run inside `async function () {}` with `assert` (Node) and `mod` (the file under test). `assembleTestFile()` turns them into one CommonJS Mocha file that runs on Node 8 and on Node 22.
+- **First live call (2026-12-12):**
+  - model: `gemini-3.5-flash-lite`
+  - cost: 1 call, 815 input + 335 output tokens
+  - output: 5 tests for `pricing.js`, run in the sandbox: 4 passed, and 1 failed on the planted bug ("throws RangeError if discount percent is below 0")
+
 ## 4b. Per-test coverage and fault localization
 
 - **Per-test lines:** when coverage is on, the sandbox writes a small ES5 hook to `node_modules/.tt/per-test.js` (nyc excludes `node_modules` by default) and loads it with Mocha's `--require`.

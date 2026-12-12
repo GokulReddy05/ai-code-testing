@@ -187,6 +187,12 @@ Everything is recorded in each run's `RunManifest`.
   - full evaluation: about $5 (2.5 Flash-Lite), $15 (3.1) or $22 (3.5)
   - the Batch API costs about half that
 
+### Budget, first measurement (2026-12-12)
+- One write-tests call on a small file used **815 input + 335 output tokens**. The plan assumed about 6,000 + 1,500.
+- Larger BugsJS files will use more, but the token budget is likely conservative.
+- The free tier's real *requests per day* is still the binding limit. It will be measured on the trial run.
+- Model in use: `gemini-3.5-flash-lite`, chosen automatically as the newest Flash-Lite available to the key.
+
 ## 9. Related work (to cite and set apart)
 
 | Work | What it does | How TestingTool differs |
