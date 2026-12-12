@@ -1,7 +1,7 @@
 /**
  * Run TestingTool from the terminal.
  *
- *   npm run tt -- path/to/file.js [--target 90] [--rounds 6] [--tests 6] [--image node:22-slim]
+ *   npm run tt -- path/to/file.js [--target 90] [--rounds 6] [--tests 6] [--image node:22-slim] [--no-intent]
  *   npm run tt -- --dir path/to/project --file lib/x.js [--image node:8] [--trust benchmark]
  *   npm run tt -- --resume <runId>
  *
@@ -34,6 +34,7 @@ interface RunSpec {
   coverageTarget: number;
   maxRounds: number;
   maxTests: number;
+  intentCoverage: boolean;
   readme?: string;
 }
 
@@ -63,11 +64,17 @@ function specFromArgs(): RunSpec | { resume: string } {
       file: { type: "string" },
       trust: { type: "string" },
       resume: { type: "string" },
+      "no-intent": { type: "boolean", default: false },
     },
   });
   if (values.resume) return { resume: values.resume };
 
-  const common = { coverageTarget: Number(values.target), maxRounds: Number(values.rounds), maxTests: Number(values.tests) };
+  const common = {
+    coverageTarget: Number(values.target),
+    maxRounds: Number(values.rounds),
+    maxTests: Number(values.tests),
+    intentCoverage: !values["no-intent"],
+  };
   if (values.dir) {
     if (!values.file) throw new Error("--dir needs --file <path inside the project>");
     const dir = path.resolve(values.dir);
@@ -106,7 +113,9 @@ function print(e: RunEvent) {
   switch (e.type) {
     case "run.started":
       console.log(`\nTestingTool run ${e.runId}: ${e.input.kind === "paste" ? e.input.fileName : e.input.filePath} with ${e.model}`);
-      console.log(`Stops at ${e.settings.coverageTarget}% line and branch coverage, a plateau, or ${e.settings.maxRounds} rounds.\n`);
+      console.log(
+        `Stops at ${e.settings.coverageTarget}% line and branch coverage${e.settings.intentCoverage === false ? "" : " with every documented promise tested"}, a plateau, or ${e.settings.maxRounds} rounds.\n`,
+      );
       break;
     case "step.started":
       if (e.step === "analyze") console.log(`Round ${e.round}`);
@@ -125,6 +134,9 @@ function print(e: RunEvent) {
     }
     case "coverage":
       console.log(`  coverage: ${e.coverage.line}% lines, ${e.coverage.branch}% branches${e.uncoveredLines.length ? ` (never ran: lines ${e.uncoveredLines.join(", ")})` : ""}`);
+      if (e.intent) {
+        console.log(`  documented promises tested: ${e.intent.covered} of ${e.intent.total}${e.intent.open.length ? ` (still open: ${e.intent.open.join(", ")})` : ""}`);
+      }
       break;
     case "budget":
       console.log(`  AI calls this run: ${e.calls}${e.dailyCallsRemaining !== null ? `, ${e.dailyCallsRemaining} left today` : ""}`);
@@ -180,7 +192,7 @@ async function main() {
       source: spec.source,
       targetFile: spec.targetFile,
       ...(spec.readme !== undefined ? { readme: spec.readme } : {}),
-      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"] },
+      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"], intentCoverage: spec.intentCoverage },
       maxTestsPerRound: spec.maxTests,
       writer: generator,
       session: new DockerSession({ source: spec.sessionSource, targetFile: spec.targetFile, image: spec.image, trust: spec.trust }),

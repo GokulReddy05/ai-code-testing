@@ -69,7 +69,7 @@ describe("Generator: cache, budget and quota", () => {
     const client = new FakeClient([reply(okTests)]);
     const dir = cacheDir();
     const g1 = new Generator({ client, model: "m", cacheDir: dir });
-    expect(await g1.writeTests(writeInput)).toEqual([{ ...okTests[0], targets: [] }]);
+    expect(await g1.writeTests(writeInput)).toEqual([{ ...okTests[0], targets: [], checks: [] }]);
     const g2 = new Generator({ client, model: "m", cacheDir: dir }); // a later run, same cache folder
     await g2.writeTests(writeInput);
     expect(client.requests).toHaveLength(1);
@@ -163,7 +163,7 @@ describe("parsing and prompts", () => {
           { name: "old", body: "assert.ok(3)" },
           { name: "", body: "x" },
           { name: "b", body: "  " },
-          { name: "c", body: "assert.ok(4)", targets: ["f", 3] },
+          { name: "c", body: "assert.ok(4)", targets: ["f", 3], checks: ["f#behaviour", "f#behaviour", 1] },
           { name: "d", body: "assert.ok(5)" },
         ],
       },
@@ -171,8 +171,8 @@ describe("parsing and prompts", () => {
       ["old"],
     );
     expect(parsed).toEqual([
-      { name: "a", body: "assert.ok(1)", targets: [] },
-      { name: "c", body: "assert.ok(4)", targets: ["f"] },
+      { name: "a", body: "assert.ok(1)", targets: [], checks: [] },
+      { name: "c", body: "assert.ok(4)", targets: ["f"], checks: ["f#behaviour"] },
     ]);
   });
 
@@ -189,6 +189,13 @@ describe("parsing and prompts", () => {
     expect(p.input).toContain("aim the new tests at them: 9");
     expect(p.input).toContain('"applies a 10% discount"');
     expect(p.input).toContain("Exported names: applyDiscount");
+  });
+
+  it("lists the open documented promises with their ids and asks for both sides of a range", () => {
+    const p = writeTestsPrompt({ ...writeInput, openClauses: [{ id: "applyDiscount#throws-0", unit: "applyDiscount", kind: "throws", text: "applyDiscount throws RangeError: If pct is outside 0–100." }] });
+    expect(p.input).toContain("- [applyDiscount#throws-0] applyDiscount throws RangeError: If pct is outside 0–100.");
+    expect(p.system).toContain("test BOTH sides of it");
+    expect(p.system).toContain('"checks"');
   });
 
   it("assembles generated bodies into a valid CommonJS Mocha file", () => {

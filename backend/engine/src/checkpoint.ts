@@ -7,7 +7,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Coverage, RunEvent, RunInput, RunSettings, StepName, StopReason, Unit } from "@testingtool/core";
+import type { Coverage, IntentClause, RunEvent, RunInput, RunSettings, StepName, StopReason, Unit } from "@testingtool/core";
 import type { LineStatus } from "@testingtool/sandbox";
 
 export interface EngineTest {
@@ -16,6 +16,10 @@ export interface EngineTest {
   body: string;
   round: number;
   targets: string[];
+  /** Promise ids this test claims to check (only known ids are kept). */
+  checks: string[];
+  /** Target-file lines this test ran in its latest run (used to verify its claims). */
+  lastLines?: number[];
   /** active = in the suite; dropped = removed (e.g. it would not even load) */
   state: "active" | "dropped";
   lastOutcome?: "passed" | "failed" | "error";
@@ -30,9 +34,15 @@ export interface EngineState {
   /** Where the loop is: the step to run NEXT. */
   next: { round: number; step: StepName } | null;
   units: Unit[];
+  /** The checklist of documented promises (from the analyzer). */
+  clauses: IntentClause[];
   tests: EngineTest[];
   /** Coverage after each finished round. */
   history: Coverage[];
+  /** Intent coverage (percent) after each finished round, aligned with `history`. */
+  intentHistory: number[];
+  /** Promise ids still unchecked after the latest round. */
+  openClauses: string[];
   lineStatus: LineStatus | null;
   stop: { reason: StopReason; message?: string } | null;
   seq: number;

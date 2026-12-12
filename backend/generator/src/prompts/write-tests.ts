@@ -6,7 +6,7 @@
  * signature), not from what the implementation happens to return. That is what lets
  * a generated test fail on a real bug instead of locking the bug in.
  */
-import type { IntentSpec, Unit } from "@testingtool/core";
+import type { IntentClause, IntentSpec, Unit } from "@testingtool/core";
 
 export const WRITE_TESTS_ID = "write-tests";
 
@@ -21,6 +21,8 @@ export interface WriteTestsInput {
   /** Names already used, so the model doesn't repeat itself. */
   existingTestNames: string[];
   maxTests: number;
+  /** Documented promises that no test checks yet (intent coverage). Omit for code-coverage-only runs. */
+  openClauses?: IntentClause[];
 }
 
 export const WRITE_TESTS_SYSTEM = `You write unit tests for JavaScript and TypeScript code.
@@ -28,7 +30,8 @@ export const WRITE_TESTS_SYSTEM = `You write unit tests for JavaScript and TypeS
 Rules:
 - Each test checks ONE behaviour.
 - Write every expected value from what the code is MEANT to do: its name, documentation, parameter names and types. Do NOT copy whatever the implementation happens to return. If the documentation and the implementation disagree, follow the documentation; a failing test there is useful.
-- Test edge cases the documentation mentions or implies: limits, invalid input, empty input, errors that should be thrown.
+- Test edge cases the documentation mentions or implies: limits, invalid input, empty input, errors that should be thrown. When a promise describes a range ("from 0 to 100", "0 or more"), test BOTH sides of it: a value just below the allowed range and one just above.
+- When you are given a list of documented promises with ids, say in "checks" which promise ids each test checks. Only list a promise if the test really checks it.
 - A test body is plain JavaScript statements that run inside \`async function () { ... }\`.
   Two names are already defined: \`assert\` (Node's built-in assert module) and \`mod\` (the result of require() on the file under test).
   Use assert.strictEqual, assert.deepStrictEqual, assert.throws, assert.rejects. Use \`await\` for promises.
@@ -65,6 +68,9 @@ export function writeTestsPrompt(input: WriteTestsInput): { system: string; inpu
     input.uncoveredLines.length > 0
       ? `These lines have NOT been run by any test yet; aim the new tests at them: ${input.uncoveredLines.join(", ")}.`
       : "No tests exist yet. Start with the main behaviour of each exported function, then its edge cases.",
+    input.openClauses && input.openClauses.length > 0
+      ? `Documented promises that NO test checks yet. Write tests that check them, and put their ids in "checks":\n${input.openClauses.map((c) => `- [${c.id}] ${c.text}`).join("\n")}`
+      : "",
     input.existingTestNames.length > 0 ? `Tests that already exist (do not repeat them): ${input.existingTestNames.map((n) => JSON.stringify(n)).join(", ")}.` : "",
     "",
     `Write at most ${input.maxTests} new tests.`,
@@ -83,6 +89,7 @@ export const WRITE_TESTS_SCHEMA = {
           name: { type: "string", description: "Short name of the behaviour checked" },
           body: { type: "string", description: "Statements inside async function () { ... }, using assert and mod" },
           targets: { type: "array", items: { type: "string" }, description: "Names of the functions this test exercises" },
+          checks: { type: "array", items: { type: "string" }, description: "Ids of the documented promises this test checks" },
         },
         required: ["name", "body"],
       },
@@ -95,6 +102,8 @@ export interface GeneratedTestDraft {
   name: string;
   body: string;
   targets: string[];
+  /** Promise ids the model says this test checks (verified by the engine against the lines the test ran). */
+  checks: string[];
 }
 
 /** Check the reply's shape; drop empty, oversized and duplicate tests. Throws if the shape is wrong. */
@@ -106,7 +115,7 @@ export function parseWriteTests(raw: unknown, maxTests: number, existingNames: r
   const out: GeneratedTestDraft[] = [];
   for (const t of (raw as { tests: unknown[] }).tests) {
     if (!t || typeof t !== "object") continue;
-    const { name, body, targets } = t as { name?: unknown; body?: unknown; targets?: unknown };
+    const { name, body, targets, checks } = t as { name?: unknown; body?: unknown; targets?: unknown; checks?: unknown };
     if (typeof name !== "string" || typeof body !== "string") continue;
     const cleanName = name.trim().slice(0, 200);
     const cleanBody = body.trim();
@@ -116,6 +125,7 @@ export function parseWriteTests(raw: unknown, maxTests: number, existingNames: r
       name: cleanName,
       body: cleanBody,
       targets: Array.isArray(targets) ? targets.filter((x): x is string => typeof x === "string") : [],
+      checks: Array.isArray(checks) ? [...new Set(checks.filter((x): x is string => typeof x === "string"))] : [],
     });
     if (out.length >= maxTests) break;
   }

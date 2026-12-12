@@ -39,6 +39,8 @@ export interface RunSettings {
   coverageTarget: number; // percent, e.g. 90
   maxRounds: number; //      e.g. 6
   testKinds: TestKind[];
+  /** Keep going until every documented promise has a test (default true). False = code coverage only (the ablation). */
+  intentCoverage?: boolean;
 }
 
 export interface GeneratedTest {
@@ -155,6 +157,8 @@ export interface CoverageEvent extends EventBase {
   coveredLines?: number[];
   /** Lines that ran, but at least one of their branches never did. */
   partialLines?: number[];
+  /** Intent coverage: documented promises checked by at least one test that ran the unit. */
+  intent?: { covered: number; total: number; pct: number; open: string[] };
 }
 
 /**

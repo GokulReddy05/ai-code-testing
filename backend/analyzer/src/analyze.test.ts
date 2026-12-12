@@ -237,3 +237,29 @@ describe.skipIf(!existsSync(EXPRESS_ROUTER))("real BugsJS code: Express bug 1, l
 
   it("never puts body code in the intent", () => units.forEach(expectIntentHasNoBody));
 });
+
+describe("intent clauses: the checklist of documented promises", () => {
+  it("lists behaviour, parameters, return value and each documented error", async () => {
+    const { intentClauses } = await import("./index.ts");
+    const clauses = intentClauses(analyzeFile("pricing.js", PRICING));
+    expect(clauses.filter((c) => c.unit === "applyDiscount")).toEqual([
+      { id: "applyDiscount#behaviour", unit: "applyDiscount", kind: "behaviour", text: "applyDiscount: Apply a percentage discount to a price." },
+      { id: "applyDiscount#param-price", unit: "applyDiscount", kind: "param", text: "applyDiscount, parameter price: Price in rupees, must be 0 or more." },
+      { id: "applyDiscount#param-pct", unit: "applyDiscount", kind: "param", text: "applyDiscount, parameter pct: Discount percent, from 0 to 100." },
+      { id: "applyDiscount#returns", unit: "applyDiscount", kind: "returns", text: "applyDiscount returns {number}: The discounted price, rounded to 2 decimals." },
+      { id: "applyDiscount#throws-0", unit: "applyDiscount", kind: "throws", text: "applyDiscount throws RangeError: If pct is outside 0–100." },
+    ]);
+  });
+
+  it("skips helpers that are not exported and units marked private; undocumented exports still need one test", async () => {
+    const { intentClauses } = await import("./index.ts");
+    const units = analyzeFile("lib.js", "/** @private */\nexports.inner = function () { return 1; };\nexports.plain = function (a) { return a; };\nfunction hidden() { return 2; }\n");
+    expect(intentClauses(units).map((c) => c.id)).toEqual(["plain#behaviour"]);
+  });
+
+  it("gives routes a clause from their method, path and comment", async () => {
+    const { intentClauses } = await import("./index.ts");
+    const units = analyzeFile("app.js", '// Returns one user by id.\napp.get("/users/:id", (req, res) => res.json({}));\n');
+    expect(intentClauses(units)).toEqual([{ id: "GET /users/:id#route", unit: "GET /users/:id", kind: "route", text: "GET /users/:id: Returns one user by id." }]);
+  });
+});

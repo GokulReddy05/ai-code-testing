@@ -43,7 +43,7 @@ class FakeSession implements TestSession {
   disposed = 0;
   constructor(
     private readonly coverages: Coverage[],
-    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean } = {},
+    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean; lines?: number[] } = {},
   ) {}
   async prepare() {
     if (this.opts.failPrepare) throw new Error("npm install failed");
@@ -58,7 +58,7 @@ class FakeSession implements TestSession {
       title: n,
       outcome: n.includes("fails") ? "failed" : "passed",
       durationMs: 1,
-      linesByFile: { "add.js": [3] },
+      linesByFile: { "add.js": this.opts.lines ?? [3] },
       ...(n.includes("fails") ? { message: "expected 1 to equal 2", assertion: { expected: "2", actual: "1" } } : {}),
     }));
     const coverage = this.coverages[Math.min(i, this.coverages.length - 1)]!;
@@ -75,7 +75,7 @@ class FakeSession implements TestSession {
   }
 }
 
-const draft = (name: string, body = "assert.strictEqual(mod.add(1, 1), 2);"): GeneratedTestDraft => ({ name, body, targets: ["add"] });
+const draft = (name: string, body = "assert.strictEqual(mod.add(1, 1), 2);", checks = ["add#behaviour"]): GeneratedTestDraft => ({ name, body, targets: ["add"], checks });
 
 const dirs: string[] = [];
 function runsDir() {
@@ -85,13 +85,13 @@ function runsDir() {
 }
 afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 
-function engineOpts(writer: TestWriter, session: TestSession, extra: { maxRounds?: number; store?: RunStore; events?: RunEvent[] } = {}) {
+function engineOpts(writer: TestWriter, session: TestSession, extra: { maxRounds?: number; store?: RunStore; events?: RunEvent[]; intent?: boolean } = {}) {
   return {
     runId: "r1",
     input: { kind: "paste" as const, fileName: "add.js" },
     source: SOURCE,
     targetFile: "add.js",
-    settings: { coverageTarget: 90, maxRounds: extra.maxRounds ?? 6, testKinds: ["unit" as const] },
+    settings: { coverageTarget: 90, maxRounds: extra.maxRounds ?? 6, testKinds: ["unit" as const], ...(extra.intent === false ? { intentCoverage: false } : {}) },
     writer,
     session,
     ...(extra.store ? { store: extra.store } : {}),
@@ -236,5 +236,56 @@ describe("pasted ES-module code", () => {
     expect(looksLikeEsm(SOURCE)).toBe(false);
     expect(toCommonJs(SOURCE)).toBe(SOURCE);
     expect(() => toCommonJs('import fs from "fs";\nexport const a = 1;')).toThrow(UnsupportedModuleError);
+  });
+});
+
+describe("intent coverage: every documented promise needs a test", () => {
+  it("keeps going past 100% code coverage until the open promise is checked", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("adds", undefined, [])], [draft("adds two numbers as documented")]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 100, branch: 100 }]), { events }));
+    expect(final.history).toHaveLength(2); // round 1 had full code coverage but checked no promise
+    expect(final.stop?.reason).toBe("coverage-target");
+    expect(writer.inputs[0]!.openClauses?.map((c) => c.id)).toEqual(["add#behaviour"]);
+    expect(writer.inputs[1]!.openClauses?.map((c) => c.id)).toEqual(["add#behaviour"]);
+    const intents = events.filter((e) => e.type === "coverage").map((e) => (e.type === "coverage" ? e.intent : null));
+    expect(intents).toEqual([
+      { covered: 0, total: 1, pct: 0, open: ["add#behaviour"] },
+      { covered: 1, total: 1, pct: 100, open: [] },
+    ]);
+  });
+
+  it("does not believe a claim from a test that never ran the promised function", async () => {
+    const writer = new FakeWriter([[draft("claims but calls nothing")], [draft("also claims")]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 100, branch: 100 }], { lines: [99] }), { maxRounds: 2 }));
+    expect(final.openClauses).toEqual(["add#behaviour"]);
+    expect(final.stop?.reason).toBe("round-limit");
+  });
+
+  it("ignores promise ids the model made up", async () => {
+    const writer = new FakeWriter([[draft("adds", undefined, ["add#behaviour", "nonsense#throws-9"])]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 100, branch: 100 }])));
+    expect(final.tests[0]!.checks).toEqual(["add#behaviour"]);
+  });
+
+  it("the code-coverage-only ablation stops at 100% code coverage but still records intent coverage", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("adds", undefined, [])]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 100, branch: 100 }]), { events, intent: false }));
+    expect(final.history).toHaveLength(1);
+    expect(final.stop?.reason).toBe("coverage-target");
+    expect(writer.inputs[0]!.openClauses).toBeUndefined(); // the writer is not told about promises
+    expect(events.find((e) => e.type === "coverage")).toMatchObject({ intent: { covered: 0, total: 1 } });
+  });
+
+  it("an intent gain counts as progress for the plateau rule", () => {
+    const rules = { coverageTarget: 90, maxRounds: 6, plateauRounds: 2, minGain: 1, requireIntent: true };
+    const flatCode = [
+      { line: 100, branch: 100, intent: 40 },
+      { line: 100, branch: 100, intent: 60 },
+      { line: 100, branch: 100, intent: 80 },
+    ];
+    expect(decideStop(flatCode, rules)).toBeNull();
+    expect(decideStop(flatCode, { ...rules, requireIntent: false })).toBe("coverage-target");
   });
 });

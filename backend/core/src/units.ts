@@ -49,3 +49,17 @@ export interface Unit {
   source: string;
   intent: IntentSpec;
 }
+
+/**
+ * One documented promise about a unit, e.g. "throws RangeError if pct is outside 0–100".
+ * Intent coverage = the share of these promises that at least one test checks
+ * (and that test must actually run the unit's code, see backend/engine).
+ */
+export interface IntentClause {
+  /** Stable id: "<unit name>#<kind>[-<detail>]", e.g. "applyDiscount#throws-0". */
+  id: string;
+  unit: string;
+  kind: "behaviour" | "param" | "returns" | "throws" | "comment" | "route";
+  /** The promise in plain words, shown to the test writer and in reports. */
+  text: string;
+}

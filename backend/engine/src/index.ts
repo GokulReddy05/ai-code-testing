@@ -1,4 +1,4 @@
-export { initialState, runEngine, type EngineOptions, type TestWriter } from "./engine.ts";
+export { initialState, measureIntent, runEngine, type EngineOptions, type TestWriter } from "./engine.ts";
 export { RunStore, type EngineState, type EngineTest } from "./checkpoint.ts";
 export { DockerSession, type DockerSessionOptions, type RoundRun, type SessionSource, type TestSession } from "./session.ts";
 export { decideStop, DEFAULT_STOP_RULES, type StopRuleSettings } from "./stop-rules.ts";

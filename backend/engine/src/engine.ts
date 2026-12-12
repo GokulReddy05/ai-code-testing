@@ -9,7 +9,7 @@
  * In M2 the oracle step only records failures; the intent-aware oracle arrives in M3.
  */
 import { Script } from "node:vm";
-import { analyzeFile } from "@testingtool/analyzer";
+import { analyzeFile, intentClauses } from "@testingtool/analyzer";
 import { STEPS, type Coverage, type RunEvent, type RunInput, type RunSettings, type StepName, type StopReason, type TestResult } from "@testingtool/core";
 import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type Usage, type WriteTestsInput } from "@testingtool/generator";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
@@ -60,6 +60,30 @@ function nextStep(round: number, step: StepName): { round: number; step: StepNam
   return i < STEPS.length - 1 ? { round, step: STEPS[i + 1]! } : { round: round + 1, step: STEPS[0] };
 }
 
+/**
+ * Intent coverage: a promise counts as checked only if some test that ran CLAIMS it and that
+ * test actually executed at least one line of the promised unit. The model's claim alone is not enough.
+ */
+export function measureIntent(state: EngineState): { covered: number; total: number; pct: number; open: string[] } {
+  const ranges = new Map(state.units.map((u) => [u.name, [u.startLine, u.endLine] as const]));
+  const open: string[] = [];
+  for (const clause of state.clauses) {
+    const range = ranges.get(clause.unit);
+    const checked = state.tests.some(
+      (t) =>
+        t.state === "active" &&
+        (t.lastOutcome === "passed" || t.lastOutcome === "failed") &&
+        t.checks.includes(clause.id) &&
+        range !== undefined &&
+        (t.lastLines ?? []).some((l) => l >= range[0] && l <= range[1]),
+    );
+    if (!checked) open.push(clause.id);
+  }
+  const total = state.clauses.length;
+  const covered = total - open.length;
+  return { covered, total, pct: total === 0 ? 100 : Math.round((covered / total) * 10_000) / 100, open };
+}
+
 export function initialState(opts: Pick<EngineOptions, "runId" | "input" | "settings" | "targetFile">): EngineState {
   return {
     version: 1,
@@ -69,8 +93,11 @@ export function initialState(opts: Pick<EngineOptions, "runId" | "input" | "sett
     targetFile: opts.targetFile,
     next: { round: 1, step: "analyze" },
     units: [],
+    clauses: [],
     tests: [],
     history: [],
+    intentHistory: [],
+    openClauses: [],
     lineStatus: null,
     stop: null,
     seq: 0,
@@ -84,6 +111,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   if (resume) state.stop = null; // a resumed run continues from `next`
   const now = opts.now ?? (() => new Date());
   const maxTests = opts.maxTestsPerRound ?? 6;
+  const useIntent = opts.settings.intentCoverage !== false;
+  const knownClauses = () => new Set(state.clauses.map((c) => c.id));
   let lastRun: RoundRun | null = null;
 
   const emit = (body: Body<RunEvent>) => {
@@ -108,7 +137,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       input: opts.input,
       targetFile: opts.targetFile,
       settings: opts.settings,
-      stopRules: { ...DEFAULT_STOP_RULES, coverageTarget: opts.settings.coverageTarget, maxRounds: opts.settings.maxRounds },
+      stopRules: { ...DEFAULT_STOP_RULES, requireIntent: opts.settings.intentCoverage !== false, coverageTarget: opts.settings.coverageTarget, maxRounds: opts.settings.maxRounds },
       maxTestsPerRound: maxTests,
       generator: opts.writer.manifest(),
       ...opts.manifestExtras,
@@ -135,6 +164,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
         case "analyze": {
           if (state.units.length === 0) {
             state.units = analyzeFile(opts.targetFile, opts.source, opts.readme === undefined ? {} : { readme: opts.readme });
+            state.clauses = intentClauses(state.units);
+            state.openClauses = state.clauses.map((c) => c.id);
           }
           break;
         }
@@ -150,6 +181,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
               uncoveredLines: round === 1 ? [] : uncovered,
               existingTestNames: state.tests.map((t) => t.name),
               maxTests,
+              ...(useIntent ? { openClauses: state.clauses.filter((c) => state.openClauses.includes(c.id)) } : {}),
             });
           } catch (e) {
             if (!(e instanceof InvalidResponseError)) throw e;
@@ -157,7 +189,15 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           }
           const fresh: EngineTest[] = drafts
             .filter((d) => compiles(d.body))
-            .map((d) => ({ id: `t${state.nextTestNumber++}`, name: d.name, body: d.body, round, targets: d.targets, state: "active" as const }));
+            .map((d) => ({
+              id: `t${state.nextTestNumber++}`,
+              name: d.name,
+              body: d.body,
+              round,
+              targets: d.targets,
+              checks: d.checks.filter((id) => knownClauses().has(id)),
+              state: "active" as const,
+            }));
           state.tests.push(...fresh);
           emit({ type: "tests.generated", round, tests: fresh.map((t) => ({ id: t.id, name: t.name, kind: "unit" as const, code: t.body })) });
           break;
@@ -181,6 +221,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
             if (c.assertion !== undefined) r.assertion = c.assertion;
             const lines = c.linesByFile?.[opts.targetFile];
             if (lines) r.coveredLines = lines;
+            t.lastLines = lines ?? [];
             return r;
           });
           // If the whole file failed to load, this round's new tests are the likely cause: drop them.
@@ -197,6 +238,9 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
         case "measure": {
           const coverage: Coverage = lastRun?.coverage ?? state.history.at(-1) ?? { line: 0, branch: 0 };
           state.history.push(coverage);
+          const intent = measureIntent(state);
+          state.intentHistory.push(intent.pct);
+          state.openClauses = intent.open;
           if (lastRun?.lineStatus) state.lineStatus = lastRun.lineStatus;
           const ls = state.lineStatus;
           emit({
@@ -206,6 +250,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
             uncoveredLines: ls?.missed ?? [],
             coveredLines: ls?.covered ?? [],
             partialLines: ls?.partial ?? [],
+            intent,
           });
           break;
         }
@@ -226,11 +271,15 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       state.next = nextStep(round, step);
 
       if (step === "decide") {
-        const reason = decideStop(state.history, {
+        const reason = decideStop(
+          state.history.map((c, i) => ({ ...c, intent: state.intentHistory[i] ?? 100 })),
+          {
           ...DEFAULT_STOP_RULES,
+          requireIntent: useIntent,
           coverageTarget: opts.settings.coverageTarget,
           maxRounds: opts.settings.maxRounds,
-        });
+          },
+        );
         if (reason) {
           state.next = null;
           stop(reason);
