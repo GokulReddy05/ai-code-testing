@@ -13,13 +13,13 @@ describe("run state from the recorded sample run", () => {
   });
 
   it("tracks coverage per round", () => {
-    expect(run.coverage.map((c) => c.line)).toEqual([62, 85, 94]);
+    expect(run.coverage.map((c) => [c.line, c.branch])).toEqual([[60, 50], [100, 75], [100, 100]]);
   });
 
   it("gives every test its final status", () => {
     const status = Object.fromEntries(run.tests.map((t) => [t.id, t.status]));
-    expect(status).toMatchObject({ t1: "passed", t3: "code-bug", t4: "repaired", t8: "unsure", t10: "passed" });
-    expect(run.tests).toHaveLength(10);
+    expect(status).toMatchObject({ t1: "passed", t3: "code-bug", t4: "repaired", t8: "unsure", t11: "passed" });
+    expect(run.tests).toHaveLength(11);
   });
 
   it("lists judged tests and code bugs", () => {
@@ -37,5 +37,32 @@ describe("run state from the recorded sample run", () => {
     expect(md).toContain("# Bug report: pricing.js");
     expect(md).toContain("rejects a negative discount");
     expect(md).toContain("**Actual:** returns 105");
+  });
+
+  it("keeps each failing test's assertion, stack and covered lines", () => {
+    const t4 = run.tests.find((t) => t.id === "t4")!;
+    expect(t4.assertion).toEqual({ expected: "33.34", actual: "33.33" });
+    expect(t4.stack).toContain("pricing.test.js:15");
+    expect(t4.coveredLines).toEqual([9, 10]);
+  });
+
+  it("records the repair history and shows the repaired code", () => {
+    const t4 = run.tests.find((t) => t.id === "t4")!;
+    expect(t4.repairHistory).toHaveLength(1);
+    expect(t4.repairHistory[0]).toMatchObject({ before: expect.stringContaining("33.34"), after: expect.stringContaining("33.33") });
+    expect(t4.code).toContain("toBe(33.33)");
+  });
+
+  it("tracks the latest line status for the editor gutter", () => {
+    expect(run.lineStatus).toEqual({ covered: [9, 10, 18, 23, 24], partial: [], missed: [] });
+    const afterRound1 = reduceAll(SAMPLE_RUN.filter((e) => !("round" in e) || e.round === 1));
+    expect(afterRound1.lineStatus).toEqual({ covered: [9, 10, 18], partial: [], missed: [23, 24] });
+  });
+
+  it("keeps the fault-localization ranking as data (not shown in the UI)", () => {
+    expect(run.localizations.at(-1)?.suspicious).toEqual([
+      { line: 10, score: 0.577 },
+      { line: 9, score: 0.5 },
+    ]);
   });
 });

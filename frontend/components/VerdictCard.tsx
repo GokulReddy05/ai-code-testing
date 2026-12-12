@@ -5,7 +5,7 @@
  * the other side stays quiet. This is the one bold element of the UI.
  */
 import type { VerdictKind } from "@testingtool/core";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { TestState } from "@/lib/run-state";
 
 export const VERDICT_TEXT: Record<VerdictKind, string> = {
@@ -30,7 +30,7 @@ function Side({ label, value, fault, align }: { label: string; value: string; fa
   const isFault = fault !== null;
   const color = fault === "code" ? "border-carmine text-carmine" : fault === "test" ? "border-cobalt text-cobalt" : "border-rule text-ink";
   return (
-    <div className={`flex flex-col gap-1 ${align === "right" ? "sm:text-right" : ""} ${isFault ? "border-t-4" : "border-t"} ${color} pt-3`}>
+    <div className={`flex flex-col gap-1 ${align === "right" ? "@lg:text-right" : ""} ${isFault ? "border-t-4" : "border-t"} ${color} pt-3`}>
       <span className="text-ink-muted">{label}</span>
       <span className={`font-mono text-[15px] ${isFault ? "font-medium" : "text-ink"}`}>{value}</span>
       {isFault && <span className="sr-only">(at fault)</span>}
@@ -38,20 +38,20 @@ function Side({ label, value, fault, align }: { label: string; value: string; fa
   );
 }
 
-export function VerdictCard({ test }: { test: TestState }) {
+export function VerdictCard({ test, children }: { test: TestState; children?: ReactNode }) {
   const v = test.verdict!;
   const [open, setOpen] = useState<"code" | "intent" | null>(null);
   const majority = v.votes.filter((x) => x.verdict === v.verdict).length;
 
   return (
-    <article aria-labelledby={`verdict-${test.id}`} data-testid={`verdict-${test.id}`} data-verdict={v.verdict} className="flex flex-col gap-5 rounded-panel border border-rule bg-white p-5 sm:p-6">
-      <h3 id={`verdict-${test.id}`} className="text-section font-medium">
+    <article aria-labelledby={`verdict-title-${test.id}`} id={`verdict-${test.id}`} data-testid={`verdict-${test.id}`} data-verdict={v.verdict} className="@container flex scroll-mt-4 flex-col gap-5 rounded-panel border border-rule bg-white p-5">
+      <h3 id={`verdict-title-${test.id}`} className="text-section font-medium">
         {test.name}
       </h3>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_1.2fr_1fr] sm:items-start">
+      <div className="grid gap-4 @lg:grid-cols-[1fr_1.2fr_1fr] @lg:items-start">
         <Side label="The test expects" value={v.testExpects} fault={v.verdict === "test-bug" ? "test" : null} align="left" />
-        <div className="flex flex-col gap-1 border-t border-ink pt-3 sm:px-2 sm:text-center">
+        <div className="flex flex-col gap-1 border-t border-ink pt-3 @lg:px-2 @lg:text-center">
           <span className="text-ink-muted">Intent says</span>
           <span className="text-ink">“{v.intent.summary}”</span>
           <span className="text-caption text-ink-muted">
@@ -92,6 +92,8 @@ export function VerdictCard({ test }: { test: TestState }) {
         {v.evidence}
       </p>
 
+      {children}
+
       <div className="flex flex-wrap gap-4 border-t border-rule pt-3">
         <button className="text-cobalt underline-offset-4 hover:underline" aria-expanded={open === "code"} onClick={() => setOpen(open === "code" ? null : "code")}>
           {open === "code" ? "Hide test code" : "Show test code"}
@@ -100,8 +102,8 @@ export function VerdictCard({ test }: { test: TestState }) {
           {open === "intent" ? "Hide failure output" : "Show failure output"}
         </button>
       </div>
-      {open === "code" && <pre className="overflow-x-auto bg-paper p-3 font-mono text-[13px]">{test.code}</pre>}
-      {open === "intent" && <pre className="overflow-x-auto whitespace-pre-wrap bg-paper p-3 font-mono text-[13px]">{test.message ?? "No output recorded."}</pre>}
+      {open === "code" && <pre tabIndex={0} aria-label="Test code" className="overflow-x-auto bg-paper p-3 font-mono text-[13px]">{test.code}</pre>}
+      {open === "intent" && <pre tabIndex={0} aria-label="Failure output" className="overflow-x-auto whitespace-pre-wrap bg-paper p-3 font-mono text-[13px]">{test.message ?? "No output recorded."}</pre>}
     </article>
   );
 }

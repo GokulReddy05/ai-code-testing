@@ -28,3 +28,4 @@ export function bugReportMarkdown(run: RunState): string {
   });
   return lines.join("\n");
 }
+

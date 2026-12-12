@@ -58,6 +58,7 @@ function describeEvent(e: RunEvent): string {
     case "verdict": return `${e.testId}: ${e.verdict}`;
     case "repair": return `repair ${e.attempt}: ${e.outcome}`;
     case "coverage": return `${e.coverage.line}% lines`;
+    case "localization": return `suspect line ${e.suspicious[0]?.line ?? "none"}`;
     case "budget": return `${e.calls} calls`;
     case "run.stopped": return `stopped: ${e.reason}`;
     case "run.failed": return `failed: ${e.message}`;
@@ -86,7 +87,13 @@ describe("event contract", () => {
     expect(isRunEvent({ type: "verdict", seq: 1, at: base.at })).toBe(false); // no runId
   });
 
-  it("lists all 11 event types", () => {
-    expect(EVENT_TYPES).toHaveLength(11);
+  it("lists all 12 event types", () => {
+    expect(EVENT_TYPES).toHaveLength(12);
+  });
+
+  it("accepts the localization event and the new optional fields", () => {
+    const loc: RunEvent = { ...base, seq: 10, type: "localization", round: 1, testIds: ["t1"], method: "ochiai", suspicious: [{ line: 10, score: 0.707 }] };
+    expect(isRunEvent(loc)).toBe(true);
+    expect(describeEvent(loc)).toBe("suspect line 10");
   });
 });

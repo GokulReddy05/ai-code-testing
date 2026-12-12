@@ -118,6 +118,56 @@ No shadows anywhere.
 - The other column stays quiet.
 - `unsure` keeps both sides quiet and marks the verdict in `ochre`.
 
+## 3a. Workspace revision (2026-12-12, after the user's first look)
+
+The user's feedback after opening the first version:
+- **Don't leave the code** when a run starts.
+- **Show the generated tests.**
+- **Show where it went wrong.**
+
+The three screens become **one LeetCode-style workspace at `/`**. The run lives in the query string (`/?run=…`), so starting one never navigates away.
+
+```
+┌──────────────────────────────────────┬───────────────────────────────┐
+│ [Paste code] [Git repository]  [Start run] │ Stopped: coverage reached target │
+│ ┌──────────────────────────────────┐ │ [Progress] [Tests] [Bugs]     │
+│ │▮ 9  if (pct > 100) throw …   ◆2  │ │ ─────────────────────────────  │
+│ │▮10  return Math.round(…)     ◆1  │ │ Tests › rounds to 2 decimals  │
+│ │▮18  return items.reduce(…)       │ │ Expected (test)  Actual       │
+│ │◧23  if (amount < 0) return …     │ │ 33.34            33.33        │
+│ │▯24  return "₹" + …               │ │ Repair 1: fixed               │
+│ └──────────────────────────────────┘ │ - toBe(33.34)  + toBe(33.33)  │
+│ ▮ ran  ◧ a branch didn't  ▯ never ran │ [Highlight covered lines]     │
+│ ◆ most suspicious                    │                               │
+└──────────────────────────────────────┴───────────────────────────────┘
+```
+
+**Left: the editor stays.**
+- It is read-only during a run. "Edit code" leaves the run and returns to editing.
+- **Gutter coverage** is shown by shape, not colour: solid bar = ran; half bar = ran, but a branch didn't; outline = never ran.
+- **Suspicious lines** get a carmine ◆ with the rank number and a faint carmine line tint. Carmine is the code side.
+- **The selected test's lines** get a faint cobalt tint. Cobalt is the test side.
+- **A focused line** (clicked in Bugs) is scrolled into view and gets a stronger left rule.
+
+**Right: the panel.**
+- **Before a run:** settings and the privacy note.
+- **During and after a run:** tabs.
+  - **Progress:** the timeline, the chart, calls and tokens.
+  - **Tests:** grouped by round. Opening one shows its code, expected vs. actual, a collapsed stack trace, the verdict, the repair history before and after, and "Highlight covered lines".
+  - **Bugs:** the verdict face-offs. Code bugs also list the **most suspicious lines** (Ochiai), with a plain note that a missing check shows up as the lines around it.
+
+**Copy:**
+- The UI says "most suspicious lines", never "the bug is here".
+- Expected and actual stay neutral (ink) until a verdict assigns blame.
+
+### Removed, and the UI is frozen (2026-12-12, late)
+- The user found two features unwanted, and both are removed:
+  - "highlight covered lines" (the cobalt line tint)
+  - the suspicious-line ◆ markers and lists (Ochiai)
+- Fault localization stays in the backend only, as evaluation data.
+- **The UI is frozen.** The only UI work left is switching it from the recorded run to the real API (`NEXT_PUBLIC_DATA=api`).
+- The time goes into the research core: generator, oracle, loop, and BugsJS results.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

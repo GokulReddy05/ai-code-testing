@@ -18,10 +18,19 @@ export interface FileCoverage {
   functions: Count;
 }
 
+/** Each line's state, for the editor gutter and for aiming the next round. */
+export interface LineStatus {
+  covered: number[]; // ran, and so did every branch starting on it
+  partial: number[]; // ran, but at least one branch on it never did
+  missed: number[]; //  never ran
+}
+
 export interface CoverageReport {
   total: FileCoverage;
   /** Per file, keyed by path relative to the project root, e.g. "lib/router/index.js". */
   files: Record<string, FileCoverage>;
+  /** Per file, which lines are covered, partial or missed. */
+  lineStatus: Record<string, LineStatus>;
 }
 
 /** The short form used in events and stop rules. */
@@ -56,12 +65,57 @@ export async function buildCoverageReport(ws: Workspace): Promise<CoverageReport
       "--report-dir",
       `${WORKDIR}/${COVERAGE_DIR}`,
       "--reporter=json-summary",
+      "--reporter=json",
     ]),
     { timeoutMs: 120_000, containerName: name },
   );
   if (r.exitCode !== 0) return null;
-  const json = await readFile(ws, `${COVERAGE_DIR}/coverage-summary.json`);
-  return json === null ? null : parseCoverageSummary(json);
+  const summary = await readFile(ws, `${COVERAGE_DIR}/coverage-summary.json`);
+  if (summary === null) return null;
+  const final = await readFile(ws, `${COVERAGE_DIR}/coverage-final.json`);
+  return { ...parseCoverageSummary(summary), lineStatus: final === null ? {} : parseLineStatus(final) };
+}
+
+interface Loc {
+  start: { line: number };
+}
+type RawFinal = Record<
+  string,
+  {
+    statementMap: Record<string, Loc>;
+    s: Record<string, number>;
+    branchMap: Record<string, { loc?: Loc; locations?: Loc[] }>;
+    b: Record<string, number[]>;
+  }
+>;
+
+/** Turn nyc's coverage-final.json into covered / partial / missed lines per file. Exported for unit tests. */
+export function parseLineStatus(json: string): Record<string, LineStatus> {
+  const raw = JSON.parse(json) as RawFinal;
+  const out: Record<string, LineStatus> = {};
+  for (const [key, file] of Object.entries(raw)) {
+    const ran = new Set<number>();
+    const all = new Set<number>();
+    for (const [id, loc] of Object.entries(file.statementMap)) {
+      all.add(loc.start.line);
+      if ((file.s[id] ?? 0) > 0) ran.add(loc.start.line);
+    }
+    const partial = new Set<number>();
+    for (const [id, branch] of Object.entries(file.branchMap)) {
+      (file.b[id] ?? []).forEach((hits, i) => {
+        if (hits > 0) return;
+        const line = branch.locations?.[i]?.start.line ?? branch.loc?.start.line;
+        if (line !== undefined && ran.has(line)) partial.add(line);
+      });
+    }
+    const sorted = (s: Iterable<number>) => [...s].sort((a, b) => a - b);
+    out[key.replace(/\\/g, "/").replace(new RegExp(`^${WORKDIR}/`), "")] = {
+      covered: sorted([...ran].filter((l) => !partial.has(l))),
+      partial: sorted(partial),
+      missed: sorted([...all].filter((l) => !ran.has(l))),
+    };
+  }
+  return out;
 }
 
 interface RawCount {
@@ -76,7 +130,7 @@ function count(c: RawCount): Count {
 }
 
 /** Parse nyc's coverage-summary.json. Exported for unit tests. */
-export function parseCoverageSummary(json: string): CoverageReport {
+export function parseCoverageSummary(json: string): Omit<CoverageReport, "lineStatus"> {
   const raw = JSON.parse(json) as RawSummary;
   const toFile = (e: RawSummary[string]): FileCoverage => ({
     lines: count(e.lines),

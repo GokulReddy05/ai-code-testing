@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* Next.js dynamic-route folders like runs/[id] are skipped by automatic detection; list them explicitly. */
-@source "./runs";
-
 /* Design tokens from docs/UI-DESIGN.md. Change the design doc first, then these. */
 @theme {
   --color-paper: #f4f6f8;

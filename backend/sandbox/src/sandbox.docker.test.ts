@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ochiai, rankOfFirst } from "@testingtool/core";
 import {
   createWorkspace,
   disposeWorkspace,
@@ -108,7 +109,8 @@ describe.skipIf(!DOCKER)("sandbox guarantees (real Docker)", () => {
     beforeAll(async () => {
       ws = await workspaceWith(OLD_NODE, {
         "package.json": JSON.stringify({ name: "fixture", version: "1.0.0", devDependencies: { mocha: "5.2.0" } }),
-        "math.js": "exports.sign = function (n) {\n  if (n < 0) return -1;\n  return 1;\n};\nexports.unused = function () {\n  return 0;\n};\n",
+        // line 1-4: sign, line 5: abs, line 6-8: unused
+        "math.js": "exports.sign = function (n) {\n  if (n < 0) return -1;\n  return 1;\n};\nexports.abs = function (n) { return n < 0 ? -n : n; };\nexports.unused = function () {\n  return 0;\n};\n",
       });
       const many = Array.from({ length: 1500 }, (_, i) => `  it('case ${i} ${"padding ".repeat(6)}', function () {});`).join("\n");
       await writeFiles(ws, {
@@ -118,6 +120,7 @@ describe.skipIf(!DOCKER)("sandbox guarantees (real Docker)", () => {
           "describe('sign', function () {",
           "  it('is 1 for positives', function () { assert.strictEqual(m.sign(5), 1); });",
           "  it('deliberately fails', function () { assert.strictEqual(m.sign(5), 2); });",
+          "  it('abs of 4 is 4', function () { assert.strictEqual(m.abs(4), 4); });",
           "});",
           "describe('bulk', function () {",
           many,
@@ -131,8 +134,8 @@ describe.skipIf(!DOCKER)("sandbox guarantees (real Docker)", () => {
     it("reads a report far larger than 64 KB completely", async () => {
       const run = await runMocha(ws, { mochaArgs: ["test/"] });
       expect(run.reportFound).toBe(true);
-      expect(run.stats).toMatchObject({ tests: 1502, passes: 1501, failures: 1 });
-      expect(run.cases).toHaveLength(1502);
+      expect(run.stats).toMatchObject({ tests: 1503, passes: 1502, failures: 1 });
+      expect(run.cases).toHaveLength(1503);
       expect(run.cases.find((c) => c.outcome === "failed")).toMatchObject({ title: "deliberately fails" });
     });
 
@@ -140,8 +143,23 @@ describe.skipIf(!DOCKER)("sandbox guarantees (real Docker)", () => {
       const run = await runMocha(ws, { mochaArgs: ["test/"], coverage: { include: ["math.js"] } });
       expect(run.coverage).not.toBeNull();
       const file = run.coverage!.files["math.js"]!;
-      expect(file.branches).toMatchObject({ covered: 1, total: 2, pct: 50 }); // only the positive branch runs
-      expect(file.functions).toMatchObject({ covered: 1, total: 2 }); //          `unused` never runs
+      expect(file.branches).toMatchObject({ covered: 2, total: 4, pct: 50 }); // only the non-negative side of each check runs
+      expect(file.functions).toMatchObject({ covered: 2, total: 3 }); //          `unused` never runs
+    });
+
+    it("records which lines each test ran, line status, and assertion details", async () => {
+      const run = await runMocha(ws, { mochaArgs: ["test/"], coverage: { include: ["math.js"] } });
+      const lines = (title: string) => run.cases.find((c) => c.title === title)?.linesByFile?.["math.js"];
+      expect(lines("is 1 for positives")).toEqual([2, 3]); // sign's body only
+      expect(lines("abs of 4 is 4")).toEqual([5]); //           abs only: different tests, different lines
+      expect(run.coverage!.lineStatus["math.js"]).toEqual({
+        covered: [1, 3, 6],
+        partial: [2, 5], // ran, but the n < 0 side never did
+        missed: [7],
+      });
+      const failed = run.cases.find((c) => c.title === "deliberately fails")!;
+      expect(failed.assertion).toEqual({ expected: "2", actual: "1" });
+      expect(failed.stack).toContain("sign.test.js");
     });
   });
 });
@@ -168,5 +186,36 @@ describe.skipIf(!DOCKER || !SLOW)("BugsJS Express bug 1 end to end (TT_SLOW=1)",
     expect([...fb].filter((t) => !ff.has(t))).toEqual(["OPTIONS should only include each method once"]);
     expect([...ff].filter((t) => !fb.has(t))).toEqual([]);
     expect(fixed.coverage?.total.lines.pct).toBeGreaterThan(98);
+
+    // Fault localization: which lines of lib/router/index.js does Ochiai blame,
+    // and where do the lines the developers actually changed land?
+    const target = "lib/router/index.js";
+    const revealing = new Set([...fb].filter((t) => !ff.has(t))); // fail on buggy, pass on fixed
+    const spectra = buggy.cases
+      .filter((c) => c.outcome === "passed" || revealing.has(c.fullTitle))
+      .map((c) => ({ failed: revealing.has(c.fullTitle), coveredLines: c.linesByFile?.[target] ?? [] }));
+    const ranking = ochiai(spectra, 20);
+    const faulty = changedLines(path.join(SUBJECTS, "express"), "Bug-1-test", "Bug-1-full", target);
+    const rank = rankOfFirst(ranking, faulty);
+    console.log(`[localization] Express bug 1: fixed lines ${faulty.join(",")}; top 5 ${JSON.stringify(ranking.slice(0, 5))}; rank of first fixed line: ${rank}`);
+    expect(ranking.length).toBeGreaterThan(0);
+    expect(faulty.length).toBeGreaterThan(0);
   });
 });
+
+/** Lines of `file` (in the `from` version) that the fix touched, from `git diff -U0`. Pure insertions count the lines around them. */
+function changedLines(repo: string, from: string, to: string, file: string): number[] {
+  const diff = execFileSync("git", ["-C", repo, "diff", "-U0", from, to, "--", file], { encoding: "utf8" });
+  const lines = new Set<number>();
+  for (const m of diff.matchAll(/^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/gm)) {
+    const start = Number(m[1]);
+    const count = m[2] === undefined ? 1 : Number(m[2]);
+    if (count === 0) {
+      lines.add(start); // inserted after this line
+      lines.add(start + 1);
+    } else {
+      for (let l = start; l < start + count; l++) lines.add(l);
+    }
+  }
+  return [...lines].sort((a, b) => a - b);
+}

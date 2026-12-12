@@ -102,6 +102,17 @@ Coverage:
   - `intent`: signature, JSDoc (summary, `@param`, `@returns`, `@throws`, other tags), plain comments directly above the unit, and the matching README section. **Never the body.** Only the **oracle** sees it.
 - A test checks every unit, including the real Express router, to make sure no body line leaks into the intent.
 
+## 4b. Per-test coverage and fault localization
+
+- **Per-test lines:** when coverage is on, the sandbox writes a small ES5 hook to `node_modules/.tt/per-test.js` (nyc excludes `node_modules` by default) and loads it with Mocha's `--require`.
+  - The hook wraps Mocha's `Runner.emit`, so it works from Mocha 2.x upward.
+  - Before each test it snapshots nyc's in-process `global.__coverage__`; after the test it diffs the snapshot.
+  - It writes `/work/.tt-per-test.json`, giving every test's lines from one run.
+- **Line status:** the report step also writes `coverage-final.json`. Its `statementMap` and `branchMap` become covered / partial / missed lines for each file.
+- **Assertion detail:** Mocha's JSON carries `err.stack`, `err.expected` and `err.actual`. They reach the UI as `TestResult.stack` and `TestResult.assertion`.
+- **Localization:** `ochiai()` in `backend/core/src/localize.ts` turns per-test lines plus verdicts into ranked suspicious lines. The engine sends them as the `localization` event (the 12th event).
+- **UI:** the workspace editor shows line status in its gutter, and suspicious lines with ◆ rank markers.
+
 ## 5. Unit tests and API tests
 
 - **Unit tests** are written in the project's own framework: Mocha for most BugsJS subjects, Vitest for pasted code.

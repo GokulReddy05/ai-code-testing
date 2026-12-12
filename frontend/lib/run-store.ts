@@ -29,14 +29,16 @@ function entryFor(runId: string): Entry {
   return entry;
 }
 
-export function useRun(runId: string): RunState {
+/** The live state of a run, or the empty state when there is no run (null). */
+export function useRun(runId: string | null): RunState {
   return useSyncExternalStore(
     (onChange) => {
+      if (runId === null) return () => {};
       const entry = entryFor(runId);
       entry.listeners.add(onChange);
       return () => entry.listeners.delete(onChange);
     },
-    () => entryFor(runId).state,
+    () => (runId === null ? EMPTY_RUN : entryFor(runId).state),
     () => EMPTY_RUN,
   );
 }

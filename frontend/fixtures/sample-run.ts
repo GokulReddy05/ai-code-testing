@@ -6,11 +6,13 @@
  * - "rejects a negative discount" finds a real code bug (no check for pct < 0)
  * - "rounds to 2 decimals" is a test bug: the test expected the wrong value, then it is repaired
  * - "cart with a non-number quantity" is unsure: the docs don't say what should happen
- * The run stops when coverage passes the 90% target.
+ * - fault localization (Ochiai) ranks the lines behind the code bug
  *
+ * Coverage numbers are computed from the line sets below, not invented:
+ * executable lines are 9, 10, 18, 23, 24; branches are the checks on lines 9 and 23.
  * Written in TypeScript (not JSON) so the compiler checks every event against the contract.
  */
-import type { RunEvent } from "@testingtool/core";
+import { ochiai, type RunEvent, type TestResult } from "@testingtool/core";
 
 export const SAMPLE_FILE_NAME = "pricing.js";
 
@@ -34,8 +36,9 @@ export function cartTotal(items) {
   return items.reduce((sum, item) => sum + item.price * item.qty, 0);
 }
 
-/** Format a price for display, e.g. 1234.5 → "₹1234.50". */
+/** Format a price for display: 1234.5 → "₹1234.50", -5 → "-₹5.00". */
 export function formatPrice(amount) {
+  if (amount < 0) return "-₹" + (-amount).toFixed(2);
   return "₹" + amount.toFixed(2);
 }
 `;
@@ -55,6 +58,44 @@ function record(steps: Array<[delayMs: number, body: Body<RunEvent>]>): RunEvent
 }
 
 const test = (id: string, name: string, code: string) => ({ id, name, kind: "unit" as const, code });
+const pass = (testId: string, coveredLines: number[]): TestResult => ({ testId, outcome: "passed", durationMs: 1, coveredLines });
+
+// Round 1 results, also the input to fault localization.
+const R1: TestResult[] = [
+  pass("t1", [9, 10]),
+  pass("t2", [9]),
+  {
+    testId: "t3",
+    outcome: "failed",
+    message: "expected [Function] to throw RangeError, but it returned 105",
+    stack: "AssertionError: expected [Function] to throw RangeError\n    at tests/pricing.test.js:12:46",
+    assertion: { expected: "throws RangeError", actual: "returns 105" },
+    durationMs: 2,
+    coveredLines: [9, 10],
+  },
+  {
+    testId: "t4",
+    outcome: "failed",
+    message: "expected 33.33 to be 33.34",
+    stack: "AssertionError: expected 33.33 to be 33.34\n    at tests/pricing.test.js:15:46",
+    assertion: { expected: "33.34", actual: "33.33" },
+    durationMs: 1,
+    coveredLines: [9, 10],
+  },
+  pass("t5", [18]),
+];
+
+/**
+ * Ochiai over round 1: failing = the code-bug test (t3); passing = t1, t2, t5 and the
+ * repaired t4. Computed by the same function the engine will use.
+ */
+const LOCALIZATION = ochiai([
+  { failed: true, coveredLines: [9, 10] }, //  t3, code bug
+  { failed: false, coveredLines: [9, 10] }, // t1
+  { failed: false, coveredLines: [9] }, //     t2
+  { failed: false, coveredLines: [9, 10] }, // t4 after its repair
+  { failed: false, coveredLines: [18] }, //    t5
+]);
 
 export const SAMPLE_RUN: RunEvent[] = record([
   [0, { type: "run.started", input: { kind: "paste", fileName: SAMPLE_FILE_NAME }, settings: { coverageTarget: 90, maxRounds: 6, testKinds: ["unit"] }, model: "gemini-flash-lite (recorded)" }],
@@ -76,17 +117,7 @@ export const SAMPLE_RUN: RunEvent[] = record([
   }],
   [50, { type: "step.finished", round: 1, step: "generate", durationMs: 2650 }],
   [100, { type: "step.started", round: 1, step: "execute" }],
-  [1800, {
-    type: "tests.executed",
-    round: 1,
-    results: [
-      { testId: "t1", outcome: "passed", durationMs: 2 },
-      { testId: "t2", outcome: "passed", durationMs: 1 },
-      { testId: "t3", outcome: "failed", message: "expected [Function] to throw RangeError, but it returned 105", durationMs: 2 },
-      { testId: "t4", outcome: "failed", message: "expected 33.33 to be 33.34", durationMs: 1 },
-      { testId: "t5", outcome: "passed", durationMs: 1 },
-    ],
-  }],
+  [1800, { type: "tests.executed", round: 1, results: R1 }],
   [50, { type: "step.finished", round: 1, step: "execute", durationMs: 1850 }],
   [100, { type: "step.started", round: 1, step: "oracle" }],
   [3200, {
@@ -123,16 +154,26 @@ export const SAMPLE_RUN: RunEvent[] = record([
     expected: "33.33",
     actual: "33.33",
   }],
-  [1400, { type: "repair", round: 1, testId: "t4", attempt: 1, outcome: "fixed" }],
-  [50, { type: "step.finished", round: 1, step: "oracle", durationMs: 6750 }],
+  [1400, {
+    type: "repair",
+    round: 1,
+    testId: "t4",
+    attempt: 1,
+    outcome: "fixed",
+    before: "expect(applyDiscount(100, 66.666)).toBe(33.34);",
+    after: "expect(applyDiscount(100, 66.666)).toBe(33.33);",
+  }],
+  [300, { type: "localization", round: 1, testIds: ["t3"], method: "ochiai", suspicious: LOCALIZATION }],
+  [50, { type: "step.finished", round: 1, step: "oracle", durationMs: 7050 }],
   [100, { type: "step.started", round: 1, step: "measure" }],
-  [1200, { type: "coverage", round: 1, coverage: { line: 62, branch: 50 }, uncoveredLines: [17, 18, 22, 23] }],
+  // lines 9, 10, 18 of 5 ran (60%); branches: both sides of line 9 (2 of 4, 50%)
+  [1200, { type: "coverage", round: 1, coverage: { line: 60, branch: 50 }, coveredLines: [9, 10, 18], partialLines: [], uncoveredLines: [23, 24] }],
   [50, { type: "step.finished", round: 1, step: "measure", durationMs: 1250 }],
   [100, { type: "step.started", round: 1, step: "decide" }],
   [200, { type: "budget", calls: 6, inputTokens: 34800, outputTokens: 8900, dailyCallsRemaining: 494 }],
   [50, { type: "step.finished", round: 1, step: "decide", durationMs: 250 }],
 
-  // ── Round 2 ──
+  // ── Round 2: aimed at lines 23–24 ──
   [200, { type: "step.started", round: 2, step: "analyze" }],
   [400, { type: "step.finished", round: 2, step: "analyze", durationMs: 400 }],
   [100, { type: "step.started", round: 2, step: "generate" }],
@@ -151,9 +192,17 @@ export const SAMPLE_RUN: RunEvent[] = record([
     type: "tests.executed",
     round: 2,
     results: [
-      { testId: "t6", outcome: "passed", durationMs: 1 },
-      { testId: "t7", outcome: "passed", durationMs: 1 },
-      { testId: "t8", outcome: "failed", message: "expected [Function] to throw TypeError, but it returned NaN", durationMs: 1 },
+      pass("t6", [23, 24]),
+      pass("t7", [18]),
+      {
+        testId: "t8",
+        outcome: "failed",
+        message: "expected [Function] to throw TypeError, but it returned NaN",
+        stack: "AssertionError: expected [Function] to throw TypeError\n    at tests/pricing.test.js:24:58",
+        assertion: { expected: "throws TypeError", actual: "returns NaN" },
+        durationMs: 1,
+        coveredLines: [18],
+      },
     ],
   }],
   [50, { type: "step.finished", round: 2, step: "execute", durationMs: 1550 }],
@@ -177,13 +226,14 @@ export const SAMPLE_RUN: RunEvent[] = record([
   }],
   [50, { type: "step.finished", round: 2, step: "oracle", durationMs: 3050 }],
   [100, { type: "step.started", round: 2, step: "measure" }],
-  [1100, { type: "coverage", round: 2, coverage: { line: 85, branch: 75 }, uncoveredLines: [10] }],
+  // all 5 lines ran (100%); line 23's negative branch still never did (3 of 4 branches, 75%)
+  [1100, { type: "coverage", round: 2, coverage: { line: 100, branch: 75 }, coveredLines: [9, 10, 18, 24], partialLines: [23], uncoveredLines: [] }],
   [50, { type: "step.finished", round: 2, step: "measure", durationMs: 1150 }],
   [100, { type: "step.started", round: 2, step: "decide" }],
   [200, { type: "budget", calls: 11, inputTokens: 66100, outputTokens: 16700, dailyCallsRemaining: 489 }],
   [50, { type: "step.finished", round: 2, step: "decide", durationMs: 250 }],
 
-  // ── Round 3 ──
+  // ── Round 3: aimed at the missed branch on line 23 ──
   [200, { type: "step.started", round: 3, step: "analyze" }],
   [400, { type: "step.finished", round: 3, step: "analyze", durationMs: 400 }],
   [100, { type: "step.started", round: 3, step: "generate" }],
@@ -193,26 +243,20 @@ export const SAMPLE_RUN: RunEvent[] = record([
     tests: [
       test("t9", "a 0% discount keeps the price", "expect(applyDiscount(80, 0)).toBe(80);"),
       test("t10", "a 100% discount makes it free", "expect(applyDiscount(80, 100)).toBe(0);"),
+      test("t11", "formats a negative price", 'expect(formatPrice(-5)).toBe("-₹5.00");'),
     ],
   }],
   [50, { type: "step.finished", round: 3, step: "generate", durationMs: 2250 }],
   [100, { type: "step.started", round: 3, step: "execute" }],
-  [1400, {
-    type: "tests.executed",
-    round: 3,
-    results: [
-      { testId: "t9", outcome: "passed", durationMs: 1 },
-      { testId: "t10", outcome: "passed", durationMs: 1 },
-    ],
-  }],
+  [1400, { type: "tests.executed", round: 3, results: [pass("t9", [9, 10]), pass("t10", [9, 10]), pass("t11", [23])] }],
   [50, { type: "step.finished", round: 3, step: "execute", durationMs: 1450 }],
   [100, { type: "step.started", round: 3, step: "oracle" }],
   [100, { type: "step.finished", round: 3, step: "oracle", durationMs: 100 }],
   [100, { type: "step.started", round: 3, step: "measure" }],
-  [1000, { type: "coverage", round: 3, coverage: { line: 94, branch: 91.7 }, uncoveredLines: [] }],
+  [1000, { type: "coverage", round: 3, coverage: { line: 100, branch: 100 }, coveredLines: [9, 10, 18, 23, 24], partialLines: [], uncoveredLines: [] }],
   [50, { type: "step.finished", round: 3, step: "measure", durationMs: 1050 }],
   [100, { type: "step.started", round: 3, step: "decide" }],
   [200, { type: "budget", calls: 13, inputTokens: 79400, outputTokens: 19600, dailyCallsRemaining: 487 }],
   [50, { type: "step.finished", round: 3, step: "decide", durationMs: 250 }],
-  [100, { type: "run.stopped", reason: "coverage-target", rounds: 3, finalCoverage: { line: 94, branch: 91.7 } }],
+  [100, { type: "run.stopped", reason: "coverage-target", rounds: 3, finalCoverage: { line: 100, branch: 100 } }],
 ]);

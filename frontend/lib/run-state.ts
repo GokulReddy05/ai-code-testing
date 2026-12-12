@@ -9,6 +9,8 @@ import {
   type BudgetEvent,
   type Coverage,
   type GeneratedTest,
+  type LocalizationEvent,
+  type RepairEvent,
   type RunEvent,
   type RunStartedEvent,
   type RunStoppedEvent,
@@ -39,8 +41,21 @@ export interface TestState extends GeneratedTest {
   round: number;
   status: TestStatus;
   message?: string;
+  stack?: string;
+  assertion?: { expected: string; actual: string };
+  /** Target-file lines this test ran (latest run). */
+  coveredLines?: number[];
   verdict?: VerdictEvent;
   repairs: number;
+  /** Every repair attempt, with the code before and after. */
+  repairHistory: RepairEvent[];
+}
+
+/** The latest line status of the target file, for the editor gutter. */
+export interface LineStatusState {
+  covered: number[];
+  partial: number[];
+  missed: number[];
 }
 
 export interface RunState {
@@ -50,12 +65,15 @@ export interface RunState {
   tests: TestState[];
   coverage: Array<{ round: number } & Coverage>;
   budget?: BudgetEvent;
+  lineStatus?: LineStatusState;
+  /** Fault localization results, newest last (kept for evaluation data; not shown in the UI). */
+  localizations: LocalizationEvent[];
   stopped?: RunStoppedEvent;
   failed?: { message: string; step?: StepName };
   lastSeq: number;
 }
 
-export const EMPTY_RUN: RunState = { runId: null, rounds: [], tests: [], coverage: [], lastSeq: 0 };
+export const EMPTY_RUN: RunState = { runId: null, rounds: [], tests: [], coverage: [], localizations: [], lastSeq: 0 };
 
 function emptyRound(round: number): RoundState {
   return { round, steps: STEPS.map((step) => ({ step, status: "pending" as const })) };
@@ -106,7 +124,7 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
     case "tests.generated":
       return {
         ...next,
-        tests: [...state.tests, ...e.tests.map((t): TestState => ({ ...t, round: e.round, status: "waiting", repairs: 0 }))],
+        tests: [...state.tests, ...e.tests.map((t): TestState => ({ ...t, round: e.round, status: "waiting", repairs: 0, repairHistory: [] }))],
       };
 
     case "tests.executed": {
@@ -114,12 +132,14 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       for (const r of e.results) {
         tests = tests.map((t) => {
           if (t.id !== r.testId) return t;
-          if (r.outcome === "passed") {
-            return { ...t, status: t.repairs > 0 ? "repaired" : "passed" };
+          const next: TestState = { ...t, status: r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : "failed" };
+          if (r.coveredLines !== undefined) next.coveredLines = r.coveredLines;
+          if (r.outcome !== "passed") {
+            if (r.message !== undefined) next.message = r.message;
+            if (r.stack !== undefined) next.stack = r.stack;
+            if (r.assertion !== undefined) next.assertion = r.assertion;
           }
-          const failed: TestState = { ...t, status: "failed" };
-          if (r.message !== undefined) failed.message = r.message;
-          return failed;
+          return next;
         });
       }
       return { ...next, tests };
@@ -135,10 +155,10 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       return {
         ...next,
         tests: withTest(state, e.testId, (t) => {
-          const repairs = t.repairs + 1;
-          if (e.outcome === "fixed") return { ...t, repairs, status: "repaired" };
-          if (e.outcome === "dropped") return { ...t, repairs, status: "dropped" };
-          return { ...t, repairs };
+          const base = { ...t, repairs: t.repairs + 1, repairHistory: [...t.repairHistory, e], ...(e.after !== undefined ? { code: e.after } : {}) };
+          if (e.outcome === "fixed") return { ...base, status: "repaired" };
+          if (e.outcome === "dropped") return { ...base, status: "dropped" };
+          return base;
         }),
       };
 
@@ -146,10 +166,14 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       return {
         ...next,
         rounds: withRound(state, e.round, (r) => ({ ...r, coverage: e.coverage })),
+        lineStatus: { covered: e.coveredLines ?? [], partial: e.partialLines ?? [], missed: e.uncoveredLines },
         coverage: [...state.coverage.filter((c) => c.round !== e.round), { round: e.round, ...e.coverage }].sort(
           (a, b) => a.round - b.round,
         ),
       };
+
+    case "localization":
+      return { ...next, localizations: [...state.localizations, e] };
 
     case "budget":
       return { ...next, budget: e };

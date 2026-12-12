@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCoverageSummary } from "./coverage.ts";
+import { parseCoverageSummary, parseLineStatus } from "./coverage.ts";
 import { adminArgs, assertSafeRelativePath, installArgs, installCommand, lockedArgs, shJoin } from "./policy.ts";
 import { parseMochaJson, stripReporterArgs } from "./run-tests.ts";
 
@@ -125,5 +125,45 @@ describe("coverage summary", () => {
     expect(r.total.branches.pct).toBe(50);
     expect(r.total.functions.pct).toBe(100); // nothing to cover counts as fully covered
     expect(Object.keys(r.files)).toEqual(["lib/math.js"]);
+  });
+});
+
+describe("assertion details from mocha", () => {
+  it("keeps the stack and the expected vs. actual values", () => {
+    const json = JSON.stringify({
+      stats: { tests: 1, passes: 0, failures: 1, pending: 0 },
+      failures: [
+        { title: "rounds", fullTitle: "price rounds", duration: 1, err: { message: "expected 33.33 to equal 33.34", stack: "AssertionError: …\n    at Context.<anonymous> (test/p.test.js:4:12)", expected: 33.34, actual: 33.33 } },
+      ],
+    });
+    const c = parseMochaJson(json)!.cases[0]!;
+    expect(c.assertion).toEqual({ expected: "33.34", actual: "33.33" });
+    expect(c.stack).toContain("test/p.test.js:4:12");
+  });
+  it("shows objects as JSON and leaves non-assertion errors without a diff", () => {
+    const json = JSON.stringify({
+      stats: { tests: 2, passes: 0, failures: 2, pending: 0 },
+      failures: [
+        { title: "a", fullTitle: "a", err: { message: "x", expected: { a: 1 }, actual: [1] } },
+        { title: "b", fullTitle: "b", err: { message: "TypeError: boom" } },
+      ],
+    });
+    const [a, b] = parseMochaJson(json)!.cases;
+    expect(a!.assertion).toEqual({ expected: '{"a":1}', actual: "[1]" });
+    expect(b!.assertion).toBeUndefined();
+  });
+});
+
+describe("line status from coverage-final.json", () => {
+  it("splits lines into covered, partial and missed", () => {
+    const final = {
+      "/work/math.js": {
+        statementMap: { 0: { start: { line: 2 } }, 1: { start: { line: 2 } }, 2: { start: { line: 3 } }, 3: { start: { line: 6 } } },
+        s: { 0: 3, 1: 0, 2: 3, 3: 0 },
+        branchMap: { 0: { loc: { start: { line: 2 } }, locations: [{ start: { line: 2 } }, { start: { line: 2 } }] } },
+        b: { 0: [0, 3] },
+      },
+    };
+    expect(parseLineStatus(JSON.stringify(final))).toEqual({ "math.js": { covered: [3], partial: [2], missed: [6] } });
   });
 });

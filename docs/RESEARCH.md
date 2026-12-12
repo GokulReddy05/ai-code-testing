@@ -45,6 +45,34 @@ An **intent-aware oracle** inside a coverage-driven generation loop. For each fa
 | Overlap diagram | Which bugs each tool finds: TestingTool, TestPilot, no-oracle |
 | False alarms per bug | Code-bug reports that are not real (the cost to developers) |
 
+### Appendix (optional): fault localization over the generated tests
+
+> Not a paper headline: Ochiai is established prior work. This is kept as a small supporting measurement if space allows.
+
+
+For each detected code bug, TestingTool ranks the lines of the target file with **Ochiai**.
+- **Spectra:** the per-test line coverage of the tests it generated.
+- **Failing tests:** those judged a code bug.
+- **Passing tests:** those that passed, plus those that passed after a repair.
+- **Left out:** test-bug and unsure failures.
+
+| Metric | Definition |
+|---|---|
+| **Rank of the first fixed line** (main metric) | Position of the first line changed by the BugsJS fix, counted pessimistically: tied lines are counted as ranked ahead of it |
+| Top-1 / Top-3 / Top-5 | Share of bugs whose first fixed line is ranked within 1, 3 or 5 |
+| EXAM score | rank ÷ executable lines in the file: the share of code a developer reads before reaching the bug |
+
+- No LLM calls are needed.
+- The ground truth is `git diff -U0 Bug-N-test Bug-N-full -- <file>`. Pure insertions count the lines around the gap.
+
+**First data point (Express bug 1, `lib/router/index.js`, 2026-12-12):**
+- This run used the project's **own** test suite as the spectra, not generated tests. It is a check that the pipeline works.
+- The fixed lines are 210, 494 and 495.
+- Ochiai's top 3 lines were 156, 157 and 210, all with score 0.5.
+- The first fixed line ranks **3rd** (pessimistic). That is a Top-3 hit.
+
+**Limitation (listed as a threat):** SBFL ranks lines that *ran*. A bug that consists of missing code is localized only through the lines around it.
+
 ### RQ3: Bug hiding
 | Metric | Definition |
 |---|---|

@@ -53,6 +53,18 @@ export interface TestResult {
   outcome: "passed" | "failed" | "error";
   message?: string; // assertion message or error output when not passed
   durationMs: number;
+  /** Stack trace of a failure. */
+  stack?: string;
+  /** For assertion failures: what the test expected and what it got, as text. */
+  assertion?: { expected: string; actual: string };
+  /** Lines of the target file this test executed. Input to fault localization. */
+  coveredLines?: number[];
+}
+
+/** One line ranked by fault localization. */
+export interface SuspiciousLine {
+  line: number;
+  score: number; // 0–1, higher = more suspicious
 }
 
 /** One of the oracle's three independent votes. */
@@ -129,6 +141,9 @@ export interface RepairEvent extends EventBase {
   testId: string;
   attempt: 1 | 2;
   outcome: "fixed" | "still-failing" | "dropped";
+  /** The test code before and after this repair. */
+  before?: string;
+  after?: string;
 }
 
 export interface CoverageEvent extends EventBase {
@@ -136,6 +151,25 @@ export interface CoverageEvent extends EventBase {
   round: number;
   coverage: Coverage;
   uncoveredLines: number[];
+  /** Lines that ran (all their branches too). */
+  coveredLines?: number[];
+  /** Lines that ran, but at least one of their branches never did. */
+  partialLines?: number[];
+}
+
+/**
+ * "Where did it go wrong": lines ranked by spectrum-based fault localization
+ * over this run's tests (failing = judged code bug, passing = passed or repaired).
+ * Sent after the verdicts of a round that found code bugs.
+ */
+export interface LocalizationEvent extends EventBase {
+  type: "localization";
+  round: number;
+  /** The code-bug tests this ranking explains. */
+  testIds: string[];
+  method: "ochiai";
+  /** Most suspicious first, at most 5. */
+  suspicious: SuspiciousLine[];
 }
 
 export interface BudgetEvent extends EventBase {
@@ -168,6 +202,7 @@ export type RunEvent =
   | VerdictEvent
   | RepairEvent
   | CoverageEvent
+  | LocalizationEvent
   | BudgetEvent
   | RunStoppedEvent
   | RunFailedEvent;
@@ -183,6 +218,7 @@ export const EVENT_TYPES = [
   "verdict",
   "repair",
   "coverage",
+  "localization",
   "budget",
   "run.stopped",
   "run.failed",

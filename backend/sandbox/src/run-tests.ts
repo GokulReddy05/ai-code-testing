@@ -1,7 +1,8 @@
 import { buildCoverageReport, COVERAGE_DIR, NYC_TEMP, nycCollectPrefix, type CoverageReport } from "./coverage.ts";
 import { docker, tail, uniqueName, type DockerResult } from "./docker.ts";
+import { parsePerTestLines, PER_TEST_HOOK_PATH, PER_TEST_HOOK_SOURCE, PER_TEST_RESULT } from "./per-test-hook.ts";
 import { lockedArgs, shJoin, WORKDIR, type Limits } from "./policy.ts";
-import { readFile, type Workspace } from "./workspace.ts";
+import { readFile, writeFiles, type Workspace } from "./workspace.ts";
 
 const RESULT_FILE = ".tt-result.json";
 const STDERR_FILE = ".tt-stderr.txt";
@@ -24,6 +25,11 @@ export interface TestCaseResult {
   outcome: "passed" | "failed" | "pending";
   durationMs: number;
   message?: string;
+  stack?: string;
+  /** For assertion failures: expected vs. actual, as text. */
+  assertion?: { expected: string; actual: string };
+  /** Lines this test ran, per file (only when coverage was measured). */
+  linesByFile?: Record<string, number[]>;
 }
 
 export interface TestRun {
@@ -68,15 +74,17 @@ export function stripReporterArgs(args: readonly string[]): string[] {
 export async function runMocha(ws: Workspace, opts: MochaRunOptions): Promise<TestRun> {
   const timeoutMs = opts.timeoutMs ?? 300_000;
   const innerSeconds = Math.max(1, Math.floor(timeoutMs / 1000) - 5); // inner limit fires first
+  if (opts.coverage) await writeFiles(ws, { [PER_TEST_HOOK_PATH]: PER_TEST_HOOK_SOURCE });
   const mocha = [
     ...(opts.coverage ? nycCollectPrefix(opts.coverage.include) : []),
     "node_modules/.bin/_mocha",
+    ...(opts.coverage ? ["--require", `./${PER_TEST_HOOK_PATH}`] : []),
     ...stripReporterArgs(opts.mochaArgs),
     "--reporter",
     "json",
   ];
   const script = [
-    `rm -rf ${WORKDIR}/${RESULT_FILE} ${WORKDIR}/${STDERR_FILE} ${WORKDIR}/${NYC_TEMP} ${WORKDIR}/${COVERAGE_DIR}`,
+    `rm -rf ${WORKDIR}/${RESULT_FILE} ${WORKDIR}/${STDERR_FILE} ${WORKDIR}/${NYC_TEMP} ${WORKDIR}/${COVERAGE_DIR} ${WORKDIR}/${PER_TEST_RESULT}`,
     `timeout -s KILL ${innerSeconds} ${shJoin(mocha)} > ${WORKDIR}/${RESULT_FILE} 2> ${WORKDIR}/${STDERR_FILE}`,
   ].join("; ");
 
@@ -85,6 +93,14 @@ export async function runMocha(ws: Workspace, opts: MochaRunOptions): Promise<Te
   const stderr = (await readFile(ws, STDERR_FILE)) ?? r.stderr;
   const parsed = report === null ? null : parseMochaJson(report);
   const coverage = opts.coverage && parsed ? await buildCoverageReport(ws) : null;
+
+  if (opts.coverage && parsed) {
+    const perTest = parsePerTestLines((await readFile(ws, PER_TEST_RESULT)) ?? "{}");
+    for (const c of parsed.cases) {
+      const lines = perTest[c.fullTitle];
+      if (lines) c.linesByFile = lines;
+    }
+  }
 
   return {
     reportFound: parsed !== null,
@@ -102,7 +118,18 @@ interface MochaTest {
   title: string;
   fullTitle: string;
   duration?: number;
-  err?: { message?: string };
+  err?: { message?: string; stack?: string; expected?: unknown; actual?: unknown };
+}
+
+/** Show an assertion value the way a developer would write it. */
+function showValue(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (v === undefined) return "undefined";
+  try {
+    return JSON.stringify(v) ?? String(v);
+  } catch {
+    return String(v);
+  }
 }
 interface MochaJson {
   stats: { tests: number; passes: number; failures: number; pending: number };
@@ -124,7 +151,11 @@ export function parseMochaJson(text: string): { stats: TestRun["stats"]; cases: 
   }
   const toCase = (t: MochaTest, outcome: TestCaseResult["outcome"]): TestCaseResult => {
     const c: TestCaseResult = { fullTitle: t.fullTitle, title: t.title, outcome, durationMs: t.duration ?? 0 };
-    if (outcome === "failed" && t.err?.message) c.message = t.err.message;
+    if (outcome === "failed" && t.err) {
+      if (t.err.message) c.message = t.err.message;
+      if (t.err.stack) c.stack = t.err.stack;
+      if ("expected" in t.err && "actual" in t.err) c.assertion = { expected: showValue(t.err.expected), actual: showValue(t.err.actual) };
+    }
     return c;
   };
   return {
