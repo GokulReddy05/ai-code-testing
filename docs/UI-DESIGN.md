@@ -165,8 +165,37 @@ The three screens become **one LeetCode-style workspace at `/`**. The run lives 
   - "highlight covered lines" (the cobalt line tint)
   - the suspicious-line ◆ markers and lists (Ochiai)
 - Fault localization stays in the backend only, as evaluation data.
-- **The UI is frozen.** The only UI work left is switching it from the recorded run to the real API (`NEXT_PUBLIC_DATA=api`).
+- **The UI was frozen** (lifted once on 2026-12-13, see 3b). The only UI work left is switching it from the recorded run to the real API (`NEXT_PUBLIC_DATA=api`).
 - The time goes into the research core: generator, oracle, loop, and BugsJS results.
+
+## 3b. App shell revision (2026-12-13, user request: "neat like a professional app, understandable to someone used to Slack or Jira")
+
+The freeze is lifted for this one revision. Behaviour stays the same (paste or Git URL, live run, tests, verdicts); only the frame and density change.
+
+```
+┌──────────────┬──────────────────────────────────────────────────────────┐
+│ TestingTool  │ Runs / pricing.js                 [Edit code]            │
+│              │ ● Finished   Stopped: coverage reached the target        │
+│ [+ New run]  ├──────────────────────────────────────────────────────────┤
+│              │ Lines 100%  Branches 100%  Tests 8 of 9 passed  Bugs 1  …│
+│ Recent runs  ├───────────────────────────┬──────────────────────────────┤
+│ ● pricing.js │  code editor              │ [Progress] [Tests 9] [Bugs 1]│
+│   1 bug      │                           │  table: status, test, round, │
+│ ✓ utils.js   │                           │  result; a row opens detail  │
+│ ──────────── │                           │                              │
+│ AI calls     │                           │                              │
+│ 182 left     │                           │                              │
+└──────────────┴───────────────────────────┴──────────────────────────────┘
+```
+
+- **Sidebar** (`ink` background, light text): product name, **New run**, **Recent runs** (from `GET /api/runs`; each row has a status mark and one short fact: "1 bug", "all passed", "running", "failed"), and today's AI calls left at the bottom. On narrow screens it becomes a top bar with a menu button.
+- **Top bar:** breadcrumb (Runs / file name), a **status pill** (mark + word: Running, Finished, Failed) next to the stop sentence, and the page actions on the right.
+- **Summary row:** five fields in one line, label above value, like issue fields: Lines, Branches, Tests (passed of total), Bugs found, Rounds. No big-number cards.
+- **Tests tab:** a table per round (status, test, result). Clicking a row opens the detail in place, with "All tests" to go back.
+- **Density:** base 14px. New scale 12 / 14 / 16 / 20 / 24 / 28 (same token names: caption, body, section, page, verdict, figure).
+- **New token:** `surface` `#FFFFFF` for panels, the table and the editor; `sidebar-text` `#C9D3DD` for secondary sidebar text (7.6:1 on ink).
+- **Rejected:** a white sidebar with blue accents (that is Jira's own look) and a card grid of stats (the SaaS kit). Colour still means only blame.
+- The Git URL must start with `https://`: the API only clones https URLs.
 
 ## 4. Principles
 

@@ -11,23 +11,26 @@
   --color-ochre: #8f6400; /* unsure */
   --color-teal: #00897b; /* chart only: coverage: branches (dataviz-validated pair with cobalt) */
   --color-white: #ffffff;
+  --color-surface: #ffffff; /* panels, tables, the editor */
+  --color-sidebar-text: #c9d3dd; /* secondary text on the ink sidebar, 7.6:1 */
+  --color-sidebar-hover: #243140; /* hovered / current row in the sidebar */
 
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  /* Type scale: ratio 1.25, base 15px */
+  /* Type scale (app density, see docs/UI-DESIGN.md 3b): 12 / 14 / 16 / 20 / 24 / 28 */
   --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-body: 15px;
-  --text-body--line-height: 22px;
-  --text-section: 19px;
-  --text-section--line-height: 26px;
-  --text-page: 23px;
-  --text-page--line-height: 30px;
-  --text-verdict: 29px;
-  --text-verdict--line-height: 34px;
-  --text-figure: 36px;
-  --text-figure--line-height: 40px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-section: 16px;
+  --text-section--line-height: 22px;
+  --text-page: 20px;
+  --text-page--line-height: 26px;
+  --text-verdict: 24px;
+  --text-verdict--line-height: 30px;
+  --text-figure: 28px;
+  --text-figure--line-height: 34px;
 
   --radius-input: 2px;
   --radius-panel: 6px;

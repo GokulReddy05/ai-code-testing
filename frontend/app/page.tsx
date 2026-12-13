@@ -15,7 +15,7 @@ import { ProgressPanel } from "@/components/ProgressPanel";
 import { TestsPanel } from "@/components/TestsPanel";
 import { SAMPLE_CODE, SAMPLE_FILE_NAME } from "@/fixtures/sample-run";
 import { formatPct } from "@/lib/format";
-import { judgedTests, STOP_LABEL, type RunState } from "@/lib/run-state";
+import { codeBugs, judgedTests, STOP_LABEL, type RunState } from "@/lib/run-state";
 import { runSource } from "@/lib/run-source";
 import { useRun } from "@/lib/run-store";
 
@@ -28,7 +28,7 @@ const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((m) => m
 type Source = "paste" | "git";
 type PanelTab = "progress" | "tests" | "bugs";
 
-const GIT_URL = /^(https:\/\/|git@)[\w.@:/~-]+?(\.git)?\/?$/;
+const GIT_URL = /^https:\/\/[\w.-]+(:\d+)?\/[\w.~/-]+?(\.git)?\/?$/;
 
 export default function Page() {
   return (
@@ -72,7 +72,7 @@ function Workspace() {
             ? "Give the file a name, such as pricing.js."
             : null
         : !urlOk
-          ? "Enter a repository URL that starts with https:// or git@."
+          ? "Enter a repository URL that starts with https://."
           : gitPath.trim() === ""
             ? "Enter the path of the file to test."
             : null;
@@ -113,86 +113,199 @@ function Workspace() {
 
   const running = runId !== null;
   const annotations = running ? { lineStatus: run.lineStatus } : {};
+  const shownFile = running ? (run.started ? (run.started.input.kind === "git" ? run.started.input.filePath : run.started.input.fileName) : "…") : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,1fr)]">
-      <h1 className="sr-only">TestingTool workspace</h1>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <TopBar
+        file={shownFile}
+        run={run}
+        running={running}
+        onEdit={editCode}
+        onStart={start}
+        starting={starting}
+        problem={problem}
+      />
+      {running && <SummaryRow run={run} />}
 
-      <section aria-label="Code under test" className="flex min-w-0 flex-col gap-3" data-testid="editor-pane">
-        {running ? (
-          <EditorHeaderRunning fileName={run.started?.input.kind === "git" ? run.started.input.filePath : fileName} onEdit={editCode} />
-        ) : (
-          <EditorHeaderEditing
-            source={source}
-            setSource={setSource}
-            onStart={start}
-            starting={starting}
-            problem={problem}
-          />
-        )}
+      <div className="grid flex-1 gap-6 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(400px,1fr)]">
+        <section aria-label="Code under test" className="flex min-w-0 flex-col gap-3" data-testid="editor-pane">
+          {running ? <EditorHeaderRunning /> : <EditorHeaderEditing source={source} setSource={setSource} />}
 
-        {source === "paste" || running ? (
-          <>
-            <div className="h-[min(70dvh,760px)] min-h-[320px] overflow-hidden border border-rule" data-testid="editor">
-              <CodeEditor value={code} onChange={setCode} label="Code to test" readOnly={running} annotations={annotations} />
-            </div>
-            {running ? (
-              <EditorLegend />
-            ) : (
-              <label className="flex max-w-sm flex-col gap-1">
-                <span className="text-ink-muted">File name</span>
-                <input
-                  value={fileName}
-                  onChange={(e) => setFileName(e.target.value)}
-                  className="rounded-input border border-rule bg-white px-2 py-1.5 font-mono text-[14px]"
-                  spellCheck={false}
-                />
-              </label>
-            )}
-          </>
-        ) : (
-          <GitForm {...{ gitUrl, setGitUrl, gitRef, setGitRef, gitPath, setGitPath, urlOk }} />
-        )}
-        {error && (
-          <p role="alert" className="text-carmine">
-            {error}
-          </p>
-        )}
-      </section>
+          {source === "paste" || running ? (
+            <>
+              <div className="h-[min(68dvh,740px)] min-h-[320px] overflow-hidden rounded-panel border border-rule bg-surface" data-testid="editor">
+                <CodeEditor value={code} onChange={setCode} label="Code to test" readOnly={running} annotations={annotations} />
+              </div>
+              {running ? (
+                <EditorLegend />
+              ) : (
+                <label className="flex max-w-sm flex-col gap-1">
+                  <span className="text-ink-muted">File name</span>
+                  <input
+                    value={fileName}
+                    onChange={(e) => setFileName(e.target.value)}
+                    className="rounded-input border border-rule bg-surface px-2 py-1.5 font-mono text-[13px]"
+                    spellCheck={false}
+                  />
+                </label>
+              )}
+            </>
+          ) : (
+            <GitForm {...{ gitUrl, setGitUrl, gitRef, setGitRef, gitPath, setGitPath, urlOk }} />
+          )}
+          {error && (
+            <p role="alert" className="text-carmine">
+              {error}
+            </p>
+          )}
+        </section>
 
-      <aside aria-label={running ? "Run" : "Run settings"} className="flex min-w-0 flex-col gap-5 lg:border-l lg:border-rule lg:pl-6" data-testid="side-panel">
-        {running ? (
-          <RunPanel
-            run={run}
-            tab={tab}
-            setTab={setTab}
-            selectedTest={selectedTest}
-            setSelectedTest={setSelectedTest}
-            openVerdict={openVerdict}
-          />
-        ) : (
-          <Settings {...{ kinds, setKinds, target, setTarget, rounds, setRounds }} />
-        )}
-      </aside>
+        <aside
+          aria-label={running ? "Run" : "Run settings"}
+          className="flex min-w-0 flex-col gap-5 rounded-panel border border-rule bg-surface p-4 sm:p-5"
+          data-testid="side-panel"
+        >
+          {running ? (
+            <RunPanel
+              run={run}
+              tab={tab}
+              setTab={setTab}
+              selectedTest={selectedTest}
+              setSelectedTest={setSelectedTest}
+              openVerdict={openVerdict}
+            />
+          ) : (
+            <Settings {...{ kinds, setKinds, target, setTarget, rounds, setRounds }} />
+          )}
+        </aside>
+      </div>
     </div>
+  );
+}
+
+// ── top of the page ───────────────────────────────────────────────
+
+type RunPhase = "running" | "finished" | "failed";
+
+function phaseOf(run: RunState): RunPhase {
+  return run.failed ? "failed" : run.stopped ? "finished" : "running";
+}
+
+/** Status pill: a mark and a word, so it does not rely on colour. */
+function StatusPill({ phase }: { phase: RunPhase }) {
+  const style: Record<RunPhase, { mark: string; text: string; className: string }> = {
+    running: { mark: "◌", text: "Running", className: "border-cobalt text-cobalt" },
+    finished: { mark: "✓", text: "Finished", className: "border-ink text-ink" },
+    failed: { mark: "!", text: "Failed", className: "border-carmine text-carmine" },
+  };
+  const s = style[phase];
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-medium ${s.className}`} data-testid="status-pill">
+      <span aria-hidden>{s.mark}</span>
+      {s.text}
+    </span>
+  );
+}
+
+function TopBar(p: {
+  file: string | null;
+  run: RunState;
+  running: boolean;
+  onEdit: () => void;
+  onStart: () => void;
+  starting: boolean;
+  problem: string | null;
+}) {
+  const { run } = p;
+  const currentRound = run.rounds.at(-1)?.round ?? 0;
+  const heading = run.stopped
+    ? `Stopped: ${STOP_LABEL[run.stopped.reason]}`
+    : run.failed
+      ? "The run failed"
+      : currentRound > 0
+        ? `Round ${currentRound} of up to ${run.started?.settings.maxRounds ?? "…"}`
+        : "Starting run…";
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-rule bg-surface px-4 py-3 sm:px-6">
+      <div className="flex min-w-0 flex-col gap-1">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex items-center gap-1.5 text-caption text-ink-muted">
+            <li>Runs</li>
+            <li aria-hidden>/</li>
+            <li className="truncate font-mono text-ink" aria-current="page">
+              {p.file ?? "New run"}
+            </li>
+          </ol>
+        </nav>
+        {p.running ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StatusPill phase={phaseOf(run)} />
+            <h1 className="text-page font-semibold" aria-live="polite" data-testid="run-heading">
+              {heading}
+            </h1>
+          </div>
+        ) : (
+          <h1 className="text-page font-semibold">Test your code</h1>
+        )}
+      </div>
+      {p.running ? (
+        <button onClick={p.onEdit} className="rounded-input border border-rule bg-surface px-3 py-1.5 font-medium hover:border-ink">
+          Edit code
+        </button>
+      ) : (
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={p.onStart}
+            disabled={p.problem !== null || p.starting}
+            aria-describedby="start-problem"
+            className="rounded-input bg-cobalt px-5 py-2 font-medium text-white hover:bg-[#2148a9] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-muted"
+          >
+            {p.starting ? "Starting run…" : "Start run"}
+          </button>
+          <p id="start-problem" className="min-h-4 text-caption text-ink-muted" aria-live="polite">
+            {p.problem ?? ""}
+          </p>
+        </div>
+      )}
+      {run.failed && (
+        <p role="alert" className="basis-full text-carmine">
+          {run.failed.message}
+        </p>
+      )}
+    </header>
+  );
+}
+
+/** Five facts in one line, label above value (like issue fields). */
+function SummaryRow({ run }: { run: RunState }) {
+  const cov = run.coverage.at(-1);
+  const passed = run.tests.filter((t) => t.status === "passed" || t.status === "repaired").length;
+  const bugs = codeBugs(run).length;
+  const rounds = run.rounds.at(-1)?.round ?? 0;
+  const fields: Array<{ label: string; value: string; className?: string }> = [
+    { label: "Lines covered", value: cov ? formatPct(cov.line) : "–" },
+    { label: "Branches covered", value: cov ? formatPct(cov.branch) : "–" },
+    { label: "Tests passing", value: run.tests.length ? `${passed} of ${run.tests.length}` : "–" },
+    { label: "Bugs found", value: String(bugs), ...(bugs > 0 ? { className: "text-carmine" } : {}) },
+    { label: "Rounds", value: rounds ? `${rounds} of up to ${run.started?.settings.maxRounds ?? "…"}` : "–" },
+  ];
+  return (
+    <dl className="flex flex-wrap gap-x-10 gap-y-3 border-b border-rule bg-surface px-4 py-3 sm:px-6" data-testid="summary-row">
+      {fields.map((f) => (
+        <div key={f.label} className="flex flex-col">
+          <dt className="text-caption text-ink-muted">{f.label}</dt>
+          <dd className={`text-section font-semibold ${f.className ?? ""}`}>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 // ── editor side ───────────────────────────────────────────────────
 
-function EditorHeaderEditing({
-  source,
-  setSource,
-  onStart,
-  starting,
-  problem,
-}: {
-  source: Source;
-  setSource: (s: Source) => void;
-  onStart: () => void;
-  starting: boolean;
-  problem: string | null;
-}) {
+function EditorHeaderEditing({ source, setSource }: { source: Source; setSource: (s: Source) => void }) {
   const id = useId();
   const pasteRef = useRef<HTMLButtonElement>(null);
   const gitRef = useRef<HTMLButtonElement>(null);
@@ -205,52 +318,30 @@ function EditorHeaderEditing({
   const tabClass = (active: boolean) =>
     `-mb-px border-b-2 px-1 pb-2 ${active ? "border-cobalt font-medium text-ink" : "border-transparent text-ink-muted hover:text-ink"}`;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule">
-        <div role="tablist" aria-label="Where the code comes from" className="flex gap-6" onKeyDown={onKey}>
-          {(["paste", "git"] as const).map((s) => (
-            <button
-              key={s}
-              ref={s === "paste" ? pasteRef : gitRef}
-              role="tab"
-              id={`${id}-${s}`}
-              aria-selected={source === s}
-              tabIndex={source === s ? 0 : -1}
-              className={tabClass(source === s)}
-              onClick={() => setSource(s)}
-            >
-              {s === "paste" ? "Paste code" : "Git repository"}
-            </button>
-          ))}
-        </div>
+    <div role="tablist" aria-label="Where the code comes from" className="flex gap-6 border-b border-rule" onKeyDown={onKey}>
+      {(["paste", "git"] as const).map((s) => (
         <button
-          type="button"
-          onClick={onStart}
-          disabled={problem !== null || starting}
-          aria-describedby="start-problem"
-          className="mb-2 rounded-input bg-cobalt px-5 py-2 font-medium text-white hover:bg-[#2148a9] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-muted"
+          key={s}
+          ref={s === "paste" ? pasteRef : gitRef}
+          role="tab"
+          id={`${id}-${s}`}
+          aria-selected={source === s}
+          tabIndex={source === s ? 0 : -1}
+          className={tabClass(source === s)}
+          onClick={() => setSource(s)}
         >
-          {starting ? "Starting run…" : "Start run"}
+          {s === "paste" ? "Paste code" : "Git repository"}
         </button>
-      </div>
-      <p id="start-problem" className="min-h-5 text-caption text-ink-muted" aria-live="polite">
-        {problem ?? ""}
-      </p>
+      ))}
     </div>
   );
 }
 
-function EditorHeaderRunning({ fileName, onEdit }: { fileName: string; onEdit: () => void }) {
+function EditorHeaderRunning() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-2">
-      <p className="flex items-baseline gap-2">
-        <span className="font-mono text-[14px]">{fileName}</span>
-        <span className="text-caption text-ink-muted">read-only while the run is open</span>
-      </p>
-      <button onClick={onEdit} className="rounded-input border border-ink px-3 py-1.5 hover:bg-white">
-        Edit code
-      </button>
-    </div>
+    <p className="border-b border-rule pb-2 text-caption text-ink-muted">
+      Code under test, read-only while the run is open. The margin shows which lines the tests ran.
+    </p>
   );
 }
 
@@ -280,7 +371,7 @@ function GitForm(p: {
   setGitPath: (v: string) => void;
   urlOk: boolean;
 }) {
-  const input = "rounded-input border border-rule bg-white px-2 py-1.5 font-mono text-[14px]";
+  const input = "rounded-input border border-rule bg-surface px-2 py-1.5 font-mono text-[13px]";
   return (
     <div role="tabpanel" className="flex max-w-xl flex-col gap-4 py-2">
       <label className="flex flex-col gap-1">
@@ -337,7 +428,7 @@ function Settings(p: {
             max={100}
             value={p.target}
             onChange={(e) => p.setTarget(Math.min(100, Math.max(50, Number(e.target.value) || 90)))}
-            className="w-16 rounded-input border border-rule bg-white px-2 py-1"
+            className="w-16 rounded-input border border-rule bg-surface px-2 py-1"
             aria-label="Coverage target in percent"
           />
           <span>%</span>
@@ -350,7 +441,7 @@ function Settings(p: {
             max={10}
             value={p.rounds}
             onChange={(e) => p.setRounds(Math.min(10, Math.max(1, Number(e.target.value) || 6)))}
-            className="w-16 rounded-input border border-rule bg-white px-2 py-1"
+            className="w-16 rounded-input border border-rule bg-surface px-2 py-1"
             aria-label="Maximum rounds"
           />
           <span>rounds</span>
@@ -375,7 +466,6 @@ function RunPanel(p: {
   const id = useId();
   const refs = { progress: useRef<HTMLButtonElement>(null), tests: useRef<HTMLButtonElement>(null), bugs: useRef<HTMLButtonElement>(null) };
   const order: PanelTab[] = ["progress", "tests", "bugs"];
-  const currentRound = run.rounds.at(-1)?.round ?? 0;
   const judged = judgedTests(run).length;
 
   function onKey(e: KeyboardEvent) {
@@ -392,29 +482,6 @@ function RunPanel(p: {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-page font-semibold" aria-live="polite" data-testid="run-heading">
-          {run.stopped
-            ? `Stopped: ${STOP_LABEL[run.stopped.reason]}`
-            : run.failed
-              ? "The run failed"
-              : currentRound > 0
-                ? `Round ${currentRound} of up to ${run.started?.settings.maxRounds ?? "…"}`
-                : "Starting run…"}
-        </h2>
-        {run.stopped && (
-          <p className="text-ink-muted">
-            {run.stopped.rounds} {run.stopped.rounds === 1 ? "round" : "rounds"}, {formatPct(run.stopped.finalCoverage.line)} line and{" "}
-            {formatPct(run.stopped.finalCoverage.branch)} branch coverage.
-          </p>
-        )}
-        {run.failed && (
-          <p role="alert" className="text-carmine">
-            {run.failed.message}
-          </p>
-        )}
-      </div>
-
       <div role="tablist" aria-label="Run views" className="flex gap-6 border-b border-rule" onKeyDown={onKey}>
         {order.map((t) => (
           <button

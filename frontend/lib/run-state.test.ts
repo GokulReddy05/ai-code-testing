@@ -66,3 +66,20 @@ describe("run state from the recorded sample run", () => {
     ]);
   });
 });
+
+describe("a reported code bug in later rounds", () => {
+  it("stays a code bug when the engine re-runs it and it fails again (the test is kept as proof)", () => {
+    const run = reduceAll(SAMPLE_RUN);
+    const t3 = run.tests.find((t) => t.id === "t3")!;
+    const last = SAMPLE_RUN.at(-1)!;
+    const rerun = reduce(run, {
+      type: "tests.executed",
+      runId: last.runId,
+      seq: run.lastSeq + 1,
+      at: last.at,
+      round: 4,
+      results: [{ testId: t3.id, outcome: "failed", durationMs: 1, message: "still failing" }],
+    });
+    expect(rerun.tests.find((t) => t.id === "t3")!.status).toBe("code-bug");
+  });
+});

@@ -5,7 +5,7 @@
  * The engine itself is passed in (`launch`), so tests use a fake one: no Docker, no Gemini.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isRunEvent, type RunEvent, type RunInput, type RunSettings } from "@testingtool/core";
 
@@ -70,6 +70,41 @@ export function checkRequest(body: unknown): StartRunRequest {
   return { input: clean, ...(code !== undefined ? { code } : {}), settings };
 }
 
+/** One row of the "Recent runs" list. */
+export interface RunSummary {
+  runId: string;
+  fileName: string;
+  startedAt: string;
+  state: "running" | "finished" | "failed";
+  /** Distinct tests the oracle reported as code bugs. */
+  bugs: number;
+  coverage: { line: number; branch: number } | null;
+}
+
+export function summarize(runId: string, events: readonly RunEvent[], running: boolean): RunSummary | null {
+  const started = events.find((e) => e.type === "run.started");
+  if (!started || started.type !== "run.started") return null;
+  const verdicts = new Map<string, string>();
+  let coverage: RunSummary["coverage"] = null;
+  let state: RunSummary["state"] = running ? "running" : "finished";
+  for (const e of events) {
+    if (e.type === "verdict") verdicts.set(e.testId, e.verdict);
+    if (e.type === "coverage") coverage = { line: e.coverage.line, branch: e.coverage.branch };
+    if (e.type === "run.failed") state = "failed";
+    if (e.type === "run.stopped") state = "finished";
+  }
+  // A saved run with neither end event was interrupted (server stopped): not running any more.
+  if (!running && !events.some((e) => e.type === "run.stopped" || e.type === "run.failed")) state = "failed";
+  return {
+    runId,
+    fileName: started.input.kind === "paste" ? started.input.fileName : started.input.filePath,
+    startedAt: started.at,
+    state,
+    bugs: [...verdicts.values()].filter((v) => v === "code-bug").length,
+    coverage,
+  };
+}
+
 interface Run {
   events: RunEvent[];
   listeners: Set<(e: RunEvent) => void>;
@@ -126,6 +161,22 @@ export class RunManager {
 
   has(runId: string): boolean {
     return this.runs.has(runId) || this.fromDisk(runId) !== undefined;
+  }
+
+  /** The most recent UI runs (ids starting with "run-"), newest first. Evaluation runs are left out. */
+  list(limit = 20): RunSummary[] {
+    const ids = new Set<string>(this.runs.keys());
+    if (existsSync(this.runsDir)) for (const d of readdirSync(this.runsDir)) if (d.startsWith("run-")) ids.add(d);
+    return [...ids]
+      .filter((id) => id.startsWith("run-"))
+      .sort()
+      .reverse()
+      .slice(0, limit)
+      .flatMap((id) => {
+        const run = this.runs.get(id) ?? this.fromDisk(id);
+        const s = run ? summarize(id, run.events, !run.done) : null;
+        return s ? [s] : [];
+      });
   }
 
   /** Sends every event so far, then the new ones. Returns undefined for an unknown run, else a stop function. */

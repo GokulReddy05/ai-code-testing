@@ -17,7 +17,7 @@ test.describe("Workspace before a run", () => {
     const start = page.getByRole("button", { name: "Start run" });
     await expect(start).toBeDisabled();
     await page.getByLabel("Repository URL").fill("not a url");
-    await expect(page.getByText("Enter a repository URL that starts with https:// or git@.")).toBeVisible();
+    await expect(page.getByText("Enter a repository URL that starts with https://.")).toBeVisible();
     await page.getByLabel("Repository URL").fill("https://github.com/BugsJS/express");
     await page.getByLabel("File to test").fill("lib/router/index.js");
     await expect(start).toBeEnabled();

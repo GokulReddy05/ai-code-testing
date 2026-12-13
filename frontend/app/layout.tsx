@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import Link from "next/link";
+import { Suspense } from "react";
+import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-sans" });
@@ -21,21 +22,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <header className="border-b border-rule">
-          <div className="mx-auto flex max-w-[1400px] items-baseline justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link href="/" className="text-section font-semibold tracking-tight">
-              TestingTool
-            </Link>
-            <nav aria-label="Main">
-              <Link href="/" className="text-ink-muted hover:text-ink">
-                New run
-              </Link>
-            </nav>
+        <div className="flex min-h-dvh flex-col lg:flex-row">
+          {/* The ink column fills the page height; the sidebar inside it stays in view while the page scrolls. */}
+          <div className="bg-ink lg:w-60 lg:shrink-0">
+            <Suspense fallback={<div className="h-14 lg:h-dvh" />}>
+              <Sidebar />
+            </Suspense>
           </div>
-        </header>
-        <main id="main" className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6">
-          {children}
-        </main>
+          <main id="main" className="flex min-w-0 flex-1 flex-col">
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

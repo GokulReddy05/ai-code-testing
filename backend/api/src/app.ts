@@ -2,6 +2,7 @@
  * The HTTP routes the UI uses (frontend/lib/run-source.ts):
  *   POST /api/runs                 start a run → { runId }
  *   GET  /api/runs/:id/events      server-sent events: every event so far, then live ones
+ *   GET  /api/runs                 recent runs for the sidebar → { runs: RunSummary[] }
  *   GET  /api/health               { ok, activeRun }
  */
 import express, { type NextFunction, type Request, type Response } from "express";
@@ -31,6 +32,10 @@ export function createApp(runs: RunManager) {
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, activeRun: runs.active });
+  });
+
+  app.get("/api/runs", (_req, res) => {
+    res.json({ runs: runs.list() });
   });
 
   app.post("/api/runs", (req, res) => {

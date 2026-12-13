@@ -13,9 +13,21 @@ export interface StartRunRequest {
   settings: RunSettings;
 }
 
+/** One row of the sidebar's "Recent runs" (GET /api/runs). */
+export interface RunSummary {
+  runId: string;
+  fileName: string;
+  startedAt: string;
+  state: "running" | "finished" | "failed";
+  bugs: number;
+  coverage: { line: number; branch: number } | null;
+}
+
 export interface RunSource {
   readonly kind: "mock" | "api";
   start(req: StartRunRequest): Promise<string>;
+  /** Recent runs, newest first. */
+  list(): Promise<RunSummary[]>;
   /** Calls onEvent for every event of the run, from the first one. Returns a function that stops listening. */
   subscribe(runId: string, onEvent: (e: RunEvent) => void): () => void;
 }
@@ -26,6 +38,20 @@ export const mockSource: RunSource = {
   kind: "mock",
   async start() {
     return "sample";
+  },
+  async list() {
+    const stopped = SAMPLE_RUN.find((e) => e.type === "run.stopped");
+    const bugs = new Set(SAMPLE_RUN.flatMap((e) => (e.type === "verdict" && e.verdict === "code-bug" ? [e.testId] : []))).size;
+    return [
+      {
+        runId: "sample",
+        fileName: "pricing.js",
+        startedAt: SAMPLE_RUN[0]!.at,
+        state: "finished",
+        bugs,
+        coverage: stopped?.type === "run.stopped" ? stopped.finalCoverage : null,
+      },
+    ];
   },
   subscribe(runId, onEvent) {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -51,6 +77,11 @@ export const apiSource: RunSource = {
     if (!res.ok) throw new Error(`The server refused the run (${res.status}): ${await res.text()}`);
     const body = (await res.json()) as { runId: string };
     return body.runId;
+  },
+  async list() {
+    const res = await fetch(`${API_URL}/api/runs`);
+    if (!res.ok) throw new Error(`The server could not list runs (${res.status}).`);
+    return ((await res.json()) as { runs: RunSummary[] }).runs;
   },
   subscribe(runId, onEvent) {
     const es = new EventSource(`${API_URL}/api/runs/${encodeURIComponent(runId)}/events`);

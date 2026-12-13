@@ -137,4 +137,22 @@ describe("HTTP API", () => {
     writeFileSync(path.join(runsDir, "run-old", "events.jsonl"), [ev("run-old", 1, "run.started", { input: PASTE.input, settings: PASTE.settings, model: "m" })].map((e) => JSON.stringify(e)).join("\n") + "\n");
     expect((await readEvents(`${base}/api/runs/run-old/events`, 1))[0]!.runId).toBe("run-old");
   });
+
+  it("lists recent UI runs, newest first, with their bug count; evaluation runs are left out", async () => {
+    const { base, runsDir } = await serve(fakeLauncher().launch);
+    const write = (id: string, events: RunEvent[]) => {
+      mkdirSync(path.join(runsDir, id));
+      writeFileSync(path.join(runsDir, id, "events.jsonl"), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
+    };
+    const started = (id: string) => ev(id, 1, "run.started", { input: PASTE.input, settings: PASTE.settings, model: "m" });
+    write("run-20261201-000000-aaaa", [started("run-20261201-000000-aaaa"), ev("run-20261201-000000-aaaa", 2, "verdict", { round: 1, testId: "t1", verdict: "code-bug" }), ev("run-20261201-000000-aaaa", 3, "run.stopped", { reason: "plateau", rounds: 2, finalCoverage: { line: 80, branch: 70 } })]);
+    write("run-20261202-000000-bbbb", [started("run-20261202-000000-bbbb")]); // interrupted
+    write("eval-express-full-bug1-x", [started("eval-express-full-bug1-x")]);
+    const { runs } = (await (await fetch(`${base}/api/runs`)).json()) as { runs: Array<{ runId: string; state: string; bugs: number; fileName: string }> };
+    expect(runs.map((r) => [r.runId, r.state, r.bugs])).toEqual([
+      ["run-20261202-000000-bbbb", "failed", 0],
+      ["run-20261201-000000-aaaa", "finished", 1],
+    ]);
+    expect(runs[0]!.fileName).toBe("sum.js");
+  });
 });

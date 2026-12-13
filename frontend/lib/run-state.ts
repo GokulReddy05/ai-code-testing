@@ -132,7 +132,9 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       for (const r of e.results) {
         tests = tests.map((t) => {
           if (t.id !== r.testId) return t;
-          const next: TestState = { ...t, status: r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : "failed" };
+          // A reported code bug is kept and re-run every round as proof; failing again does not reopen it.
+          const failedStatus = t.verdict?.verdict === "code-bug" ? "code-bug" : "failed";
+          const next: TestState = { ...t, status: r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : failedStatus };
           if (r.coveredLines !== undefined) next.coveredLines = r.coveredLines;
           if (r.outcome !== "passed") {
             if (r.message !== undefined) next.message = r.message;

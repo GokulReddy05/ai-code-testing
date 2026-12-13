@@ -47,34 +47,58 @@ export function TestsPanel({
   const rounds = [...new Set(run.tests.map((t) => t.round))];
   return (
     <div className="flex flex-col gap-5">
-      {rounds.map((round) => (
-        <section key={round} aria-labelledby={`tests-round-${round}`}>
-          <h3 id={`tests-round-${round}`} className="mb-1 text-ink-muted">
-            Round {round}
-          </h3>
-          <ul className="divide-y divide-rule border-y border-rule">
-            {run.tests
-              .filter((t) => t.round === round)
-              .map((t) => {
-                const s = STATUS_STYLE[t.status];
-                return (
-                  <li key={t.id} data-testid={`test-${t.id}`} data-status={t.status}>
-                    <button
+      {rounds.map((round) => {
+        const tests = run.tests.filter((t) => t.round === round);
+        return (
+          <section key={round} aria-labelledby={`tests-round-${round}`}>
+            <h3 id={`tests-round-${round}`} className="mb-2 flex items-baseline gap-2 font-medium">
+              Round {round}
+              <span className="text-caption font-normal text-ink-muted">
+                {tests.length} {tests.length === 1 ? "test" : "tests"}
+              </span>
+            </h3>
+            <table className="w-full table-fixed border-collapse">
+              <thead>
+                <tr className="border-y border-rule bg-paper text-left text-caption text-ink-muted">
+                  <th scope="col" className="w-8 py-1.5 pl-2 font-normal">
+                    <span className="sr-only">Status mark</span>
+                  </th>
+                  <th scope="col" className="py-1.5 font-normal">
+                    Test
+                  </th>
+                  <th scope="col" className="w-36 py-1.5 pr-2 text-right font-normal">
+                    Result
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {tests.map((t) => {
+                  const s = STATUS_STYLE[t.status];
+                  return (
+                    <tr
+                      key={t.id}
+                      data-testid={`test-${t.id}`}
+                      data-status={t.status}
+                      className="cursor-pointer border-b border-rule hover:bg-paper"
                       onClick={() => onSelect(t.id)}
-                      className="grid w-full grid-cols-[1.25rem_1fr_auto] items-baseline gap-2 py-2 text-left hover:bg-white"
                     >
-                      <span aria-hidden className={s.className}>
+                      <td aria-hidden className={`py-2 pl-2 align-top ${s.className}`}>
                         {s.mark}
-                      </span>
-                      <span className="min-w-0 break-words">{t.name}</span>
-                      <span className={`text-right ${s.className}`}>{STATUS_LABEL[t.status]}</span>
-                    </button>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
+                      </td>
+                      <td className="py-2 pr-3 align-top">
+                        <button onClick={() => onSelect(t.id)} className="text-left break-words hover:underline">
+                          {t.name}
+                        </button>
+                      </td>
+                      <td className={`py-2 pr-2 text-right align-top ${s.className}`}>{STATUS_LABEL[t.status]}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -91,9 +115,11 @@ function TestDetail({
   const v = test.verdict;
   return (
     <article aria-labelledby="test-detail-title" className="flex flex-col gap-5" data-testid="test-detail">
-      <button onClick={onBack} className="w-fit text-cobalt underline-offset-4 hover:underline">
-        All tests
-      </button>
+      <nav aria-label="Test breadcrumb">
+        <button onClick={onBack} className="w-fit text-caption text-cobalt underline-offset-4 hover:underline">
+          All tests
+        </button>
+      </nav>
 
       <div className="flex flex-col gap-1">
         <h3 id="test-detail-title" className="text-section font-medium">
@@ -106,7 +132,7 @@ function TestDetail({
 
       <section aria-label="Test code" className="flex flex-col gap-1">
         <h4 className="text-ink-muted">Test code{test.repairs > 0 ? " (after repair)" : ""}</h4>
-        <pre tabIndex={0} aria-label="Test code" className="overflow-x-auto rounded-input border border-rule bg-white p-3 font-mono text-[13px] whitespace-pre-wrap break-words">
+        <pre tabIndex={0} aria-label="Test code" className="overflow-x-auto rounded-input border border-rule bg-surface p-3 font-mono text-[13px] whitespace-pre-wrap break-words">
           {test.code}
         </pre>
       </section>
@@ -130,7 +156,7 @@ function TestDetail({
       )}
 
       {test.stack && (
-        <details className="rounded-input border border-rule bg-white">
+        <details className="rounded-input border border-rule bg-surface">
           <summary className="cursor-pointer px-3 py-2 text-ink-muted">Stack trace</summary>
           <pre tabIndex={0} aria-label="Stack trace" className="overflow-x-auto px-3 pb-3 font-mono text-[12px] whitespace-pre-wrap">
             {test.stack}
@@ -161,11 +187,11 @@ function TestDetail({
               </p>
               {r.before !== undefined && r.after !== undefined && (
                 <div className="grid gap-2 font-mono text-[13px]">
-                  <div className="overflow-x-auto rounded-input border border-rule bg-white px-3 py-2 break-all">
+                  <div className="overflow-x-auto rounded-input border border-rule bg-surface px-3 py-2 break-all">
                     <span className="mr-2 font-sans text-caption text-ink-muted">Before</span>
                     {r.before}
                   </div>
-                  <div className="overflow-x-auto rounded-input border border-ink bg-white px-3 py-2 break-all">
+                  <div className="overflow-x-auto rounded-input border border-ink bg-surface px-3 py-2 break-all">
                     <span className="mr-2 font-sans text-caption text-ink-muted">After</span>
                     {r.after}
                   </div>
