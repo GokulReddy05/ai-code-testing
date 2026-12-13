@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@testingtool/analyzer": "*",
     "@testingtool/core": "*",
     "@testingtool/engine": "*",
     "@testingtool/generator": "*",

@@ -17,7 +17,8 @@
     "dev:web": "npm run dev -w @testingtool/frontend",
     "test:e2e": "npm run test:e2e -w @testingtool/frontend",
     "tt": "tsx backend/engine/src/cli.ts",
-    "eval": "tsx backend/eval/src/cli.ts"
+    "eval": "tsx backend/eval/src/cli.ts",
+    "eval:report": "tsx backend/eval/src/report.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -5,17 +5,19 @@
  * Configurations:
  *   full       the whole tool: intent coverage + the intent-aware oracle
  *   no-oracle  every failing test is repaired (RQ3 baseline: how many real bugs get "repaired away")
+ *   testpilot  the TestPilot baseline (Schäfer et al., TSE 2024): no loop, no oracle, passing tests kept
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { RunEvent, StopReason, VerdictKind, Vote } from "@testingtool/core";
 import { DockerSession, projectContext, RunStore, runEngine, type EngineState, type TestSession } from "@testingtool/engine";
-import type { Generator } from "@testingtool/generator";
+import { QuotaError, type Generator } from "@testingtool/generator";
 import { Oracle } from "@testingtool/oracle";
-import { labelVersions, versionsToLabel, type LabelledVersion } from "./label.ts";
+import { labelVersions, versionsToLabel, type LabelledVersion, type TestVersion } from "./label.ts";
+import { runTestPilot } from "./testpilot.ts";
 import type { Subject } from "./subjects.ts";
 
-export const CONFIGS = ["full", "no-oracle"] as const;
+export const CONFIGS = ["full", "no-oracle", "testpilot"] as const;
 export type Config = (typeof CONFIGS)[number];
 
 export interface TestRecord {
@@ -51,7 +53,8 @@ export interface BugResult {
   image: string;
   runId: string;
   model: string;
-  stop: { reason: StopReason; message?: string } | null;
+  /** "finished": TestPilot's single pass ended before the budget. */
+  stop: { reason: StopReason | "finished"; message?: string } | null;
   rounds: number;
   coverage: { line: number; branch: number } | null;
   intentCoverage: number | null;
@@ -111,6 +114,72 @@ export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
     new DockerSession({ source: { kind: "dir", dir }, targetFile: target, image: subject.nodeImage, trust: "benchmark" });
 
   const usageBefore = { ...generator.usage }; // the generator may be shared across bugs
+  const usageNow = () => ({
+    calls: generator.usage.calls - usageBefore.calls,
+    cachedCalls: generator.usage.cachedCalls - usageBefore.cachedCalls,
+    inputTokens: generator.usage.inputTokens - usageBefore.inputTokens,
+    outputTokens: generator.usage.outputTokens - usageBefore.outputTokens,
+  });
+  const base = {
+    schema: 1 as const,
+    project: subject.project,
+    bug: subject.bug,
+    config,
+    category: subject.category,
+    target,
+    changedFiles: subject.changedFiles,
+    image: subject.nodeImage,
+    runId: opts.runId,
+    model: generator.model,
+  };
+  const write = (result: BugResult): RunBugOutcome => {
+    const file = resultFile(opts.resultsDir, subject.project, config, subject.bug);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+    return { status: "done", result, file };
+  };
+
+  if (config === "testpilot") {
+    // A single pass, no checkpoint: after a quota stop the re-run replays cached answers for free.
+    const s = session(subject.buggyDir);
+    let tp;
+    try {
+      await s.prepare();
+      tp = await runTestPilot({ generator, session: s, targetFile: target, source: readFileSync(path.join(subject.buggyDir, target), "utf8"), projectDir: subject.buggyDir, project });
+    } catch (e) {
+      if (e instanceof QuotaError) return { status: "paused", reason: "quota", runId: opts.runId };
+      throw e;
+    } finally {
+      await s.dispose();
+    }
+    const tests: TestRecord[] = tp.tests.map((t) => {
+      const kept = t.outcome === "passed" || t.retry?.outcome === "passed";
+      return { testId: t.id, name: `${t.fn} (${t.variant})`, state: kept ? "active" : "dropped", verdict: null, votes: null, confidence: null, repairs: t.retry ? 1 : 0, dropReason: kept ? null : "discarded-failing" };
+    });
+    // Label every test that failed at first: as generated, and its RetryWithError version.
+    const versions: TestVersion[] = tp.tests
+      .filter((t) => t.outcome === "failed")
+      .flatMap((t) => [
+        { testId: t.id, name: t.fn, role: "original" as const, body: t.body },
+        ...(t.retry ? [{ testId: t.id, name: t.fn, role: "repair-1" as const, body: t.retry.body }] : []),
+      ]);
+    const labelling = await labelVersions(versions, { targetFile: target, project, session: (which) => session(which === "buggy" ? subject.buggyDir : subject.fixedDir) });
+    const cov = tp.finalRun?.coverage ?? null;
+    return write({
+      ...base,
+      stop: { reason: tp.budgetUsed ? "budget" : "finished" },
+      rounds: 1,
+      coverage: cov,
+      intentCoverage: null,
+      usage: usageNow(),
+      tests,
+      labelled: labelling.versions,
+      ...(labelling.problem ? { labelProblem: labelling.problem } : {}),
+      summary: summarize(tests, labelling.versions),
+      finishedAt: new Date().toISOString(),
+    });
+  }
+
   const store = new RunStore(opts.runsDir, opts.runId);
   const resume = RunStore.exists(opts.runsDir, opts.runId) ? store.loadState() : undefined;
   const final = await runEngine(
@@ -150,35 +219,17 @@ export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
     repairs: t.repairs ?? 0,
     dropReason: t.dropReason ?? null,
   }));
-  const result: BugResult = {
-    schema: 1,
-    project: subject.project,
-    bug: subject.bug,
-    config,
-    category: subject.category,
-    target,
-    changedFiles: subject.changedFiles,
-    image: subject.nodeImage,
-    runId: opts.runId,
-    model: generator.model,
+  return write({
+    ...base,
     stop: final.stop,
     rounds: final.history.length,
     coverage: final.history.at(-1) ?? null,
     intentCoverage: final.intentHistory.at(-1) ?? null,
-    usage: {
-      calls: generator.usage.calls - usageBefore.calls,
-      cachedCalls: generator.usage.cachedCalls - usageBefore.cachedCalls,
-      inputTokens: generator.usage.inputTokens - usageBefore.inputTokens,
-      outputTokens: generator.usage.outputTokens - usageBefore.outputTokens,
-    },
+    usage: usageNow(),
     tests,
     labelled: labelling.versions,
     ...(labelling.problem ? { labelProblem: labelling.problem } : {}),
     summary: summarize(tests, labelling.versions),
     finishedAt: new Date().toISOString(),
-  };
-  const file = resultFile(opts.resultsDir, subject.project, config, subject.bug);
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
-  return { status: "done", result, file };
+  });
 }

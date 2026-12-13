@@ -31,6 +31,8 @@ export const SETTINGS = {
   // The oracle (backend/oracle): a blind expected-value prediction, then 3 independent votes.
   "predict-expected": { temperature: 0, maxOutputTokens: 1024, seed: 7 },
   "oracle-vote": { temperature: 0.7, maxOutputTokens: 1024, seed: 7 },
+  // The TestPilot baseline (backend/eval/src/testpilot.ts): temperature 0, as in Schäfer et al.
+  testpilot: { temperature: 0, maxOutputTokens: 2048, seed: 7 },
 } as const;
 
 export interface GeneratorOptions {
