@@ -1,0 +1,644 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 8,
+  "config": "full",
+  "category": "incorrect feature implementation --> incorrect input validation --> empty input parameters",
+  "target": "lib/application.js",
+  "changedFiles": [
+    "lib/application.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-full-bug8-mxlwcz2y",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "plateau"
+  },
+  "rounds": 6,
+  "coverage": {
+    "line": 93.57,
+    "branch": 83.61
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 44,
+    "cachedCalls": 0,
+    "inputTokens": 95369,
+    "outputTokens": 6142
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "sets and gets application settings",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "enables and checks if a setting is enabled",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "disables and checks if a setting is disabled",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "registers engine and throws error if callback is missing",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "throws TypeError when app.use is called with no middleware",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "returns http server from app.listen",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "throws error when accessing deprecated app.router",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "app.path returns absolute pathname based on parent mounts",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "app.param with array of names registers parameter callbacks",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "app.all registers route for every HTTP method",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "app.handle invokes default error handler when no done callback provided and error bubbles",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "mounted express app inherits parent request, response, engines and settings protos",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "enables view cache when environment is production",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "app.handle invokes default handler when no routes are defined",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "app.use handles array of middleware functions",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "app.engine adds extension with leading dot if missing",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "state": "dropped",
+      "verdict": "test-bug",
+      "votes": [
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "test-bug",
+          "confidence": 0.95
+        },
+        {
+          "verdict": "test-bug",
+          "confidence": 0.9
+        }
+      ],
+      "confidence": 0.93,
+      "repairs": 2,
+      "dropReason": "repair-failed"
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "state": "reported",
+      "verdict": "code-bug",
+      "votes": [
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "code-bug",
+          "confidence": 0.95
+        }
+      ],
+      "confidence": 0.92,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "app.route invokes lazyrouter and returns router route",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t20",
+      "name": "app.engine adds extension without leading dot",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t21",
+      "name": "app.render mixes in options._locals",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "app.render primes and uses view cache",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        }
+      ],
+      "confidence": 0.7,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "mounted express app restores req and res protos after handling",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        }
+      ],
+      "confidence": 0.77,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "app.engine adds extension without leading dot by prepending dot",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "app.render returns error when view is missing",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t27",
+      "name": "app.render uses and primes view cache",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        }
+      ],
+      "confidence": 0.83,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t28",
+      "name": "mounted app restores req and res prototypes",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t29",
+      "name": "logerror logs to console when env is not test",
+      "state": "reported",
+      "verdict": "code-bug",
+      "votes": [
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "code-bug",
+          "confidence": 0.9
+        }
+      ],
+      "confidence": 0.9,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t30",
+      "name": "app.render mixes in options._locals into view options",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.9
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        }
+      ],
+      "confidence": 0.77,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "original",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('views', '.'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(html, 'rendered world'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('views', '.'); app.set('view engine', 'html'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(html, 'rendered world'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "repair-2",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('views', '.'); app.set('view engine', 'html'); app.render('nonexistent.html', { name: 'world' }, function(err, html) { assert.strictEqual(html, 'rendered world'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "role": "original",
+      "body": "var app = pkg(); app.set('views', '/nonexistent-directory'); app.render('missing-view', function(err, html) { assert.ok(err); assert.ok(err.message.includes('Failed to lookup view')); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t21",
+      "name": "app.render mixes in options._locals",
+      "role": "original",
+      "body": "var app = pkg(); app.render('nonexistent', { _locals: { foo: 'bar' } }, function(err) { assert.strictEqual(err.view.root.includes('views'), true); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t22",
+      "name": "app.render primes and uses view cache",
+      "role": "original",
+      "body": "var app = pkg(); app.enable('view cache'); app.render('missing', function(){}); assert.strictEqual(typeof app.cache['missing'], 'object');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "role": "original",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; try { app.handle({ url: '/' }, { end: function() {} }, function() { throw new Error('boom'); }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t26",
+      "name": "app.render returns error when view is missing",
+      "role": "original",
+      "body": "var app = pkg(); await new Promise(function(resolve){ app.render('nonexistent', function(err, html){ assert.ok(err); assert.strictEqual(err.view.path, undefined); resolve(); }); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "app.render uses and primes view cache",
+      "role": "original",
+      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(p, o, cb){ cb(null, 'ok'); }); await new Promise(function(resolve){ app.render('nonexistent2', { cache: true }, function(err, html){ resolve(); }); }); assert.ok(app.cache['nonexistent2']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t29",
+      "name": "logerror logs to console when env is not test",
+      "role": "original",
+      "body": "var app = pkg(); app.set('env', 'development'); var logged = false; var oldError = console.error; console.error = function(){ logged = true; }; try { app.handle({url: '/'}, {}, function(){ throw new Error('boom'); }); } catch(e){} console.error = oldError; assert.strictEqual(logged, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t30",
+      "name": "app.render mixes in options._locals into view options",
+      "role": "original",
+      "body": "var app = pkg(); app.set('views', __dirname); app.render('nonexistent', { _locals: { foo: 'bar' } }, function (err) { assert.strictEqual(err.view.root, __dirname); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 2,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-13T13:57:36.172Z"
+}

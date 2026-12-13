@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 12,
+  "config": "full",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/layer.js",
+  "changedFiles": [
+    "lib/router/layer.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-full-bug12-mxlxkexb",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "error",
+    "message": "Installing dependencies failed:\n\nnpm ERR! code ENOTFOUND\nnpm ERR! errno ENOTFOUND\nnpm ERR! network request to https://registry.npmjs.org/accepts failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org registry.npmjs.org:443\nnpm ERR! network This is a problem related to network connectivity.\nnpm ERR! network In most cases you are behind a proxy or have bad network settings.\nnpm ERR! network \nnpm ERR! network If you are behind a proxy, please make sure that the\nnpm ERR! network 'proxy' config is set properly.  See: 'npm help config'\n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/node/.npm/_logs/2026-12-13T14_20_12_875Z-debug.log\n"
+  },
+  "rounds": 0,
+  "coverage": null,
+  "intentCoverage": null,
+  "usage": {
+    "calls": 0,
+    "cachedCalls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "tests": [],
+  "labelled": [],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-13T14:20:13.631Z"
+}

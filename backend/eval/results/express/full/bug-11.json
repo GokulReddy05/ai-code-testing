@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 11,
+  "config": "full",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/response.js",
+  "changedFiles": [
+    "lib/response.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-full-bug11-mxlxhg95",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "error",
+    "message": "fetch failed"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 33.73,
+    "branch": 20.81
+  },
+  "intentCoverage": 33.33,
+  "usage": {
+    "calls": 1,
+    "cachedCalls": 0,
+    "inputTokens": 15290,
+    "outputTokens": 865
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "sets status code correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "sets link header correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "sends json response correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "sets content type with contentType and supports chaining",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "sets headers using res.set and supports chaining",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "gets header value using res.get",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-13T14:19:56.680Z"
+}

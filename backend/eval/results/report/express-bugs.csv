@@ -1,0 +1,11 @@
+project,bug,config,target,category,revealed,detected,false_alarms,hidden,line,branch,intent,calls,cached_calls,input_tokens,output_tokens,rounds,stop,label_problem
+express,1,full,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,80.91,70.45,0,44,0,96627,6880,6,round-limit,false
+express,2,full,lib/request.js,"incomplete feature implementation --> incomplete data processing",false,false,3,0,93.91,83.33,100,37,0,101192,6044,6,round-limit,false
+express,3,full,lib/response.js,"incomplete feature implementation --> incomplete data processing",false,false,1,0,79.69,58.05,100,30,1,173879,6336,6,round-limit,false
+express,4,full,lib/request.js,"incomplete feature implementation --> missing input validation",false,false,0,0,94.69,78.21,100,22,0,86005,4713,6,round-limit,false
+express,5,full,lib/utils.js,"incorrect feature implementation --> incorrect filepath",false,false,0,0,98.77,90.91,100,11,0,17678,1436,3,coverage-target,false
+express,6,full,lib/application.js,"incorrect feature implementation --> incorrect data processing",false,false,1,0,90.97,78.79,100,54,0,113762,6986,6,round-limit,false
+express,7,full,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,2,0,84.52,66.67,100,18,0,114536,4556,6,round-limit,false
+express,8,full,lib/application.js,"incorrect feature implementation --> incorrect input validation --> empty input parameters",false,false,2,0,93.57,83.61,100,44,0,95369,6142,6,plateau,false
+express,9,full,lib/application.js,"generic --> variable initialization --> incorrect variable initialization",false,false,3,0,94.81,76.36,100,60,0,109335,7627,5,budget,false
+express,10,full,lib/router/index.js,"incorrect feature implementation --> incorrect input validation",false,false,0,0,86.94,79.71,100,51,0,106405,6345,6,round-limit,false
