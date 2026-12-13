@@ -82,6 +82,8 @@ export class GeminiClient implements LlmClient {
       };
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) throw classifyRateLimit(e.message);
+      // 500/503: Gemini is overloaded for a moment ("high demand"). Wait and retry, like a per-minute limit.
+      if (e instanceof ApiError && (e.status === 503 || e.status === 500)) throw new RateLimitError(`Gemini unavailable: ${e.message.slice(0, 200)}`, 30_000);
       throw e;
     }
   }

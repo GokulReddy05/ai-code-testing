@@ -92,7 +92,9 @@ async function main() {
         break;
       }
       const s = out.result.summary;
-      progress[bug] = { runId, status: "done" };
+      // A run that crashed (e.g. Gemini unavailable) is not done: the next invocation resumes its checkpoint.
+      const crashed = out.result.stop?.reason === "error";
+      progress[bug] = crashed ? { runId, status: "failed", message: (out.result.stop?.message ?? "").slice(0, 500) } : { runId, status: "done" };
       saveProgress();
       console.log(
         `  stop: ${out.result.stop?.reason}, coverage ${out.result.coverage?.line ?? "?"}% / ${out.result.coverage?.branch ?? "?"}%, ` +
