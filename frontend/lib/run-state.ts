@@ -208,28 +208,65 @@ export function codeBugs(state: RunState): TestState[] {
 }
 
 export const STEP_LABEL: Record<StepName, string> = {
-  analyze: "Analyze",
+  analyze: "Read the code",
   generate: "Write tests",
   execute: "Run tests",
-  oracle: "Judge failures",
-  measure: "Measure coverage",
-  decide: "Decide",
+  oracle: "Check failures",
+  measure: "Measure code tested",
+  decide: "Stop or go on",
 };
 
+/** Plain words for a test's state (docs/UI-DESIGN.md 3c). */
 export const STATUS_LABEL: Record<TestStatus, string> = {
-  waiting: "waiting",
-  passed: "passed",
-  failed: "failed, judging",
-  "code-bug": "code bug",
-  "test-bug": "test bug, repairing",
-  repaired: "test bug, repaired",
-  unsure: "unsure",
-  dropped: "dropped",
+  waiting: "Not run yet",
+  passed: "Passed",
+  failed: "Failed, checking",
+  "code-bug": "Bug in your code",
+  "test-bug": "Wrong test, fixing",
+  repaired: "Passed after fixing a wrong test",
+  unsure: "Needs your review",
+  dropped: "Wrong test, removed",
 };
+
+/** Which filter a status belongs to on the Test results tab. */
+export type ResultFilter = "all" | "passed" | "failed" | "bugs";
+export function inFilter(status: TestStatus, f: ResultFilter): boolean {
+  if (f === "all") return true;
+  if (f === "passed") return status === "passed" || status === "repaired";
+  if (f === "bugs") return status === "code-bug";
+  return status !== "passed" && status !== "repaired" && status !== "waiting";
+}
+
+export interface RunCounts {
+  total: number;
+  passed: number;
+  failed: number;
+  bugs: number;
+  review: number;
+}
+
+export function countTests(run: RunState): RunCounts {
+  const n = (f: ResultFilter) => run.tests.filter((t) => inFilter(t.status, f)).length;
+  return { total: run.tests.length, passed: n("passed"), failed: n("failed"), bugs: n("bugs"), review: run.tests.filter((t) => t.status === "unsure").length };
+}
+
+/** The one sentence at the top of a run: the answer to "is my code OK?". */
+export function resultSentence(run: RunState): { text: string; tone: "bug" | "neutral" | "failed" } {
+  const c = countTests(run);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (run.failed) return { text: `The run stopped with an error: ${run.failed.message}`, tone: "failed" };
+  if (!run.stopped) {
+    const round = run.rounds.at(-1)?.round ?? 0;
+    return { text: round > 0 ? `Running: round ${round} of up to ${run.started?.settings.maxRounds ?? 6}. Results appear as tests finish.` : "Starting: reading your code…", tone: "neutral" };
+  }
+  if (c.bugs > 0) return { text: `${plural(c.bugs, "bug", "bugs")} found in your code.`, tone: "bug" };
+  if (c.review > 0) return { text: `No bugs found. ${plural(c.review, "result needs", "results need")} your review.`, tone: "neutral" };
+  return { text: `All ${plural(c.passed, "test", "tests")} passed. No bugs found.`, tone: "neutral" };
+}
 
 export const STOP_LABEL: Record<RunStoppedEvent["reason"], string> = {
-  "coverage-target": "coverage reached the target",
-  plateau: "coverage stopped improving",
+  "coverage-target": "enough of the code was tested",
+  plateau: "new tests stopped adding coverage",
   "round-limit": "the round limit was reached",
   budget: "the call budget was used up",
   quota: "the daily Gemini quota ran out (resumable)",

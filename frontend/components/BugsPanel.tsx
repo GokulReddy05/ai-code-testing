@@ -23,12 +23,13 @@ export function BugsPanel({ run }: { run: RunState }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-[72ch] text-ink-muted">
-        For every failing test, the oracle compares what the test expects with what the code did, using the intent taken from names,
-        types and docs. It never reads the function body.
+        Every failed test was checked: is the bug in your code, or did the AI write a wrong test? The check compares what the test
+        expects, what your code did, and what your docs and names promise. It never looks inside the function, so it can't be fooled
+        by the bug itself.
       </p>
 
       {judged.length === 0 ? (
-        <p className="text-ink-muted">No failing tests yet. Verdicts appear here when a test fails.</p>
+        <p className="text-ink-muted">No failed tests to check. Checks appear here when a test fails.</p>
       ) : (
         judged.map((t) => <VerdictCard key={t.id} test={t} />)
       )}
@@ -36,18 +37,18 @@ export function BugsPanel({ run }: { run: RunState }) {
       <section aria-labelledby="report-title" className="flex flex-col gap-3 border-t border-rule pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h3 id="report-title" className="text-section font-medium">
-            Bug report ({bugs.length})
+            Bugs in your code ({bugs.length})
           </h3>
           <button
             onClick={exportMarkdown}
             disabled={bugs.length === 0}
             className="rounded-input bg-cobalt px-4 py-2 font-medium text-white hover:bg-[#2148a9] disabled:cursor-not-allowed disabled:bg-rule disabled:text-ink-muted"
           >
-            Export Markdown
+            Download bug report
           </button>
         </div>
         {bugs.length === 0 ? (
-          <p className="text-ink-muted">No code bugs found so far.</p>
+          <p className="text-ink-muted">No bugs found in your code.</p>
         ) : (
           <ol className="list-decimal pl-6" data-testid="bug-report">
             {bugs.map((t) => (

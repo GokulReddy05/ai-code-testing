@@ -159,6 +159,15 @@ export class RunManager {
     return runId;
   }
 
+  /** The code under test, saved by the launcher as runs/<id>/source.json. */
+  source(runId: string): { fileName: string; code: string } | undefined {
+    if (!/^[\w-]+$/.test(runId)) return undefined;
+    const file = path.join(this.runsDir, runId, "source.json");
+    if (!existsSync(file)) return undefined;
+    const s = JSON.parse(readFileSync(file, "utf8")) as { fileName?: unknown; code?: unknown };
+    return typeof s.fileName === "string" && typeof s.code === "string" ? { fileName: s.fileName, code: s.code } : undefined;
+  }
+
   has(runId: string): boolean {
     return this.runs.has(runId) || this.fromDisk(runId) !== undefined;
   }

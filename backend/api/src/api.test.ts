@@ -155,4 +155,12 @@ describe("HTTP API", () => {
     ]);
     expect(runs[0]!.fileName).toBe("sum.js");
   });
+
+  it("serves the saved code of a run, and 404 when there is none", async () => {
+    const { base, runsDir } = await serve(fakeLauncher().launch);
+    mkdirSync(path.join(runsDir, "run-x"));
+    writeFileSync(path.join(runsDir, "run-x", "source.json"), JSON.stringify({ fileName: "sum.js", code: "module.exports = 1;" }));
+    expect(await (await fetch(`${base}/api/runs/run-x/source`)).json()).toEqual({ fileName: "sum.js", code: "module.exports = 1;" });
+    expect((await fetch(`${base}/api/runs/run-y/source`)).status).toBe(404);
+  });
 });

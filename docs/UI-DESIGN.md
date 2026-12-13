@@ -197,6 +197,23 @@ The freeze is lifted for this one revision. Behaviour stays the same (paste or G
 - **Rejected:** a white sidebar with blue accents (that is Jira's own look) and a card grid of stats (the SaaS kit). Colour still means only blame.
 - The Git URL must start with `https://`: the API only clones https URLs.
 
+## 3c. Pages a first-time user understands (2026-12-13, replaces the one-page workspace)
+
+The user found 3b still confusing: a newcomer must see what the app does and where each piece is, as when opening Jira; the tests and which passed or failed must be up front. No login. Separate pages replace the LeetCode one-page rule.
+
+| Page | Route | Says at the top | Main content |
+|---|---|---|---|
+| Home | `/` | "Test your code" + what TestingTool does | How it works (3 numbered steps, a real sequence), **New test run**, recent runs table |
+| New test run | `/new` | "Paste a file or give a GitHub link…" | Source tabs, editor or Git form, settings, **Start test run** |
+| Run results | `/runs/[id]` | file name, status pill, one result sentence | counts, then tabs: **Test results** (default), Bugs found, Your code, How the run went |
+| All runs | `/runs` | "Every test run, newest first" | table: file, source, status, passed/failed, bugs, code tested, started |
+
+- **Result sentence first:** "1 bug found in your code." (carmine) / "All 9 tests passed. No bugs found." / "No bugs found. 1 result needs your review." / "Running: round 2 of up to 6."
+- **Test results table:** filters All / Passed / Failed / Bugs with counts; columns Result, Test, Type, Round; a row expands in place to: what the test expected, what your code did, the bug check's answer and reason, the test code, and the fix made to a wrong test.
+- **Plain words:** oracle → "bug check"; code bug → "Bug in your code"; test bug → "Wrong test" ("fixed" or "removed"); unsure → "Needs your review"; intent → "The docs say"; coverage → "Code tested" (lines / decisions).
+- **Sidebar:** Home, New test run, All runs (current page marked), then recent runs.
+- The run page's code tab needs the code after a reload: the API saves it and serves `GET /api/runs/:id/source`.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

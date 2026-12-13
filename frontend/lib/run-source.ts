@@ -4,7 +4,7 @@
  * - "api": starts a run on the TestingTool API and listens to its server-sent events.
  */
 import { isRunEvent, type RunEvent, type RunInput, type RunSettings } from "@testingtool/core";
-import { SAMPLE_RUN } from "@/fixtures/sample-run";
+import { SAMPLE_CODE, SAMPLE_FILE_NAME, SAMPLE_RUN } from "@/fixtures/sample-run";
 
 export interface StartRunRequest {
   input: RunInput;
@@ -28,6 +28,8 @@ export interface RunSource {
   start(req: StartRunRequest): Promise<string>;
   /** Recent runs, newest first. */
   list(): Promise<RunSummary[]>;
+  /** The code a run tested, or null if it is not saved. */
+  source(runId: string): Promise<{ fileName: string; code: string } | null>;
   /** Calls onEvent for every event of the run, from the first one. Returns a function that stops listening. */
   subscribe(runId: string, onEvent: (e: RunEvent) => void): () => void;
 }
@@ -38,6 +40,9 @@ export const mockSource: RunSource = {
   kind: "mock",
   async start() {
     return "sample";
+  },
+  async source() {
+    return { fileName: SAMPLE_FILE_NAME, code: SAMPLE_CODE };
   },
   async list() {
     const stopped = SAMPLE_RUN.find((e) => e.type === "run.stopped");
@@ -77,6 +82,10 @@ export const apiSource: RunSource = {
     if (!res.ok) throw new Error(`The server refused the run (${res.status}): ${await res.text()}`);
     const body = (await res.json()) as { runId: string };
     return body.runId;
+  },
+  async source(runId) {
+    const res = await fetch(`${API_URL}/api/runs/${encodeURIComponent(runId)}/source`);
+    return res.ok ? ((await res.json()) as { fileName: string; code: string }) : null;
   },
   async list() {
     const res = await fetch(`${API_URL}/api/runs`);

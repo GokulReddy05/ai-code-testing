@@ -5,17 +5,17 @@ export async function waitForReady(page: Page) {
   await expect(page.getByTestId("editor")).toContainText("applyDiscount");
 }
 
-/** Start the (mock) run from the workspace. The page must NOT navigate: same path, run id in the query. */
+/** Start the (mock) run from the New test run page; it opens the run's results page. */
 export async function startRun(page: Page) {
-  await page.goto("/");
+  await page.goto("/new");
   await waitForReady(page);
-  await page.getByRole("button", { name: "Start run" }).click();
-  await expect(page).toHaveURL(/\/\?run=sample$/);
+  await page.getByRole("button", { name: "Start test run" }).click();
+  await expect(page).toHaveURL(/\/runs\/sample$/);
 }
 
 /** Wait until the recorded run has finished. */
 export async function waitForStop(page: Page) {
-  await expect(page.getByTestId("run-heading")).toHaveText("Stopped: coverage reached the target", { timeout: 30_000 });
+  await expect(page.getByTestId("run-heading")).toHaveText("Stopped: enough of the code was tested", { timeout: 30_000 });
 }
 
 export async function openTab(page: Page, name: RegExp) {

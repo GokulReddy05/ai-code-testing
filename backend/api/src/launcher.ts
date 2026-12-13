@@ -75,6 +75,8 @@ export function realLauncher(opts: { repoRoot: string; runsDir: string }): Launc
       sessionSource = { kind: "dir", dir };
       project = existsSync(path.join(dir, "package.json")) ? projectContext(dir) : undefined;
     }
+    // The UI shows the code under test on the run page, also after a reload.
+    writeFileSync(path.join(store.dir, "source.json"), JSON.stringify({ fileName: targetFile, code: source }));
     writeFileSync(path.join(store.dir, "spec.json"), JSON.stringify({ input: req.input, targetFile, settings: req.settings }, null, 2));
 
     const generator = new Generator({

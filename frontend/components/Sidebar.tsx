@@ -5,11 +5,17 @@
  * "Runs" button opens the same list.
  */
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { runSource, type RunSummary } from "@/lib/run-source";
 import { useRun } from "@/lib/run-store";
 import { formatCount } from "@/lib/format";
+
+const NAV = [
+  { href: "/", label: "Home", icon: "⌂" },
+  { href: "/new", label: "New test run", icon: "+" },
+  { href: "/runs", label: "All runs", icon: "≡" },
+];
 
 /** The mark and one short fact for a run row. Colour means blame: only a code bug is carmine. */
 function describe(r: RunSummary): { mark: string; markClass: string; fact: string } {
@@ -47,7 +53,9 @@ function useRecentRuns(current: string | null, currentDone: boolean): RunSummary
 }
 
 export function Sidebar() {
-  const current = useSearchParams().get("run");
+  const pathname = usePathname();
+  const match = /^\/runs\/([^/]+)$/.exec(pathname);
+  const current = match ? decodeURIComponent(match[1]!) : null;
   const run = useRun(current);
   const done = run.stopped !== undefined || run.failed !== undefined;
   const runs = useRecentRuns(current, done);
@@ -62,14 +70,14 @@ export function Sidebar() {
       ) : runs.length === 0 ? (
         <p className="px-4 py-2 text-caption text-sidebar-text">No runs yet. Start one to see it here.</p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto pb-2" data-testid="recent-runs">
+        <ul className="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:var(--color-sidebar-hover)_transparent] [scrollbar-width:thin]" data-testid="recent-runs">
           {runs.map((r) => {
             const d = describe(r);
             const isCurrent = r.runId === current;
             return (
               <li key={r.runId}>
                 <Link
-                  href={`/?run=${encodeURIComponent(r.runId)}`}
+                  href={`/runs/${encodeURIComponent(r.runId)}`}
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => setOpen(false)}
                   className="grid grid-cols-[1rem_1fr] gap-x-2 px-4 py-1.5 hover:bg-sidebar-hover aria-[current=page]:bg-sidebar-hover"
@@ -93,27 +101,44 @@ export function Sidebar() {
 
   return (
     <aside className="flex shrink-0 flex-col bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:w-60" aria-label="Navigation">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-stretch lg:py-4">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 lg:py-4">
         <Link href="/" className="text-section font-semibold tracking-tight">
           TestingTool
         </Link>
-        <div className="flex items-center gap-2 lg:mt-3">
-          <Link href="/" className="rounded-input bg-cobalt px-3 py-1.5 text-center font-medium text-white hover:bg-[#2148a9] lg:w-full">
-            New run
-          </Link>
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-controls="sidebar-runs"
-            className="rounded-input border border-sidebar-text/40 px-3 py-1.5 lg:hidden"
-          >
-            Runs
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls="sidebar-menu"
+          className="rounded-input border border-sidebar-text/40 px-3 py-1.5 lg:hidden"
+        >
+          Menu
+        </button>
       </div>
-      <div id="sidebar-runs" className={`${open ? "flex" : "hidden"} max-h-[50dvh] flex-col border-t border-sidebar-hover pt-2 lg:flex lg:max-h-none lg:flex-1 lg:border-0`}>
-        {list}
+      <div id="sidebar-menu" className={`${open ? "flex" : "hidden"} min-h-0 flex-1 flex-col lg:flex`}>
+        <nav aria-label="Main" className="px-2 pb-3">
+          <ul className="flex flex-col gap-0.5">
+            {NAV.map((n) => {
+              const active = n.href === "/" ? pathname === "/" : n.href === "/runs" ? pathname === "/runs" : pathname.startsWith(n.href);
+              return (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2.5 rounded-input px-2 py-1.5 text-sidebar-text hover:bg-sidebar-hover hover:text-white aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-medium aria-[current=page]:text-white"
+                  >
+                    <span aria-hidden className="w-4 text-center">
+                      {n.icon}
+                    </span>
+                    {n.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <div className="flex max-h-[45dvh] min-h-0 flex-col border-t border-sidebar-hover pt-3 lg:max-h-none lg:flex-1">{list}</div>
       </div>
       {callsLeft !== null && (
         <p className="hidden border-t border-sidebar-hover px-4 py-3 text-caption text-sidebar-text lg:block" data-testid="calls-left">

@@ -9,9 +9,9 @@ import { useState, type ReactNode } from "react";
 import type { TestState } from "@/lib/run-state";
 
 export const VERDICT_TEXT: Record<VerdictKind, string> = {
-  "code-bug": "Code bug",
-  "test-bug": "Test bug",
-  unsure: "Unsure",
+  "code-bug": "Bug in your code",
+  "test-bug": "Wrong test",
+  unsure: "Needs your review",
 };
 
 const VERDICT_COLOR: Record<VerdictKind, string> = {
@@ -44,7 +44,7 @@ export function VerdictCard({ test, children }: { test: TestState; children?: Re
   const majority = v.votes.filter((x) => x.verdict === v.verdict).length;
 
   return (
-    <article aria-labelledby={`verdict-title-${test.id}`} id={`verdict-${test.id}`} data-testid={`verdict-${test.id}`} data-verdict={v.verdict} className="@container flex scroll-mt-4 flex-col gap-5 rounded-panel border border-rule bg-white p-5">
+    <article aria-labelledby={`verdict-title-${test.id}`} id={`verdict-${test.id}`} data-testid={`verdict-${test.id}`} data-verdict={v.verdict} className="@container flex scroll-mt-4 flex-col gap-5 rounded-panel border border-rule bg-surface p-5">
       <h3 id={`verdict-title-${test.id}`} className="text-section font-medium">
         {test.name}
       </h3>
@@ -52,13 +52,13 @@ export function VerdictCard({ test, children }: { test: TestState; children?: Re
       <div className="grid gap-4 @lg:grid-cols-[1fr_1.2fr_1fr] @lg:items-start">
         <Side label="The test expects" value={v.testExpects} fault={v.verdict === "test-bug" ? "test" : null} align="left" />
         <div className="flex flex-col gap-1 border-t border-ink pt-3 @lg:px-2 @lg:text-center">
-          <span className="text-ink-muted">Intent says</span>
+          <span className="text-ink-muted">The docs say</span>
           <span className="text-ink">“{v.intent.summary}”</span>
           <span className="text-caption text-ink-muted">
             from {v.intent.sources.join(", ")}; expected: <span className="font-mono">{v.expected}</span>
           </span>
         </div>
-        <Side label="The code did" value={v.actual} fault={v.verdict === "code-bug" ? "code" : null} align="right" />
+        <Side label="Your code did" value={v.actual} fault={v.verdict === "code-bug" ? "code" : null} align="right" />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -88,7 +88,7 @@ export function VerdictCard({ test, children }: { test: TestState; children?: Re
       </div>
 
       <p className="max-w-[72ch]">
-        <span className="font-medium">Evidence: </span>
+        <span className="font-medium">Why: </span>
         {v.evidence}
       </p>
 

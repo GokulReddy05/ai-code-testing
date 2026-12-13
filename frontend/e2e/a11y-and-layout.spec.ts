@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openTab, startRun, waitForReady, waitForStop } from "./helpers";
+import { openTab, waitForReady, waitForStop } from "./helpers";
 
 async function expectNoSeriousAxeIssues(page: Page) {
   const result = await new AxeBuilder({ page }).analyze();
@@ -14,45 +14,51 @@ async function expectNoSidewaysScroll(page: Page) {
 }
 
 test.describe("Accessibility and layout", () => {
-  test("every workspace state passes the axe scan with no sideways scroll", async ({ page }) => {
-    await page.goto("/");
+  test("every page and tab passes the axe scan with no sideways scroll", async ({ page }) => {
+    for (const path of ["/", "/runs"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoSeriousAxeIssues(page);
+      await expectNoSidewaysScroll(page);
+    }
+    await page.goto("/new");
     await waitForReady(page);
     await expectNoSeriousAxeIssues(page);
     await expectNoSidewaysScroll(page);
 
-    await page.getByRole("button", { name: "Start run" }).click();
+    await page.getByRole("button", { name: "Start test run" }).click();
     await waitForStop(page);
     await expectNoSeriousAxeIssues(page);
     await expectNoSidewaysScroll(page);
-
-    await openTab(page, /^Tests/);
     await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
     await expectNoSeriousAxeIssues(page);
     await expectNoSidewaysScroll(page);
-
-    await openTab(page, /^Bugs/);
-    await expectNoSeriousAxeIssues(page);
-    await expectNoSidewaysScroll(page);
+    for (const tab of [/^Bug checks/, /^Your code/, /^How the run went/]) {
+      await openTab(page, tab);
+      await expectNoSeriousAxeIssues(page);
+      await expectNoSidewaysScroll(page);
+    }
   });
 
   test("a run can be started and its tabs switched with the keyboard alone", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/new");
     await waitForReady(page);
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press("Tab");
-      if ((await page.evaluate(() => document.activeElement?.textContent ?? "")) === "Start run") break;
+      if ((await page.evaluate(() => document.activeElement?.textContent ?? "")) === "Start test run") break;
     }
-    await expect(page.getByRole("button", { name: "Start run" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Start test run" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\?run=sample$/);
-    await page.getByRole("tab", { name: "Progress" }).focus();
+    await expect(page).toHaveURL(/\/runs\/sample$/);
+    await page.getByRole("tab", { name: /^Test results/ }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { name: /^Tests/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /^Bug checks/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("on desktop the editor and the run panel sit side by side", async ({ page }, info) => {
+  test("on desktop the code and the settings sit side by side", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "two columns only on wide screens");
-    await startRun(page);
+    await page.goto("/new");
+    await waitForReady(page);
     const editor = await page.getByTestId("editor-pane").boundingBox();
     const panel = await page.getByTestId("side-panel").boundingBox();
     expect(panel!.x).toBeGreaterThan(editor!.x + editor!.width - 10);
@@ -60,18 +66,20 @@ test.describe("Accessibility and layout", () => {
   });
 });
 
-test("screenshots of each workspace state for design review", async ({ page }, info) => {
+test("screenshots of each page for design review", async ({ page }, info) => {
   const dir = `test-results/screens/${info.project.name}`;
   await page.goto("/");
+  await expect(page.getByTestId("runs-table")).toBeVisible();
+  await page.screenshot({ path: `${dir}/1-home.png`, fullPage: true });
+  await page.goto("/new");
   await waitForReady(page);
-  await page.screenshot({ path: `${dir}/1-before-run.png`, fullPage: true });
-  await page.getByRole("button", { name: "Start run" }).click();
+  await page.screenshot({ path: `${dir}/2-new-run.png`, fullPage: true });
+  await page.getByRole("button", { name: "Start test run" }).click();
   await waitForStop(page);
-  await page.screenshot({ path: `${dir}/2-progress.png`, fullPage: true });
-  await openTab(page, /^Tests/);
+  await page.screenshot({ path: `${dir}/3-results.png`, fullPage: true });
   await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
-  await page.screenshot({ path: `${dir}/3-test-detail.png`, fullPage: true });
-  await openTab(page, /^Bugs/);
+  await page.screenshot({ path: `${dir}/4-test-expanded.png`, fullPage: true });
+  await openTab(page, /^Bug checks/);
   await page.waitForTimeout(800); // let the vote marks finish their entrance
-  await page.screenshot({ path: `${dir}/4-bugs.png`, fullPage: true });
+  await page.screenshot({ path: `${dir}/5-bug-checks.png`, fullPage: true });
 });

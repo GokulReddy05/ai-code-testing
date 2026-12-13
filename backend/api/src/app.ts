@@ -3,6 +3,7 @@
  *   POST /api/runs                 start a run → { runId }
  *   GET  /api/runs/:id/events      server-sent events: every event so far, then live ones
  *   GET  /api/runs                 recent runs for the sidebar → { runs: RunSummary[] }
+ *   GET  /api/runs/:id/source      the code under test → { fileName, code }
  *   GET  /api/health               { ok, activeRun }
  */
 import express, { type NextFunction, type Request, type Response } from "express";
@@ -42,6 +43,12 @@ export function createApp(runs: RunManager) {
     const request = checkRequest(req.body);
     const runId = runs.start(request);
     res.status(201).json({ runId });
+  });
+
+  app.get("/api/runs/:id/source", (req, res) => {
+    const src = runs.source(req.params.id);
+    if (!src) res.status(404).json({ error: `No saved code for run ${req.params.id}.` });
+    else res.json(src);
   });
 
   app.get("/api/runs/:id/events", (req, res) => {
