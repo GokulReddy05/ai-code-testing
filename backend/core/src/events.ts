@@ -41,6 +41,8 @@ export interface RunSettings {
   testKinds: TestKind[];
   /** Keep going until every documented promise has a test (default true). False = code coverage only (the ablation). */
   intentCoverage?: boolean;
+  /** Judge each failing test with the intent-aware oracle (default true). False = repair every failure (the no-oracle baseline). */
+  oracle?: boolean;
 }
 
 export interface GeneratedTest {

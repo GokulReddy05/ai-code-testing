@@ -164,6 +164,25 @@ Steps:
 2. **Independent expected value.** The model predicts what the result *should* be for the test's input.
 3. **Classification, 3 samples with a majority vote.** Each sample returns a verdict, a confidence score and evidence.
 
+### 6a. As built (`backend/oracle` + the engine's oracle step)
+
+- **`Oracle.judge(case)`** makes 1 prediction call (`predict-expected`, temperature 0), then 3 vote calls (`oracle-vote`, temperature 0.7).
+  - Each vote gets its own seed (7, 8, 9).
+  - Every call goes through `Generator.ask()`, so it is cached, budgeted and recorded in the manifest.
+  - Cost: 4 calls per failing test, and 0 on a re-run.
+- **Blindness is tested:** no prompt contains `unit.source`. The oracle sees only `unit.intent`, the documented promises, the test and the failure.
+- **Engine oracle step**, run once per newly failing test:
+  - **code bug** → state `reported`. The test stays in the suite as the bug report and is never repaired.
+  - **test bug** → repaired with the `repair-test` prompt, then re-run in the same round. At most 2 repairs; still failing after that → `dropped` (`repair-failed`). A repaired test is not judged again.
+  - **unsure** → state `set-aside`: it is no longer run.
+- **Modes** (recorded in `manifest.oracle.mode`):
+  - `judge`: the full tool
+  - `repair-all`: `--no-oracle`, `settings.oracle = false`; the baseline for RQ3. Each repair event keeps the test before and after.
+  - `record`: no judge given; failures are only recorded
+- **Checkpoint:** each test stores its `verdict`, its full `judgement` (prediction and all 3 reasons, for the paper), its `repairs` count and its `lastFailure`. A quota stop in the middle of judging resumes without judging a test twice.
+
+**Known threat:** the prediction sees the test's code, which contains the test's own expected value, and that can pull the prediction toward the test.
+
 ## 7. Reproducibility: RunManifest
 
 Every run writes `runs/<id>/manifest.json` with:

@@ -15,6 +15,7 @@
     "@testingtool/analyzer": "*",
     "@testingtool/core": "*",
     "@testingtool/generator": "*",
+    "@testingtool/oracle": "*",
     "@testingtool/sandbox": "*"
   }
 }

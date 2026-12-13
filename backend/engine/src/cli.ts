@@ -1,7 +1,7 @@
 /**
  * Run TestingTool from the terminal.
  *
- *   npm run tt -- path/to/file.js [--target 90] [--rounds 6] [--tests 6] [--image node:22-slim] [--no-intent]
+ *   npm run tt -- path/to/file.js [--target 90] [--rounds 6] [--tests 6] [--image node:22-slim] [--no-intent] [--no-oracle]
  *   npm run tt -- --dir path/to/project --file lib/x.js [--image node:8] [--trust benchmark]
  *   npm run tt -- --resume <runId>
  *
@@ -15,6 +15,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import type { RunEvent, RunInput } from "@testingtool/core";
 import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
+import { Oracle } from "@testingtool/oracle";
 import type { Trust } from "@testingtool/sandbox";
 import { RunStore } from "./checkpoint.ts";
 import { runEngine } from "./engine.ts";
@@ -35,6 +36,8 @@ interface RunSpec {
   maxRounds: number;
   maxTests: number;
   intentCoverage: boolean;
+  /** False = the no-oracle baseline (repair every failure). Missing in specs saved before M3 = true. */
+  oracle?: boolean;
   readme?: string;
 }
 
@@ -65,6 +68,7 @@ function specFromArgs(): RunSpec | { resume: string } {
       trust: { type: "string" },
       resume: { type: "string" },
       "no-intent": { type: "boolean", default: false },
+      "no-oracle": { type: "boolean", default: false },
     },
   });
   if (values.resume) return { resume: values.resume };
@@ -74,6 +78,7 @@ function specFromArgs(): RunSpec | { resume: string } {
     maxRounds: Number(values.rounds),
     maxTests: Number(values.tests),
     intentCoverage: !values["no-intent"],
+    oracle: !values["no-oracle"],
   };
   if (values.dir) {
     if (!values.file) throw new Error("--dir needs --file <path inside the project>");
@@ -114,7 +119,7 @@ function print(e: RunEvent) {
     case "run.started":
       console.log(`\nTestingTool run ${e.runId}: ${e.input.kind === "paste" ? e.input.fileName : e.input.filePath} with ${e.model}`);
       console.log(
-        `Stops at ${e.settings.coverageTarget}% line and branch coverage${e.settings.intentCoverage === false ? "" : " with every documented promise tested"}, a plateau, or ${e.settings.maxRounds} rounds.\n`,
+        `${e.settings.oracle === false ? "No oracle: every failing test is repaired (baseline).\n" : ""}Stops at ${e.settings.coverageTarget}% line and branch coverage${e.settings.intentCoverage === false ? "" : " with every documented promise tested"}, a plateau, or ${e.settings.maxRounds} rounds.\n`,
       );
       break;
     case "step.started":
@@ -132,6 +137,15 @@ function print(e: RunEvent) {
       }
       break;
     }
+    case "verdict": {
+      const label = { "code-bug": "CODE BUG (reported, test kept)", "test-bug": "test bug (will repair)", unsure: "unsure (set aside)" }[e.verdict];
+      console.log(`  ⚖ ${names.get(e.testId) ?? e.testId}: ${label}, votes ${e.votes.map((v) => v.verdict).join(" / ")}`);
+      console.log(`      ${e.evidence}`);
+      break;
+    }
+    case "repair":
+      console.log(`  🔧 repair ${e.attempt} of ${names.get(e.testId) ?? e.testId}: ${e.outcome}`);
+      break;
     case "coverage":
       console.log(`  coverage: ${e.coverage.line}% lines, ${e.coverage.branch}% branches${e.uncoveredLines.length ? ` (never ran: lines ${e.uncoveredLines.join(", ")})` : ""}`);
       if (e.intent) {
@@ -182,7 +196,7 @@ async function main() {
     model,
     cacheDir: path.join(REPO, ".cache", "llm"),
     dailyCallLimit: Number(process.env["GEMINI_DAILY_CALL_LIMIT"] || 400),
-    maxCallsPerRun: 30,
+    maxCallsPerRun: 60, // the oracle costs 4 calls per failing test, plus repairs
   });
 
   const final = await runEngine(
@@ -192,9 +206,10 @@ async function main() {
       source: spec.source,
       targetFile: spec.targetFile,
       ...(spec.readme !== undefined ? { readme: spec.readme } : {}),
-      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"], intentCoverage: spec.intentCoverage },
+      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"], intentCoverage: spec.intentCoverage, oracle: spec.oracle !== false },
       maxTestsPerRound: spec.maxTests,
       writer: generator,
+      judge: new Oracle(generator),
       session: new DockerSession({ source: spec.sessionSource, targetFile: spec.targetFile, image: spec.image, trust: spec.trust }),
       store,
       onEvent: print,
@@ -203,10 +218,20 @@ async function main() {
     resume,
   );
 
-  console.log(`\nTests (${final.tests.filter((t) => t.state === "active").length} in the suite):`);
+  console.log(`\nTests (${final.tests.filter((t) => t.state === "active" || t.state === "reported").length} in the suite):`);
+  const note = (t: (typeof final.tests)[number]) =>
+    t.state === "reported" ? "  ← CODE BUG reported"
+    : t.state === "set-aside" ? " (set aside: unsure)"
+    : t.state === "dropped" ? (t.dropReason === "repair-failed" ? " (dropped: 2 repairs failed)" : " (dropped: did not load)")
+    : t.repairs ? ` (repaired ${t.repairs}×)` : "";
   for (const t of final.tests) {
-    const mark = t.state === "dropped" ? "–" : t.lastOutcome === "passed" ? "✓" : "✗";
-    console.log(`  ${mark} [round ${t.round}] ${t.name}${t.state === "dropped" ? " (dropped: did not load)" : ""}`);
+    const mark = t.state === "dropped" || t.state === "set-aside" ? "–" : t.lastOutcome === "passed" ? "✓" : "✗";
+    console.log(`  ${mark} [round ${t.round}] ${t.name}${note(t)}`);
+  }
+  const bugs = final.tests.filter((t) => t.state === "reported");
+  if (bugs.length > 0) {
+    console.log(`\nBugs found (${bugs.length}):`);
+    for (const t of bugs) console.log(`  • ${t.name}\n      expected: ${t.judgement?.expected}\n      actual:   ${t.judgement?.actual}\n      why:      ${t.judgement?.evidence}`);
   }
   console.log(`\nAI usage: ${generator.usage.calls} calls, ${generator.usage.cachedCalls} from cache, ${generator.usage.inputTokens + generator.usage.outputTokens} tokens.`);
   console.log(`Saved in ${path.relative(REPO, store.dir)} (checkpoint.json, events.jsonl, manifest.json).`);

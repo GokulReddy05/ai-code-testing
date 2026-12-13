@@ -7,7 +7,8 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Coverage, IntentClause, RunEvent, RunInput, RunSettings, StepName, StopReason, Unit } from "@testingtool/core";
+import type { Coverage, IntentClause, RunEvent, RunInput, RunSettings, StepName, StopReason, Unit, VerdictKind } from "@testingtool/core";
+import type { Judgement } from "@testingtool/oracle";
 import type { LineStatus } from "@testingtool/sandbox";
 
 export interface EngineTest {
@@ -20,9 +21,23 @@ export interface EngineTest {
   checks: string[];
   /** Target-file lines this test ran in its latest run (used to verify its claims). */
   lastLines?: number[];
-  /** active = in the suite; dropped = removed (e.g. it would not even load) */
-  state: "active" | "dropped";
+  /**
+   * active    = in the suite
+   * reported  = judged a CODE bug: kept in the suite as the bug report, never repaired
+   * set-aside = judged unsure: no longer run, but listed
+   * dropped   = removed (it would not load, or 2 repairs did not fix it)
+   */
+  state: "active" | "reported" | "set-aside" | "dropped";
+  dropReason?: "did-not-load" | "repair-failed";
   lastOutcome?: "passed" | "failed" | "error";
+  /** How it failed in its latest run (input to the oracle and the repair prompt). */
+  lastFailure?: { message: string; expected?: string; actual?: string };
+  /** The oracle's verdict, once judged. A test is judged once; a repaired test keeps its verdict. */
+  verdict?: VerdictKind;
+  /** The full judgement, kept for the paper's analysis (prediction and every voter's reason). */
+  judgement?: Judgement;
+  /** Repairs tried so far (at most 2). */
+  repairs?: number;
 }
 
 export interface EngineState {
