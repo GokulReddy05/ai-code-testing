@@ -1,0 +1,25 @@
+{
+  "name": "@testingtool/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HTTP API for the UI: start a run, stream its events (server-sent events). Binds 127.0.0.1 only.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@testingtool/core": "*",
+    "@testingtool/engine": "*",
+    "@testingtool/generator": "*",
+    "@testingtool/oracle": "*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}

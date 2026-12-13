@@ -17,6 +17,7 @@
     "dev:web": "npm run dev -w @testingtool/frontend",
     "test:e2e": "npm run test:e2e -w @testingtool/frontend",
     "tt": "tsx backend/engine/src/cli.ts",
+    "api": "tsx backend/api/src/server.ts",
     "eval": "tsx backend/eval/src/cli.ts",
     "eval:report": "tsx backend/eval/src/report.ts"
   },

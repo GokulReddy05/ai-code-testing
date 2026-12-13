@@ -1,0 +1,154 @@
+/**
+ * The run manager: checks a start request, starts the engine in the background, and keeps every
+ * event of the run so a page that subscribes late (or reloads) still gets the whole run.
+ *
+ * The engine itself is passed in (`launch`), so tests use a fake one: no Docker, no Gemini.
+ */
+import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { isRunEvent, type RunEvent, type RunInput, type RunSettings } from "@testingtool/core";
+
+export interface StartRunRequest {
+  input: RunInput;
+  /** The pasted code (only for input.kind === "paste"). */
+  code?: string;
+  settings: RunSettings;
+}
+
+/** Starts the engine for a checked request; calls `emit` for every event; resolves when the run ends. */
+export type Launcher = (runId: string, req: StartRunRequest, emit: (e: RunEvent) => void) => Promise<void>;
+
+export class BadRequest extends Error {}
+export class Busy extends Error {}
+
+const MAX_CODE = 200_000; // characters
+const FILE_NAME = /^[\w.-]+\.(js|cjs|mjs|jsx|ts|tsx)$/;
+const GIT_URL = /^https:\/\/[\w.-]+(:\d+)?\/[\w.~/-]+?(\.git)?\/?$/;
+const SAFE_PATH = /^(?!\/)(?!.*(^|\/)\.\.(\/|$))[\w./@-]+\.(js|cjs|mjs|jsx|ts|tsx)$/;
+const SAFE_REF = /^[\w./-]{1,100}$/;
+
+/** Checks the request and returns a clean copy, or throws BadRequest with a message for the user. */
+export function checkRequest(body: unknown): StartRunRequest {
+  const b = (body ?? {}) as Partial<StartRunRequest>;
+  const input = b.input as Partial<RunInput> | undefined;
+  let clean: RunInput;
+  let code: string | undefined;
+  if (input?.kind === "paste") {
+    const fileName = String((input as { fileName?: unknown }).fileName ?? "").trim();
+    if (!FILE_NAME.test(fileName)) throw new BadRequest("The file name must look like name.js or name.ts (letters, digits, . _ -).");
+    if (typeof b.code !== "string" || b.code.trim() === "") throw new BadRequest("Paste some code to test.");
+    if (b.code.length > MAX_CODE) throw new BadRequest(`The code is too long (max ${MAX_CODE} characters).`);
+    clean = { kind: "paste", fileName };
+    code = b.code;
+  } else if (input?.kind === "git") {
+    const g = input as { url?: unknown; filePath?: unknown; ref?: unknown };
+    const url = String(g.url ?? "").trim();
+    const filePath = String(g.filePath ?? "").trim().replace(/\\/g, "/").replace(/^\.\//, "");
+    const ref = g.ref === undefined || g.ref === "" ? undefined : String(g.ref).trim();
+    if (!GIT_URL.test(url)) throw new BadRequest("Give an https:// Git URL, e.g. https://github.com/user/repo.");
+    if (!SAFE_PATH.test(filePath)) throw new BadRequest("Give the path of a .js or .ts file inside the repository, e.g. lib/index.js.");
+    if (ref !== undefined && (!SAFE_REF.test(ref) || ref.startsWith("-"))) throw new BadRequest("The branch or tag name is not valid.");
+    clean = { kind: "git", url, filePath, ...(ref ? { ref } : {}) };
+  } else {
+    throw new BadRequest('input.kind must be "paste" or "git".');
+  }
+
+  const s = (b.settings ?? {}) as Partial<RunSettings>;
+  const num = (v: unknown, def: number, min: number, max: number) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : def;
+  };
+  const kinds = Array.isArray(s.testKinds) ? s.testKinds.filter((k) => k === "unit" || k === "api") : [];
+  const settings: RunSettings = {
+    coverageTarget: num(s.coverageTarget, 90, 1, 100),
+    maxRounds: num(s.maxRounds, 6, 1, 6),
+    testKinds: kinds.length > 0 ? kinds : ["unit"],
+    intentCoverage: s.intentCoverage !== false,
+    oracle: s.oracle !== false,
+  };
+  return { input: clean, ...(code !== undefined ? { code } : {}), settings };
+}
+
+interface Run {
+  events: RunEvent[];
+  listeners: Set<(e: RunEvent) => void>;
+  done: boolean;
+}
+
+export function newRunId(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `run-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${randomBytes(2).toString("hex")}`;
+}
+
+export class RunManager {
+  private readonly runs = new Map<string, Run>();
+
+  constructor(
+    private readonly launch: Launcher,
+    /** Where runs are saved (runs/<id>/events.jsonl), to replay runs from before a restart. */
+    private readonly runsDir: string,
+  ) {}
+
+  /** One run at a time: Docker and the Gemini quota are shared. */
+  get active(): string | null {
+    for (const [id, r] of this.runs) if (!r.done) return id;
+    return null;
+  }
+
+  start(req: StartRunRequest): string {
+    if (this.active) throw new Busy(`Run ${this.active} is still going; wait for it to finish.`);
+    const runId = newRunId();
+    const run: Run = { events: [], listeners: new Set(), done: false };
+    this.runs.set(runId, run);
+    const emit = (e: RunEvent) => {
+      run.events.push(e);
+      if (e.type === "run.stopped" || e.type === "run.failed") run.done = true;
+      for (const l of run.listeners) l(e);
+    };
+    this.launch(runId, req, emit)
+      .catch((err: unknown) => {
+        if (run.done) return;
+        emit({
+          type: "run.failed",
+          runId,
+          seq: (run.events.at(-1)?.seq ?? 0) + 1,
+          at: new Date().toISOString(),
+          message: err instanceof Error ? err.message : String(err),
+        });
+      })
+      .finally(() => {
+        run.done = true;
+      });
+    return runId;
+  }
+
+  has(runId: string): boolean {
+    return this.runs.has(runId) || this.fromDisk(runId) !== undefined;
+  }
+
+  /** Sends every event so far, then the new ones. Returns undefined for an unknown run, else a stop function. */
+  subscribe(runId: string, onEvent: (e: RunEvent) => void): (() => void) | undefined {
+    const run = this.runs.get(runId) ?? this.fromDisk(runId);
+    if (!run) return undefined;
+    for (const e of run.events) onEvent(e);
+    if (run.done) return () => {};
+    run.listeners.add(onEvent);
+    return () => run.listeners.delete(onEvent);
+  }
+
+  private fromDisk(runId: string): Run | undefined {
+    if (!/^[\w-]+$/.test(runId)) return undefined;
+    const file = path.join(this.runsDir, runId, "events.jsonl");
+    if (!existsSync(file)) return undefined;
+    const events = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l) as unknown)
+      .filter(isRunEvent);
+    const run: Run = { events, listeners: new Set(), done: true };
+    this.runs.set(runId, run);
+    return run;
+  }
+}
