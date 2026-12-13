@@ -78,7 +78,7 @@ export class RunStore {
   saveState(state: EngineState): void {
     const file = path.join(this.dir, "checkpoint.json");
     writeFileSync(`${file}.tmp`, JSON.stringify(state, null, 2));
-    renameSync(`${file}.tmp`, file); // never leave half a checkpoint
+    renameWithRetry(`${file}.tmp`, file); // never leave half a checkpoint
   }
 
   loadState(): EngineState {
@@ -100,5 +100,22 @@ export class RunStore {
 
   saveManifest(manifest: unknown): void {
     writeFileSync(path.join(this.dir, "manifest.json"), JSON.stringify(manifest, null, 2));
+  }
+}
+
+/**
+ * On Windows, OneDrive sync or antivirus can hold a file open for a moment, so a rename fails
+ * with EPERM/EBUSY/EACCES. Retry briefly instead of failing the run.
+ */
+function renameWithRetry(from: string, to: string, tries = 10): void {
+  for (let i = 1; ; i++) {
+    try {
+      renameSync(from, to);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (i >= tries || !(code === "EPERM" || code === "EBUSY" || code === "EACCES")) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100 * i); // synchronous wait
+    }
   }
 }
