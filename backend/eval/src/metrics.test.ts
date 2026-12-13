@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bootstrapCI, brier, buildReport, confusion, f1, mcc, mcnemar, precision, recall, rng, rq1, verdictRows, type BugResult, type VerdictRow } from "./index.ts";
+import { bootstrapCI, brier, buildReport, isCompleted, sessionTotals, confusion, f1, mcc, mcnemar, precision, recall, rng, rq1, verdictRows, type BugResult, type VerdictRow } from "./index.ts";
 
 const row = (verdict: VerdictRow["verdict"], truthCodeBug: boolean, confidence = 0.8, agreement: VerdictRow["agreement"] = 3): VerdictRow => ({ bug: 1, testId: "t", verdict, truthCodeBug, confidence, agreement });
 
@@ -110,5 +110,23 @@ describe("RQ1 rows and the report", () => {
     expect(out.md).toContain("McNemar (bugs detected, full vs. no-oracle, 1 paired bugs)");
     expect(out.bugsCsv.split("\n")[0]).toContain("project,bug,config");
     expect(out.tex).toContain("\\begin{tabular}");
+  });
+});
+
+describe("report hygiene", () => {
+  it("adds up live calls across sessions (a counter drop marks a resume)", () => {
+    const b = (calls: number) => ({ type: "budget", calls, inputTokens: calls * 10, outputTokens: calls });
+    // session 1 reached 37 calls, crashed; session 2 resumed and used 5 more
+    expect(sessionTotals([b(10), { type: "coverage" }, b(37), b(2), b(5)])).toEqual({ calls: 42, inputTokens: 420, outputTokens: 42 });
+    expect(sessionTotals([{ type: "run.started" }])).toBeNull();
+  });
+
+  it("leaves crashed runs out of the scores and lists them separately", () => {
+    const ok = result(1, "full", {});
+    const crashed = result(2, "full", { stop: { reason: "error", message: "fetch failed" } });
+    expect([ok, crashed].map(isCompleted)).toEqual([true, false]);
+    const md = buildReport("express", { full: [ok, crashed] }).md;
+    expect(md).toContain("Not scored (the run crashed and will be re-run):** bug 2 (full): fetch failed");
+    expect(md).toMatch(/\| full \| 1 \|/); // one scored bug
   });
 });

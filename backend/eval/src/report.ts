@@ -13,6 +13,7 @@ import { bootstrapCI, brier, confusion, f1, mcc, mcnemar, precision, recall, sum
 import { CONFIGS, type BugResult } from "./run-bug.ts";
 
 const RESULTS = path.resolve(import.meta.dirname, "../results");
+const RUNS = path.resolve(import.meta.dirname, "../../../runs");
 
 export function loadResults(resultsDir: string, project: string, config: string): BugResult[] {
   const dir = path.join(resultsDir, project, config);
@@ -21,6 +22,45 @@ export function loadResults(resultsDir: string, project: string, config: string)
     .filter((f) => /^bug-\d+\.json$/.test(f))
     .map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as BugResult)
     .sort((a, b) => a.bug - b.bug);
+}
+
+/**
+ * Live Gemini usage of a run across all its sessions. Each session (start, or resume after a crash
+ * or quota stop) has its own counter in the "budget" events, so a drop marks a new session:
+ * the total is the sum of each session's last value.
+ */
+export function sessionTotals(events: ReadonlyArray<{ type: string; calls?: number; inputTokens?: number; outputTokens?: number }>): { calls: number; inputTokens: number; outputTokens: number } | null {
+  const budgets = events.filter((e) => e.type === "budget");
+  if (budgets.length === 0) return null;
+  const total = { calls: 0, inputTokens: 0, outputTokens: 0 };
+  let last = { calls: 0, inputTokens: 0, outputTokens: 0 };
+  for (const b of budgets) {
+    const cur = { calls: b.calls ?? 0, inputTokens: b.inputTokens ?? 0, outputTokens: b.outputTokens ?? 0 };
+    if (cur.calls < last.calls) {
+      total.calls += last.calls;
+      total.inputTokens += last.inputTokens;
+      total.outputTokens += last.outputTokens;
+    }
+    last = cur;
+  }
+  return { calls: total.calls + last.calls, inputTokens: total.inputTokens + last.inputTokens, outputTokens: total.outputTokens + last.outputTokens };
+}
+
+/** Use the whole run's usage (all sessions) from runs/<runId>/events.jsonl when it exists. */
+export function withRunUsage(r: BugResult, runsDir: string): BugResult {
+  const file = path.join(runsDir, r.runId, "events.jsonl");
+  if (!existsSync(file)) return r;
+  const events = readFileSync(file, "utf8")
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as { type: string });
+  const t = sessionTotals(events);
+  return t && t.calls >= r.usage.calls ? { ...r, usage: { ...r.usage, ...t } } : r;
+}
+
+/** A run that crashed (network, Docker) has no valid result yet; it is re-run, not scored. */
+export function isCompleted(r: BugResult): boolean {
+  return r.stop?.reason !== "error";
 }
 
 const pct = (x: number) => (Number.isNaN(x) ? "–" : `${(x * 100).toFixed(1)}%`);
@@ -69,11 +109,20 @@ export function rq1(rows: readonly VerdictRow[]): Rq1 {
   };
 }
 
-export function buildReport(project: string, byConfig: Record<string, BugResult[]>): { md: string; bugsCsv: string; verdictsCsv: string; tex: string } {
+export function buildReport(project: string, allByConfig: Record<string, BugResult[]>): { md: string; bugsCsv: string; verdictsCsv: string; tex: string } {
+  const byConfig: Record<string, BugResult[]> = Object.fromEntries(Object.entries(allByConfig).map(([c, rs]) => [c, rs.filter(isCompleted)]));
+  const crashed = Object.entries(allByConfig).flatMap(([c, rs]) => rs.filter((r) => !isCompleted(r)).map((r) => ({ c, r })));
   const summaries: ConfigSummary[] = Object.entries(byConfig).map(([c, rs]) => summarizeConfig(c, rs));
   const rows = verdictRows(byConfig["full"] ?? []);
   const r1 = rq1(rows);
   const md: string[] = [`# Results: BugsJS ${project}`, "", `Generated ${new Date().toISOString()} from backend/eval/results/${project}/.`, ""];
+
+  if (crashed.length > 0) {
+    md.push(
+      `**Not scored (the run crashed and will be re-run):** ${crashed.map(({ c, r }) => `bug ${r.bug} (${c}): ${(r.stop?.message ?? "error").split("\n")[0]!.slice(0, 80)}`).join("; ")}.`,
+      "",
+    );
+  }
 
   md.push("## RQ1: Oracle accuracy (full tool)", "");
   if (r1.n === 0) md.push("No judged tests yet.", "");
@@ -107,7 +156,11 @@ export function buildReport(project: string, byConfig: Record<string, BugResult[
       `| ${s.config} | ${s.bugs} | ${s.revealed} | **${s.detected}** | ${s.falseAlarms} | ${s.hidden} of ${s.revealingTests} | ${num(s.meanLine, 1)}% | ${num(s.meanBranch, 1)}% | ${num(s.meanCalls, 1)} | ${Object.entries(s.stopReasons).map(([k, v]) => `${k} ${v}`).join(", ")} |`,
     );
   }
-  md.push("");
+  md.push(
+    "",
+    "Calls/bug counts live Gemini calls over all sessions of a run. For a run resumed after a crash it is a lower bound: calls made after the crashed session's last progress event are not logged.",
+    "",
+  );
 
   const full = byConfig["full"] ?? [];
   const noOracle = byConfig["no-oracle"] ?? [];
@@ -166,7 +219,7 @@ function main() {
   const project = values.project!.toLowerCase();
   const byConfig: Record<string, BugResult[]> = {};
   for (const c of CONFIGS) {
-    const rs = loadResults(RESULTS, project, c);
+    const rs = loadResults(RESULTS, project, c).map((r) => withRunUsage(r, RUNS));
     if (rs.length > 0) byConfig[c] = rs;
   }
   if (Object.keys(byConfig).length === 0) throw new Error(`No results yet in ${path.join(RESULTS, project)}`);
