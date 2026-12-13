@@ -30,9 +30,11 @@ test.describe("New test run", () => {
     await waitForReady(page);
   });
 
-  test("shows the editor, the settings and the privacy note", async ({ page }) => {
+  test("shows the editor, what the run will do (no settings to choose), and the privacy note", async ({ page }) => {
     await expect(page.getByRole("note")).toContainText("Don't paste private or company code");
-    await expect(page.getByRole("group", { name: "Test types" })).toBeVisible();
+    await expect(page.getByTestId("run-plan")).toContainText("stops when 90% of the code is tested");
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByRole("spinbutton")).toHaveCount(0);
   });
 
   test("the GitHub tab checks the URL before Start test run is allowed", async ({ page }) => {
@@ -44,13 +46,6 @@ test.describe("New test run", () => {
     await page.getByLabel("Repository URL").fill("https://github.com/BugsJS/express");
     await page.getByLabel("File to test").fill("lib/router/index.js");
     await expect(start).toBeEnabled();
-  });
-
-  test("Start test run is refused with no test type chosen", async ({ page }) => {
-    await page.getByLabel(/Unit tests/).uncheck();
-    await page.getByLabel(/API tests/).uncheck();
-    await expect(page.getByRole("button", { name: "Start test run" })).toBeDisabled();
-    await expect(page.getByText("Choose at least one test type.")).toBeVisible();
   });
 
   test("starting opens the run's results page", async ({ page }) => {

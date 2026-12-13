@@ -63,7 +63,7 @@ export function checkRequest(body: unknown): StartRunRequest {
   const settings: RunSettings = {
     coverageTarget: num(s.coverageTarget, 90, 1, 100),
     maxRounds: num(s.maxRounds, 6, 1, 6),
-    testKinds: kinds.length > 0 ? kinds : ["unit"],
+    testKinds: kinds.length > 0 ? kinds : ["unit", "api"],
     intentCoverage: s.intentCoverage !== false,
     oracle: s.oracle !== false,
   };

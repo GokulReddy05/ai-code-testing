@@ -212,6 +212,7 @@ The user found 3b still confusing: a newcomer must see what the app does and whe
 - **Test results table:** filters All / Passed / Failed / Bugs with counts; columns Result, Test, Type, Round; a row expands in place to: what the test expected, what your code did, the bug check's answer and reason, the test code, and the fix made to a wrong test.
 - **Plain words:** oracle → "bug check"; code bug → "Bug in your code"; test bug → "Wrong test" ("fixed" or "removed"); unsure → "Needs your review"; intent → "The docs say"; coverage → "Code tested" (lines / decisions).
 - **Sidebar:** Home, New test run, All runs (current page marked), then recent runs.
+- **No settings on New test run** (user, 2026-12-13): the system decides. It writes unit tests for every function and API tests for every route it finds, and stops by the fixed research rules (90% of lines and decisions tested, no gain for 2 rounds, or 6 rounds). The page says this in a short "What the run will do" note instead of checkboxes and number fields.
 - The run page's code tab needs the code after a reload: the API saves it and serves `GET /api/runs/:id/source`.
 
 ## 4. Principles

@@ -3,7 +3,7 @@
  * New test run: choose the code (paste a file or a GitHub repository), set when to stop, start.
  * Starting opens the run's results page, which fills in live.
  */
-import type { RunInput, TestKind } from "@testingtool/core";
+import type { RunInput, RunSettings } from "@testingtool/core";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
@@ -21,6 +21,9 @@ const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((m) => m
 type Source = "paste" | "git";
 
 const GIT_URL = /^https:\/\/[\w.-]+(:\d+)?\/[\w.~/-]+?(\.git)?\/?$/;
+/** The research design's fixed rules (CLAUDE.md "Loop and stop rules"); the user does not tune them. */
+const FIXED_SETTINGS: RunSettings = { coverageTarget: 90, maxRounds: 6, testKinds: ["unit", "api"] };
+
 const input = "rounded-input border border-rule bg-surface px-2 py-1.5 font-mono text-[13px]";
 
 export default function NewRun() {
@@ -31,18 +34,12 @@ export default function NewRun() {
   const [gitUrl, setGitUrl] = useState("");
   const [gitRef, setGitRef] = useState("");
   const [gitPath, setGitPath] = useState("");
-  const [kinds, setKinds] = useState<Record<TestKind, boolean>>({ unit: true, api: true });
-  const [target, setTarget] = useState(90);
-  const [rounds, setRounds] = useState(6);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const testKinds = (Object.keys(kinds) as TestKind[]).filter((k) => kinds[k]);
   const urlOk = GIT_URL.test(gitUrl.trim());
   const problem =
-    testKinds.length === 0
-      ? "Choose at least one test type."
-      : source === "paste"
+    source === "paste"
         ? code.trim() === ""
           ? "Paste some code to test."
           : fileName.trim() === ""
@@ -63,7 +60,7 @@ export default function NewRun() {
         ? { kind: "paste", fileName: fileName.trim() }
         : { kind: "git", url: gitUrl.trim(), filePath: gitPath.trim(), ...(gitRef.trim() ? { ref: gitRef.trim() } : {}) };
     try {
-      const id = await runSource.start({ input: runInput, ...(source === "paste" ? { code } : {}), settings: { coverageTarget: target, maxRounds: rounds, testKinds } });
+      const id = await runSource.start({ input: runInput, ...(source === "paste" ? { code } : {}), settings: FIXED_SETTINGS });
       router.push(`/runs/${encodeURIComponent(id)}`);
     } catch (e) {
       setError(`The run could not start. ${e instanceof Error ? e.message : String(e)} Check that the TestingTool API is running.`);
@@ -139,51 +136,21 @@ export default function NewRun() {
           )}
         </section>
 
-        <aside aria-label="Run settings" className="flex flex-col gap-5" data-testid="side-panel">
-          <h2 className="text-section font-semibold">2. Settings</h2>
-          <div className="flex flex-col gap-5 rounded-panel border border-rule bg-surface p-4">
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 font-medium">Test types</legend>
-              {(["unit", "api"] as const).map((k) => (
-                <label key={k} className="flex items-start gap-2">
-                  <input type="checkbox" checked={kinds[k]} onChange={(e) => setKinds({ ...kinds, [k]: e.target.checked })} className="mt-0.5 size-4 accent-cobalt" />
-                  <span>
-                    {k === "unit" ? "Unit tests" : "API tests"}
-                    <span className="block text-caption text-ink-muted">{k === "unit" ? "Call each function directly." : "Send HTTP requests to the app's routes."}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="flex flex-col gap-3">
-              <legend className="mb-1 font-medium">Stop when</legend>
-              <label className="flex items-center gap-2">
-                <span>tests cover</span>
-                <input
-                  type="number"
-                  min={50}
-                  max={100}
-                  value={target}
-                  onChange={(e) => setTarget(Math.min(100, Math.max(50, Number(e.target.value) || 90)))}
-                  className="w-16 rounded-input border border-rule bg-surface px-2 py-1"
-                  aria-label="Coverage target in percent"
-                />
-                <span>% of the code</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <span>or after</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={6}
-                  value={rounds}
-                  onChange={(e) => setRounds(Math.min(6, Math.max(1, Number(e.target.value) || 6)))}
-                  className="w-16 rounded-input border border-rule bg-surface px-2 py-1"
-                  aria-label="Maximum rounds"
-                />
-                <span>rounds</span>
-              </label>
-              <p className="text-caption text-ink-muted">It also stops when new tests stop adding coverage for 2 rounds.</p>
-            </fieldset>
+        <aside aria-label="What the run will do" className="flex flex-col gap-5" data-testid="side-panel">
+          <h2 className="text-section font-semibold">2. What the run will do</h2>
+          <div className="flex flex-col gap-3 rounded-panel border border-rule bg-surface p-4" data-testid="run-plan">
+            <p>You don&apos;t need to set anything. TestingTool decides:</p>
+            <ul className="flex list-disc flex-col gap-2 pl-5">
+              <li>
+                <span className="font-medium">Unit tests</span> for every function it finds.
+              </li>
+              <li>
+                <span className="font-medium">API tests</span> for every route (such as <span className="font-mono text-[13px]">GET /users</span>), if the code has any.
+              </li>
+              <li>
+                It works in rounds and <span className="font-medium">stops</span> when 90% of the code is tested, when new tests stop helping, or after 6 rounds.
+              </li>
+            </ul>
           </div>
           <PrivacyNote />
           {runSource.kind === "mock" && <p className="text-caption text-ink-muted">Demo mode: every run replays a recorded example on pricing.js.</p>}
