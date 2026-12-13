@@ -16,7 +16,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev:web": "npm run dev -w @testingtool/frontend",
     "test:e2e": "npm run test:e2e -w @testingtool/frontend",
-    "tt": "tsx backend/engine/src/cli.ts"
+    "tt": "tsx backend/engine/src/cli.ts",
+    "eval": "tsx backend/eval/src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

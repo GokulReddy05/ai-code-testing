@@ -153,9 +153,9 @@ Every failing test generated on the **buggy** version is also run on the **fixed
 - a random sample is checked by hand
 
 ### Protocol for each bug (agreed 2026-12-12)
-1. **Code under test:** the buggy version (`Bug-N^`), with the project's own tests **removed**. Otherwise the existing suite (about 99% line coverage on Express) leaves nothing to generate, and the bug-revealing test would be handed to the tool.
+1. **Code under test:** the buggy version (tag `Bug-N`), with the project's own tests **removed**. The fixed version for labelling is `Bug-N-fix` (the fixed source, also without tests). Not `Bug-N^`: that is an unrelated earlier commit (checked with `git diff`, 2026-12-13). Otherwise the existing suite (about 99% line coverage on Express) leaves nothing to generate, and the bug-revealing test would be handed to the tool.
 2. **Target:** the file(s) changed by the fix, for example `lib/router/index.js` for Express bug 1. Coverage is measured on the target only.
-3. **Labelling:** after the run, every failing generated test is re-run on the fixed version (`Bug-N-full`), as described above.
+3. **Labelling:** after the run, every version of every failing generated test (as first written, and after each repair) is re-run 3× on the buggy and 3× on the fixed version (`backend/eval/src/label.ts`).
 4. **Environment noise:** under the Docker Node image, some of the project's own tests fail on both versions. Express bug 1 has 11 such tests, and BugsJS records the same 11. Generated tests that fail on both versions for environmental reasons count as test bugs. That is the correct verdict, because the test does not reveal the real bug.
 
 ### Trial result (Express bug 1, Node 8, Docker, `--network none`)
