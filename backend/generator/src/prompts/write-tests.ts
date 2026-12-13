@@ -38,7 +38,8 @@ Rules:
 - Do not require or import anything else. No network, no file system, no timers longer than 100 ms, no randomness.
 - Give each test a short, specific name that says what it checks, like "rejects a negative discount".`;
 
-function describeIntent(name: string, i: IntentSpec): string {
+/** One unit's intent as text (never its body). Shared with the oracle's prompts. */
+export function describeIntent(name: string, i: IntentSpec): string {
   const parts = [`- ${name}: ${i.signature}`];
   if (i.summary) parts.push(`  summary: ${i.summary}`);
   for (const p of i.params) if (p.doc || p.type) parts.push(`  param ${p.name}${p.type ? ` {${p.type}}` : ""}${p.doc ? `: ${p.doc}` : ""}`);

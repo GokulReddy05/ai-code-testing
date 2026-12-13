@@ -28,6 +28,9 @@ import {
 export const SETTINGS = {
   "write-tests": { temperature: 0, maxOutputTokens: 8192, seed: 7 },
   "repair-test": { temperature: 0, maxOutputTokens: 2048, seed: 7 },
+  // The oracle (backend/oracle): a blind expected-value prediction, then 3 independent votes.
+  "predict-expected": { temperature: 0, maxOutputTokens: 1024, seed: 7 },
+  "oracle-vote": { temperature: 0.7, maxOutputTokens: 1024, seed: 7 },
 } as const;
 
 export interface GeneratorOptions {
@@ -110,6 +113,11 @@ export const PROMPT_HASHES: Record<string, string> = {
   [REPAIR_TEST_ID]: promptFileHash("./prompts/repair-test.ts"),
 };
 
+/** Prompts that live in other packages (e.g. the oracle's) register their file here, so the manifest records them too. */
+export function registerPromptFile(id: string, file: URL): void {
+  PROMPT_HASHES[id] = promptFileHash(file.href);
+}
+
 export class Generator {
   readonly usage: Usage = { calls: 0, cachedCalls: 0, inputTokens: 0, outputTokens: 0 };
   private readonly cache: ResponseCache;
@@ -161,7 +169,7 @@ export class Generator {
 
     let input = req.prompt.input;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const reply = await this.liveCall({ ...req.prompt, input }, req.schema, settings);
+      const reply = await this.liveCall({ ...req.prompt, input }, req.schema, settings, req.sample ?? 0);
       try {
         const value = req.parse(JSON.parse(reply.text));
         this.cache.set({
@@ -187,7 +195,11 @@ export class Generator {
     throw new Error("unreachable");
   }
 
-  private async liveCall(prompt: { system: string; input: string }, schema: unknown, settings: (typeof SETTINGS)[keyof typeof SETTINGS]) {
+  /**
+   * `sample` shifts the seed: independent samples of one question (the oracle's votes) must not
+   * share a seed, or at temperature 0.7 they could come back identical and the vote means nothing.
+   */
+  private async liveCall(prompt: { system: string; input: string }, schema: unknown, settings: (typeof SETTINGS)[keyof typeof SETTINGS], sample: number) {
     if (this.opts.maxCallsPerRun !== undefined && this.usage.calls >= this.opts.maxCallsPerRun) {
       throw new BudgetError(`This run's budget of ${this.opts.maxCallsPerRun} AI calls is used up.`);
     }
@@ -203,7 +215,7 @@ export class Generator {
           input: prompt.input,
           temperature: settings.temperature,
           maxOutputTokens: settings.maxOutputTokens,
-          seed: settings.seed,
+          seed: settings.seed + sample,
           schema,
         });
         this.usage.calls++;

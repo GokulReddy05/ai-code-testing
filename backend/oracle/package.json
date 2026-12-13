@@ -1,0 +1,21 @@
+{
+  "name": "@testingtool/oracle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Intent-aware oracle: decides whether a failing AI-written test is a test bug or a code bug, without seeing the function body",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@testingtool/core": "*",
+    "@testingtool/generator": "*"
+  },
+  "devDependencies": {
+    "@testingtool/analyzer": "*"
+  }
+}
