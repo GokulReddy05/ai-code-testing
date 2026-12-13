@@ -207,6 +207,23 @@ describe("parsing and prompts", () => {
     expect(() => new Script(f.content)).not.toThrow(); // it parses as JavaScript
   });
 
+  it("project mode adds `pkg` and the allowed dev tools; a pasted file is unchanged", () => {
+    const project = { name: "express", tools: ["supertest"] };
+    const f = assembleTestFile("lib/request.js", [{ name: "x", body: "assert.ok(pkg);" }], project);
+    expect(f.content).toContain('var pkg = require("../"); // the package "express"');
+    expect(() => new Script(f.content)).not.toThrow();
+    expect(assembleTestFile("lib/request.js", [{ name: "x", body: "assert.ok(1);" }]).content).not.toContain("pkg");
+    expect(f.content).toContain("Test.prototype.then"); // old supertest gets a promise API
+    expect(assembleTestFile("lib/x.js", [{ name: "x", body: "assert.ok(pkg);" }], { name: "lib", tools: [] }).content).not.toContain("supertest");
+
+    const withProject = writeTestsPrompt({ ...writeInput, project });
+    expect(withProject.input).toContain('`pkg`, the package itself (what users get from require("express"))');
+    expect(withProject.input).toContain("require() these installed development tools, and nothing else: supertest");
+    // Paste mode: the prompt text is exactly what it was, so earlier cached answers stay valid.
+    expect(writeTestsPrompt(writeInput).input).not.toContain("pkg");
+    expect(withProject.system).toBe(writeTestsPrompt(writeInput).system);
+  });
+
   it("classifies Google's 429s into 'wait' or 'stop for today'", () => {
     expect(classifyRateLimit("Quota exceeded for metric generate_requests_per_day")).toBeInstanceOf(QuotaError);
     const wait = classifyRateLimit('Resource exhausted. "retryDelay": "17s"');

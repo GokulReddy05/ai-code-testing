@@ -7,6 +7,7 @@
  * a generated test fail on a real bug instead of locking the bug in.
  */
 import type { IntentClause, IntentSpec, Unit } from "@testingtool/core";
+import { projectRules, type ProjectContext } from "../test-file.ts";
 
 export const WRITE_TESTS_ID = "write-tests";
 
@@ -23,6 +24,8 @@ export interface WriteTestsInput {
   maxTests: number;
   /** Documented promises that no test checks yet (intent coverage). Omit for code-coverage-only runs. */
   openClauses?: IntentClause[];
+  /** Project mode: tests may also use `pkg` and the listed dev tools. Omit for a pasted file. */
+  project?: ProjectContext;
 }
 
 export const WRITE_TESTS_SYSTEM = `You write unit tests for JavaScript and TypeScript code.
@@ -59,6 +62,7 @@ export function writeTestsPrompt(input: WriteTestsInput): { system: string; inpu
   const sections = [
     `File under test: ${input.fileName}`,
     `\`mod\` is require("./${input.fileName}"). Exported names: ${targets.filter((u) => u.exported && !u.name.includes(".")).map((u) => u.name).join(", ") || "(see source)"}.`,
+    ...(input.project ? [projectRules(input.project)] : []),
     "",
     "What each function is meant to do (from names, signatures and docs):",
     targets.map((u) => describeIntent(u.name, u.intent)).join("\n") || "(no functions found)",

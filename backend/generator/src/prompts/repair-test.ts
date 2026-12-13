@@ -2,6 +2,8 @@
  * Prompt: repair a test that the oracle judged to be WRONG (a test bug, not a code bug).
  * Only ever used after that verdict. Code bugs are reported, never "repaired away".
  */
+import { projectRules, type ProjectContext } from "../test-file.ts";
+
 export const REPAIR_TEST_ID = "repair-test";
 
 export interface RepairTestInput {
@@ -14,6 +16,8 @@ export interface RepairTestInput {
   verdictEvidence: string;
   /** What the code is meant to do, as the oracle saw it. */
   intentSummary: string;
+  /** Project mode: the test may also use `pkg` and the listed dev tools. */
+  project?: ProjectContext;
 }
 
 export const REPAIR_TEST_SYSTEM = `You fix a unit test that has a wrong expectation.
@@ -36,6 +40,7 @@ export function repairTestPrompt(input: RepairTestInput): { system: string; inpu
     input: [
       `File under test: ${input.fileName}`,
       `What the code is meant to do: ${input.intentSummary}`,
+      ...(input.project ? [projectRules(input.project)] : []),
       `The judge's reason the test is wrong: ${input.verdictEvidence}`,
       "",
       `Test "${input.testName}":`,

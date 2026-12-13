@@ -14,11 +14,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { RunEvent, RunInput } from "@testingtool/core";
-import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
+import { GeminiClient, Generator, pickFlashLite, type ProjectContext } from "@testingtool/generator";
 import { Oracle } from "@testingtool/oracle";
 import type { Trust } from "@testingtool/sandbox";
 import { RunStore } from "./checkpoint.ts";
 import { runEngine } from "./engine.ts";
+import { projectContext } from "./project.ts";
 import { DockerSession, type SessionSource } from "./session.ts";
 import { toCommonJs } from "./to-commonjs.ts";
 
@@ -39,6 +40,8 @@ interface RunSpec {
   /** False = the no-oracle baseline (repair every failure). Missing in specs saved before M3 = true. */
   oracle?: boolean;
   readme?: string;
+  /** Project mode (--dir): the package name and the dev tools tests may require. */
+  project?: ProjectContext;
 }
 
 function newRunId(): string {
@@ -94,6 +97,7 @@ function specFromArgs(): RunSpec | { resume: string } {
       image: values.image ?? "node:22-slim",
       trust: (values.trust as Trust | undefined) ?? "user",
       ...(readmePath ? { readme: readFileSync(readmePath, "utf8") } : {}),
+      project: projectContext(dir),
     };
   }
   const file = positionals[0];
@@ -206,6 +210,7 @@ async function main() {
       source: spec.source,
       targetFile: spec.targetFile,
       ...(spec.readme !== undefined ? { readme: spec.readme } : {}),
+      ...(spec.project ? { project: spec.project } : {}),
       settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"], intentCoverage: spec.intentCoverage, oracle: spec.oracle !== false },
       maxTestsPerRound: spec.maxTests,
       writer: generator,

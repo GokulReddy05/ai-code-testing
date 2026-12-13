@@ -1,4 +1,5 @@
 import type { IntentClause, Unit } from "@testingtool/core";
+import type { ProjectContext } from "@testingtool/generator";
 
 /** One failing test, with everything the oracle is allowed to know about it. */
 export interface OracleCase {
@@ -12,4 +13,6 @@ export interface OracleCase {
   clauses: readonly IntentClause[];
   test: { name: string; body: string };
   failure: { message: string; expected?: string; actual?: string };
+  /** Project mode: the test may also use `pkg` and dev tools. */
+  project?: ProjectContext;
 }

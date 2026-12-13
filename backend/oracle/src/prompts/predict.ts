@@ -10,7 +10,7 @@
  * Known threat (paper, threats section): the test's code contains its own expected value,
  * which can pull the prediction toward the test.
  */
-import { describeIntent } from "@testingtool/generator";
+import { describeIntent, projectRules } from "@testingtool/generator";
 import type { OracleCase } from "../types.ts";
 
 export const PREDICT_ID = "predict-expected";
@@ -30,6 +30,7 @@ export function intentText(c: OracleCase): string {
   const lines = [
     `File under test: ${c.fileName}`,
     `\`mod\` is require("./${c.fileName}"). Exported names: ${c.exportedNames.join(", ") || "(none found)"}.`,
+    ...(c.project ? [projectRules(c.project)] : []),
     "",
     "What the functions are meant to do (from names, signatures and docs; the implementation is hidden):",
     c.units.map((u) => describeIntent(u.name, u.intent)).join("\n") || "(no documentation found)",

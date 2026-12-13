@@ -16,7 +16,7 @@
 import { Script } from "node:vm";
 import { analyzeFile, intentClauses } from "@testingtool/analyzer";
 import { STEPS, type Coverage, type RunEvent, type RunInput, type RunSettings, type StepName, type StopReason, type TestResult } from "@testingtool/core";
-import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
+import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type ProjectContext, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
 import type { Judgement, OracleCase } from "@testingtool/oracle";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
@@ -55,6 +55,8 @@ export interface EngineOptions {
   source: string;
   targetFile: string;
   readme?: string;
+  /** Project mode (a repo, not a pasted file): tests may also use the package itself and its dev tools. */
+  project?: ProjectContext;
   settings: RunSettings;
   maxTestsPerRound?: number;
   writer: TestWriter;
@@ -177,7 +179,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   /** Run every test still in the suite (active and reported) once, and record each outcome. */
   const executeSuite = async (round: number): Promise<void> => {
     const inSuite = state.tests.filter((t) => t.state === "active" || t.state === "reported");
-    const file = assembleTestFile(opts.targetFile, inSuite.map((t) => ({ name: t.name, body: t.body })));
+    const file = assembleTestFile(opts.targetFile, inSuite.map((t) => ({ name: t.name, body: t.body })), opts.project);
     lastRun = await opts.session.run(file);
     const run = lastRun;
     const byName = new Map(run.cases.map((c) => [c.title, c]));
@@ -225,6 +227,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       clauses: state.clauses.filter((c) => names.has(c.unit)),
       test: { name: t.name, body: t.body },
       failure: t.lastFailure ?? { message: "The test failed." },
+      ...(opts.project ? { project: opts.project } : {}),
     };
   };
 
@@ -264,6 +267,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           verdictEvidence:
             oracleMode === "judge" ? (t.judgement?.evidence ?? "") : "No judge in this run: every failing test is treated as wrong and repaired.",
           intentSummary: units.map((u) => u.intent.summary ?? u.intent.signature).join(" / "),
+          ...(opts.project ? { project: opts.project } : {}),
         });
         const attempt = ((t.repairs ?? 0) + 1) as 1 | 2;
         t.repairs = attempt;
@@ -322,6 +326,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
               existingTestNames: state.tests.map((t) => t.name),
               maxTests,
               ...(useIntent ? { openClauses: state.clauses.filter((c) => state.openClauses.includes(c.id)) } : {}),
+              ...(opts.project ? { project: opts.project } : {}),
             });
           } catch (e) {
             if (!(e instanceof InvalidResponseError)) throw e;
