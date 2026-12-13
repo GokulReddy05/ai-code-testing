@@ -10,6 +10,37 @@ An **intent-aware oracle** inside a coverage-driven generation loop. For each fa
 - It builds an intent spec **without seeing the function body**: signature, names, JSDoc, README, OpenAPI.
 - It classifies each failure with 3-sample majority voting.
 
+## 2a. Second contribution: intent coverage with boundary obligations
+
+**The problem:** coverage-driven loops (TestPilot, CoverUp, and our own M2 loop) stop when lines and branches are covered. A bug that is *missing code*, such as a forgotten range check, has no line to cover, so the loop stops before checking what the documentation promises.
+
+**The method:**
+1. **Checklist.** The analyzer turns each public unit's docs into promises (`intentClauses`): behaviour, documented parameters, return value, documented errors.
+2. **Boundary obligations.** Promises containing a range are split by pattern rules, deterministically and without AI:
+   - error promises get one item per **invalid side**: "throws when pct is below 0" and "above 100"
+   - parameter promises get one item per **limit**: "pct at 0" and "pct at 100"
+3. **Claims.** Each generated test lists the promise ids it checks.
+4. **Verified claims.** A claim counts only if that test actually ran at least one line of the promised unit.
+5. **Stop rule.** The coverage target only counts once intent coverage is 100%. Gains in intent coverage count as progress for the plateau rule.
+
+**Ablation:** `--no-intent` gives code coverage only. Intent coverage is still recorded, so both arms can be compared.
+
+**Motivating runs** (`examples/pricing.js`, planted bug: a negative discount is not rejected; `gemini-3.5-flash-lite`, 2026-12-13):
+
+| Loop | Runs | Bug-revealing test written |
+|---|---|---|
+| Code coverage only | 2 | 0 of 2: both stopped at 100% coverage |
+| Intent coverage, without boundary split | 2 | 1 of 2: a one-sided test ticked the two-sided promise |
+| Intent coverage with boundary obligations | 2 | **2 of 2** |
+
+This is an anecdote, not evidence. The evaluation measures it across BugsJS bugs, with repeats.
+
+**Known weakness:**
+- Claim verification works at the level of whole units.
+- A test that bundles several checks ("applies discount and handles limits correctly") can claim many promises at once.
+- Possible mitigations: cap the claims per test, or check that a boundary claim's input actually crosses that boundary.
+- This goes in the threats section.
+
 ## 3. Research questions
 
 | RQ | Question | Main metric |
@@ -19,6 +50,7 @@ An **intent-aware oracle** inside a coverage-driven generation loop. For each fa
 | RQ3 | Does "repair everything" hide bugs? | **Bug-hiding rate** of the no-oracle loop |
 | RQ4 | Test quality and cost | **Mutation score** and coverage of the target file, plus calls and tokens |
 | RQ5 | Which intent sources matter? | **ΔMCC** when each source is removed |
+| RQ6 | Does intent coverage find bugs that code coverage misses? | **Bugs detected**: intent coverage vs. `--no-intent`, on the same bugs |
 
 ## 3a. Metrics (the exact definitions used in the paper)
 

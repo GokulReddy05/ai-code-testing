@@ -239,15 +239,17 @@ describe.skipIf(!existsSync(EXPRESS_ROUTER))("real BugsJS code: Express bug 1, l
 });
 
 describe("intent clauses: the checklist of documented promises", () => {
-  it("lists behaviour, parameters, return value and each documented error", async () => {
+  it("lists behaviour, parameters, return value and each documented error, one item per boundary", async () => {
     const { intentClauses } = await import("./index.ts");
     const clauses = intentClauses(analyzeFile("pricing.js", PRICING));
-    expect(clauses.filter((c) => c.unit === "applyDiscount")).toEqual([
-      { id: "applyDiscount#behaviour", unit: "applyDiscount", kind: "behaviour", text: "applyDiscount: Apply a percentage discount to a price." },
-      { id: "applyDiscount#param-price", unit: "applyDiscount", kind: "param", text: "applyDiscount, parameter price: Price in rupees, must be 0 or more." },
-      { id: "applyDiscount#param-pct", unit: "applyDiscount", kind: "param", text: "applyDiscount, parameter pct: Discount percent, from 0 to 100." },
-      { id: "applyDiscount#returns", unit: "applyDiscount", kind: "returns", text: "applyDiscount returns {number}: The discounted price, rounded to 2 decimals." },
-      { id: "applyDiscount#throws-0", unit: "applyDiscount", kind: "throws", text: "applyDiscount throws RangeError: If pct is outside 0–100." },
+    expect(clauses.filter((c) => c.unit === "applyDiscount").map((c) => [c.id, c.text])).toEqual([
+      ["applyDiscount#behaviour", "applyDiscount: Apply a percentage discount to a price."],
+      ["applyDiscount#param-price:at-0", "applyDiscount with price at its minimum 0 (Price in rupees, must be 0 or more.)"],
+      ["applyDiscount#param-pct:at-0", "applyDiscount with pct at its lower limit 0 (Discount percent, from 0 to 100.)"],
+      ["applyDiscount#param-pct:at-100", "applyDiscount with pct at its upper limit 100 (Discount percent, from 0 to 100.)"],
+      ["applyDiscount#returns", "applyDiscount returns {number}: The discounted price, rounded to 2 decimals."],
+      ["applyDiscount#throws-0:below-0", "applyDiscount throws RangeError when pct is below 0 (If pct is outside 0–100.)"],
+      ["applyDiscount#throws-0:above-100", "applyDiscount throws RangeError when pct is above 100 (If pct is outside 0–100.)"],
     ]);
   });
 
@@ -261,5 +263,27 @@ describe("intent clauses: the checklist of documented promises", () => {
     const { intentClauses } = await import("./index.ts");
     const units = analyzeFile("app.js", '// Returns one user by id.\napp.get("/users/:id", (req, res) => res.json({}));\n');
     expect(intentClauses(units)).toEqual([{ id: "GET /users/:id#route", unit: "GET /users/:id", kind: "route", text: "GET /users/:id: Returns one user by id." }]);
+  });
+});
+
+describe("boundary-value analysis of promises", () => {
+  it("splits error promises into their invalid sides", async () => {
+    const { errorBoundaries } = await import("./boundaries.ts");
+    const keys = (t: string) => errorBoundaries(t, ["qty", "n"]).map((b) => b.text);
+    expect(keys("If qty is not between 1 and 10.")).toEqual(["qty is below 1", "qty is above 10"]);
+    expect(keys("when qty is less than 1")).toEqual(["qty is below 1"]);
+    expect(keys("if n exceeds 255")).toEqual(["n is above 255"]);
+    expect(keys("If n is negative.")).toEqual(["n is negative"]);
+    expect(keys("If the user is not logged in.")).toEqual([]);
+  });
+
+  it("splits parameter promises into their limits", async () => {
+    const { limitBoundaries } = await import("./boundaries.ts");
+    const keys = (t: string) => limitBoundaries(t, "x").map((b) => b.key);
+    expect(keys("between 1 and 12")).toEqual(["at-1", "at-12"]);
+    expect(keys("at least 3 characters")).toEqual(["at-3"]);
+    expect(keys("at most 50")).toEqual(["at-50"]);
+    expect(keys("a percentage, 0 to 1")).toEqual(["at-0", "at-1"]);
+    expect(keys("the user's name")).toEqual([]);
   });
 });

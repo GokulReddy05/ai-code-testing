@@ -120,6 +120,14 @@ The single door to Gemini.
   - cost: 1 call, 815 input + 335 output tokens
   - output: 5 tests for `pricing.js`, run in the sandbox: 4 passed, and 1 failed on the planted bug ("throws RangeError if discount percent is below 0")
 
+## 4a-3. Intent coverage (analyzer + generator + engine)
+
+- `analyzer/src/clauses.ts`: `intentClauses(units)` builds the promise checklist for public, non-private units.
+- `analyzer/src/boundaries.ts`: splits range promises into boundary items, using pattern rules.
+- **Generator:** the open promises go into the prompt with their ids, and each test returns `checks`.
+- **Engine:** `measureIntent()` counts a promise only if a test that ran claims it AND executed a line of that unit. Results go out in `coverage.intent`. With `settings.intentCoverage`, the stop rule requires 100% intent coverage.
+- **CLI:** `--no-intent` runs the ablation.
+
 ## 4b. Per-test coverage and fault localization
 
 - **Per-test lines:** when coverage is on, the sandbox writes a small ES5 hook to `node_modules/.tt/per-test.js` (nyc excludes `node_modules` by default) and loads it with Mocha's `--require`.
