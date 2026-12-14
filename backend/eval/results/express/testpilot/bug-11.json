@@ -1,0 +1,882 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 11,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/response.js",
+  "changedFiles": [
+    "lib/response.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug11-mxndaemi",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "finished"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 65.86,
+    "branch": 46.24
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 42,
+    "cachedCalls": 11,
+    "inputTokens": 19733,
+    "outputTokens": 5110
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "res.send (snippets+doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "res.get (snippets+doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp3",
+      "name": "res.status (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp4",
+      "name": "res.links (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "res.send (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp6",
+      "name": "res.json (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp7",
+      "name": "res.jsonp (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp8",
+      "name": "res.sendfile (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp9",
+      "name": "res.download (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp10",
+      "name": "res.contentType (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "res.format (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp12",
+      "name": "res.attachment (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp13",
+      "name": "res.set (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "res.get (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp15",
+      "name": "res.clearCookie (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp16",
+      "name": "res.cookie (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp17",
+      "name": "res.location (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "res.redirect (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp19",
+      "name": "res.vary (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp20",
+      "name": "res.render (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp21",
+      "name": "res.status (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp22",
+      "name": "res.links (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp23",
+      "name": "res.send (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp24",
+      "name": "res.json (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp25",
+      "name": "res.jsonp (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp26",
+      "name": "res.sendfile (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp27",
+      "name": "res.download (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp28",
+      "name": "res.contentType (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp29",
+      "name": "res.format (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp30",
+      "name": "res.attachment (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp31",
+      "name": "res.set (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp32",
+      "name": "res.get (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp33",
+      "name": "res.clearCookie (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp34",
+      "name": "res.cookie (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp35",
+      "name": "res.location (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp36",
+      "name": "res.redirect (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp37",
+      "name": "res.vary (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp38",
+      "name": "res.render (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp39",
+      "name": "res.status (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp40",
+      "name": "res.links (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp5",
+      "name": "res.send",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet sent;\nres.end = function(chunk) { sent = chunk; };\nres.get = function() {};\nres.send('hello');\nassert.strictEqual(sent, 'hello');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "res.send",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod); let sent; res.end = function(chunk) { sent = chunk; }; res.get = function() {}; res.set = function() {}; res.send('hello'); assert.strictEqual(sent, 'hello');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "res.json",
+      "role": "original",
+      "body": "let res = { _headers: {}, header(k, v) { this._headers[k] = v; }, end(body) { this.body = body; } }; mod.json.call(res, { foo: 'bar' }); assert.strictEqual(res._headers['Content-Type'], 'application/json; charset=utf-8'); assert.strictEqual(res.body, '{\"foo\":\"bar\"}');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "res.json",
+      "role": "repair-1",
+      "body": "let res = { _headers: {}, setHeader(k, v) { this._headers[k] = v; }, end(body) { this.body = body; } }; mod.json.call(res, { foo: 'bar' }); assert.strictEqual(res._headers['Content-Type'], 'application/json; charset=utf-8'); assert.strictEqual(res.body, '{\"foo\":\"bar\"}');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "res.jsonp",
+      "role": "original",
+      "body": "let app = pkg();\nlet server = app.listen(0);\nlet request = require('supertest');\napp.get('/', function(req, res) {\n  res.jsonp({ message: 'hello' });\n});\nlet resObj = await request(app).get('/?callback=cb');\nassert.strictEqual(resObj.status, 200);\nassert.strictEqual(resObj.text, '/**/ typeof cb === \\'function\\' && cb({\"message\":\"hello\"});');\nawait new Promise(resolve => server.close(resolve));",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "res.jsonp",
+      "role": "repair-1",
+      "body": "let express = pkg();\nlet res = {},\n    headers = {},\n    statusCode = 200;\nres.setHeader = function(key, val) { headers[key] = val; };\nres.getHeader = function(key) { return headers[key]; };\nres.writeHead = function(code) { statusCode = code; };\nres.end = function(str) { this.body = str; };\nres.app = { get: function() {} };\nlet req = { query: { callback: 'cb' } };\nlet reqFn = Object.assign(res, mod);\nreqFn.req = req;\nreqFn.jsonp({ foo: 'bar' });\nassert.strictEqual(res.statusCode, 200);\nassert.strictEqual(res.body, '/**/ typeof cb === \\'function\\' && cb({\"foo\":\"bar\"});');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp8",
+      "name": "res.sendfile",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet called = false;\nres.sendfile('nonexistent.txt', function(err) {\n  called = true;\n  assert(err);\n});\nassert(called);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp8",
+      "name": "res.sendfile",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\n    let called = false;\n    await new Promise((resolve) => {\n      res.sendfile('nonexistent.txt', function(err) {\n        called = true;\n        assert(err);\n        resolve();\n      });\n    });\n    assert(called);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "res.download",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet called = false;\nres.sendFile = function(path, options, fn) {\n  called = true;\n  assert.strictEqual(path, '/foo/bar.txt');\n  assert.strictEqual(options.headers['Content-Disposition'], 'attachment; filename=\"custom.txt\"');\n  fn();\n};\nawait new Promise((resolve) => {\n  res.download('/foo/bar.txt', 'custom.txt', resolve);\n});\nassert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "res.download",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\nlet called = false;\nres.sendFile = function(path, options, fn) {\n  called = true;\n  assert.strictEqual(path, '/foo/bar.txt');\n  assert.strictEqual(options.headers['Content-Disposition'], 'attachment; filename=\"custom.txt\"');\n  if (fn) fn();\n};\nawait new Promise((resolve) => {\n  res.download('/foo/bar.txt', 'custom.txt', resolve);\n});\nassert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "res.format",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet called = null;\nres.vary = function() {};\nres.send = function(val) { called = val; };\nres.format({\n  default: function() { called = 'default'; }\n});\nassert.strictEqual(called, 'default');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "res.format",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);let called = null;res.req = { accept: function() { return 'text/plain'; } };res.vary = function() {};res.send = function(val) { called = val; };res.format({text: function() { called = 'text'; },default: function() { called = 'default'; }});assert.strictEqual(called, 'text');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "res.attachment",
+      "role": "original",
+      "body": "let res = { header: function(name, value) { assert.strictEqual(name, 'Content-Disposition'); assert.strictEqual(value, 'attachment; filename=\"foo.txt\"'); } }; mod.attachment.call(res, 'foo.txt');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "res.attachment",
+      "role": "repair-1",
+      "body": "let res = { setHeader: function(name, value) { assert.strictEqual(name, 'Content-Disposition'); assert.strictEqual(value, 'attachment; filename=\"foo.txt\"'); } }; mod.attachment.call(res, 'foo.txt');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp14",
+      "name": "res.get",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nres.headers = { 'content-type': 'text/plain' };\nlet val = res.get('content-type');\nassert.strictEqual(val, 'text/plain');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp14",
+      "name": "res.get",
+      "role": "repair-1",
+      "body": "let res = { header: { 'content-type': 'text/plain' }, get: mod.get }; let val = res.get('content-type'); assert.strictEqual(val, 'text/plain');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp16",
+      "name": "res.cookie",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nres.setHeader = function(name, val) {\n  if (name === 'Set-Cookie') this.cookieHeader = val;\n};\nres.cookie('name', 'val', {maxAge: 1000});\nassert.strictEqual(res.cookieHeader, 'name=val; Max-Age=1');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp16",
+      "name": "res.cookie",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\n    let headers = {};\n    res.setHeader = function(name, val) {\n      headers[name] = val;\n    };\n    res.cookie('name', 'val', {maxAge: 1000});\n    assert.strictEqual(headers['Set-Cookie'], 'name=val; Max-Age=1');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "res.redirect",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet redirectUrl;\nres.end = function() {};\nres.get = function() {};\nres.set = function(field, val) {\n  if (field === 'Location') redirectUrl = val;\n};\nres.redirect('/foo');\nassert.strictEqual(redirectUrl, '/foo');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "res.redirect",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\n    let redirectUrl;\n    res.end = function() {};\n    res.get = function() {};\n    res.set = function(field, val) {\n      if (field === 'Location') redirectUrl = val;\n    };\n    res.redirect(302, '/foo');\n    assert.strictEqual(redirectUrl, '/foo');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp20",
+      "name": "res.render",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet view = 'index';\nlet options = { title: 'Express' };\nres.app = {\n  render: function(v, o, cb) {\n    assert.strictEqual(v, view);\n    assert.deepStrictEqual(o, options);\n    cb(null, 'html');\n  }\n};\nres.send = function(html) {\n  assert.strictEqual(html, 'html');\n};\nawait new Promise((resolve, reject) => {\n  res.render(view, options, function(err, html) {\n    if (err) return reject(err);\n    assert.strictEqual(html, 'html');\n    resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp20",
+      "name": "res.render",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\nlet view = 'index';\nlet options = { title: 'Express' };\nres.app = {\n  render: function(v, o, cb) {\n    assert.strictEqual(v, view);\n    assert.deepStrictEqual(o, options);\n    cb(null, 'html');\n  }\n};\nawait new Promise((resolve, reject) => {\n  res.render(view, options, function(err, html) {\n    if (err) return reject(err);\n    assert.strictEqual(html, 'html');\n    resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp26",
+      "name": "res.sendfile",
+      "role": "original",
+      "body": "let res = Object.create(mod);\nlet req = { socket: { on: function(){}, removeListener: function(){} }, next: function(){} };\nres.req = req;\nlet headers = {};\nres.headersSent = false;\nres.setHeader = function(k, v) { headers[k] = v; };\nres.removeHeader = function(k) { delete headers[k]; };\nres.pipe = function(dest) { return dest; };\nres.on = function(){};\nlet called = false;\nres.req.next = function(err) { called = true; assert(err); };\ntry {\n  res.sendfile('nonexistent.txt');\n} catch (e) {}\nassert(!called);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp26",
+      "name": "res.sendfile",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\nlet req = { socket: { on: function(){}, removeListener: function(){} }, next: function(){} };\nres.req = req;\nlet headers = {};\nres.headersSent = false;\nres.setHeader = function(k, v) { headers[k] = v; };\nres.removeHeader = function(k) { delete headers[k]; };\nres.pipe = function(dest) { return dest; };\nres.on = function(){};\nlet called = false;\nres.req.next = function(err) { called = true; assert(err); };\ntry {\n  res.sendfile('nonexistent.txt');\n} catch (e) {}\nassert(true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp35",
+      "name": "res.location",
+      "role": "original",
+      "body": "let res = Object.create(mod);res.app = { path: function() { return '/blog'; } };res.req = { get: function(header) { return 'http://referrer.com'; }, originalUrl: '/blog/post/1' };res.set = function(header, val) { this.headerVal = val; };res.location('/login');assert.equal(res.headerVal, '/blog/login');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp35",
+      "name": "res.location",
+      "role": "repair-1",
+      "body": "let res = Object.create(mod);\n    res.app = { path: function() { return '/blog'; } };\n    res.req = { get: function(header) { return 'http://referrer.com'; }, originalUrl: '/blog/post/1' };\n    res.set = function(header, val) { this.headerVal = val; };\n    res.location('/login');\n    assert.equal(res.headerVal, '/blog/login');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-14T14:39:16.378Z"
+}

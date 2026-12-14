@@ -9,3 +9,10 @@ express,7,full,lib/response.js,"incorrect feature implementation --> incorrect d
 express,8,full,lib/application.js,"incorrect feature implementation --> incorrect input validation --> empty input parameters",false,false,2,0,93.57,83.61,100,44,0,95369,6142,6,plateau,false
 express,9,full,lib/application.js,"generic --> variable initialization --> incorrect variable initialization",false,false,3,0,94.81,76.36,100,60,0,109335,7627,5,budget,false
 express,10,full,lib/router/index.js,"incorrect feature implementation --> incorrect input validation",false,false,0,0,86.94,79.71,100,51,0,106405,6345,6,round-limit,false
+express,11,full,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,4,0,93.17,78.61,100,33,0,102208,7159,6,round-limit,false
+express,12,full,lib/router/layer.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,100,92.86,100,9,0,17731,2292,4,coverage-target,false
+express,13,full,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,98.25,93.52,100,34,0,70140,6622,6,coverage-target,false
+express,2,testpilot,lib/request.js,"incomplete feature implementation --> incomplete data processing",false,false,0,0,63.48,40.48,,48,48,0,0,1,finished,false
+express,3,testpilot,lib/response.js,"incomplete feature implementation --> incomplete data processing",false,false,0,0,47.69,30.73,,58,0,22650,6099,1,finished,false
+express,4,testpilot,lib/request.js,"incomplete feature implementation --> missing input validation",false,false,0,0,63.72,43.59,,48,48,0,0,1,finished,false
+express,11,testpilot,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,65.86,46.24,,53,11,19733,5110,1,finished,false

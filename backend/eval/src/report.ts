@@ -58,6 +58,14 @@ export function withRunUsage(r: BugResult, runsDir: string): BugResult {
   return t && t.calls >= r.usage.calls ? { ...r, usage: { ...r.usage, ...t } } : r;
 }
 
+/**
+ * A TestPilot run is one session that never resumes, so an answer served from the cache (left by an
+ * earlier, interrupted attempt) still stands for one request of this run: count it.
+ */
+export function testpilotRequests(r: BugResult): BugResult {
+  return { ...r, usage: { ...r.usage, calls: r.usage.calls + r.usage.cachedCalls } };
+}
+
 /** A run that crashed (network, Docker) has no valid result yet; it is re-run, not scored. */
 export function isCompleted(r: BugResult): boolean {
   return r.stop?.reason !== "error";
@@ -219,7 +227,7 @@ function main() {
   const project = values.project!.toLowerCase();
   const byConfig: Record<string, BugResult[]> = {};
   for (const c of CONFIGS) {
-    const rs = loadResults(RESULTS, project, c).map((r) => withRunUsage(r, RUNS));
+    const rs = loadResults(RESULTS, project, c).map((r) => (c === "testpilot" ? testpilotRequests(r) : withRunUsage(r, RUNS)));
     if (rs.length > 0) byConfig[c] = rs;
   }
   if (Object.keys(byConfig).length === 0) throw new Error(`No results yet in ${path.join(RESULTS, project)}`);

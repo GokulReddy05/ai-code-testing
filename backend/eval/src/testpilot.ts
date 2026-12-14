@@ -86,12 +86,14 @@ function docComment(u: Unit): string | null {
   return lines.length === 0 ? null : ["/**", ...lines.map((l) => ` * ${l}`), " */"].join("\n");
 }
 
-const isPrivate = (u: Unit) => u.intent.otherTags.some((t) => /^@(private|api\s+private)\b/.test(t));
-
-/** The functions TestPilot targets: callable, non-private units of the target file. */
+/**
+ * The functions TestPilot targets: every callable unit of the target file.
+ * The original TestPilot only targets a package's public API. We also include units marked @private,
+ * so the baseline and TestingTool test the same functions of the same file (a fair, same-target comparison).
+ */
 export function functionsOf(targetFile: string, source: string, snippets: readonly string[]): FunctionInfo[] {
   return analyzeFile(targetFile, source)
-    .filter((u) => u.kind !== "route" && !isPrivate(u))
+    .filter((u) => u.kind !== "route")
     .map((u) => {
       const short = u.name.split(".").at(-1)!;
       return {

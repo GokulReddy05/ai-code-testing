@@ -1,0 +1,724 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 2,
+  "config": "testpilot",
+  "category": "incomplete feature implementation --> incomplete data processing",
+  "target": "lib/request.js",
+  "changedFiles": [
+    "lib/request.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug2-mxnbozbk",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "finished"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 63.48,
+    "branch": 40.48
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 0,
+    "cachedCalls": 48,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "req.get (snippets+doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "req.get (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp3",
+      "name": "req.accepts (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp4",
+      "name": "req.acceptsEncoding (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "req.acceptsCharset (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp6",
+      "name": "req.acceptsLanguage (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp7",
+      "name": "req.range (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp8",
+      "name": "req.param (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp9",
+      "name": "req.is (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp10",
+      "name": "req.get (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "req.accepts (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp12",
+      "name": "req.acceptsEncoding (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp13",
+      "name": "req.acceptsLanguage (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "req.range (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp15",
+      "name": "req.param (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp16",
+      "name": "req.is (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "req.get (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "req.accepts (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp19",
+      "name": "req.acceptsEncoding (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp20",
+      "name": "req.acceptsCharset (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp21",
+      "name": "req.acceptsLanguage (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp22",
+      "name": "req.range (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp23",
+      "name": "req.is (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp24",
+      "name": "req.get (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp25",
+      "name": "req.accepts (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp26",
+      "name": "req.acceptsLanguage (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp27",
+      "name": "req.range (doc+body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp28",
+      "name": "req.param (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp29",
+      "name": "req.is (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp30",
+      "name": "req.get (snippets+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp31",
+      "name": "req.get (snippets+doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp3",
+      "name": "req.accepts",
+      "role": "original",
+      "body": "let req = Object.create(mod); req.headers = { 'accept': 'text/html' }; assert.strictEqual(req.accepts('html'), 'html'); assert.strictEqual(req.accepts('json'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp3",
+      "name": "req.accepts",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod); req.headers = { 'accept': 'text/html' }; assert.strictEqual(req.accepts('html'), 'html'); assert.strictEqual(req.accepts('json'), undefined);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp6",
+      "name": "req.acceptsLanguage",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nlet res = req.acceptsLanguage('en');\nassert.strictEqual(typeof res, 'boolean');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "req.acceptsLanguage",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod);\n    req.headers = { 'accept-language': 'en' };\n    let res = req.acceptsLanguage('en');\n    assert.strictEqual(typeof res, 'boolean');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp7",
+      "name": "req.range",
+      "role": "original",
+      "body": "let req = { header: function(name) { return 'bytes=0-99'; } };\nlet result = mod.call(req, 200);\nassert.strictEqual(Array.isArray(result), true);\nassert.strictEqual(result.length, 1);\nassert.strictEqual(result[0].start, 0);\nassert.strictEqual(result[0].end, 99);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "req.range",
+      "role": "repair-1",
+      "body": "let req = { headers: { range: 'bytes=0-99' }, get: function(name) { return this.headers[name]; } };\n    Object.setPrototypeOf(req, mod);\n    let result = req.range(200);\n    assert.strictEqual(Array.isArray(result), true);\n    assert.strictEqual(result.length, 1);\n    assert.strictEqual(result[0].start, 0);\n    assert.strictEqual(result[0].end, 99);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "req.is",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.headers = { 'content-type': 'text/html' };\nassert.strictEqual(req.is('html'), 'html');\nassert.strictEqual(req.is('text/html'), 'text/html');\nassert.strictEqual(req.is('json'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "req.acceptsEncoding",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.acceptedEncodings = ['gzip', 'deflate'];\nassert.strictEqual(req.acceptsEncoding('gzip'), true);\nassert.strictEqual(req.acceptsEncoding('br'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "req.acceptsEncoding",
+      "role": "repair-1",
+      "body": "let req = { headers: { 'accept-encoding': 'gzip, deflate' } };\nObject.setPrototypeOf(req, mod);\nassert.strictEqual(req.acceptsEncoding('gzip'), true);\nassert.strictEqual(req.acceptsEncoding('br'), false);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp14",
+      "name": "req.range",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.headers = { range: 'bytes=0-9' };\nlet range = req.range(100);\nassert.deepStrictEqual(range, [{ start: 0, end: 9 }]);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp14",
+      "name": "req.range",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod);\nreq.headers = { range: 'bytes=0-9' };\nlet range = req.range(100);\nlet expected = [{ start: 0, end: 9 }];\nexpected.type = 'bytes';\nassert.deepStrictEqual(range, expected);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp16",
+      "name": "req.is",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.header = { 'content-type': 'text/html; charset=utf-8' };\nassert.strictEqual(req.is('html'), true);\nassert.strictEqual(req.is('text/html'), true);\nassert.strictEqual(req.is('text/*'), true);\nassert.strictEqual(req.is('json'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp16",
+      "name": "req.is",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod);\nreq.get = function(header) {\n  return this.header[header.toLowerCase()];\n};\nreq.header = { 'content-type': 'text/html; charset=utf-8' };\nassert.strictEqual(req.is('html'), true);\nassert.strictEqual(req.is('text/html'), true);\nassert.strictEqual(req.is('text/*'), true);\nassert.strictEqual(req.is('json'), false);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp18",
+      "name": "req.accepts",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.headers = { 'accept': 'text/html, application/json' };\nassert.strictEqual(req.accepts('html'), 'html');\nassert.strictEqual(req.accepts('application/json'), 'application/json');\nassert.strictEqual(req.accepts('image/png'), undefined);\nassert.strictEqual(req.accepts(['html', 'json']), 'json');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "req.accepts",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod);\n    req.headers = { 'accept': 'text/html;q=.5, application/json' };\n    assert.strictEqual(req.accepts('html'), 'html');\n    assert.strictEqual(req.accepts('application/json'), 'application/json');\n    assert.strictEqual(req.accepts('image/png'), undefined);\n    assert.strictEqual(req.accepts(['html', 'json']), 'json');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp22",
+      "name": "req.range",
+      "role": "original",
+      "body": "let req = { header: function(name) { return this.headers[name]; }, headers: { range: 'bytes=0-9' } };\nlet range = mod.range.call(req, 100);\nassert.deepEqual(range, [{ start: 0, end: 9 }]);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp22",
+      "name": "req.range",
+      "role": "repair-1",
+      "body": "let req = { get: function(name) { return this.headers[name]; }, headers: { range: 'bytes=0-9' } }; let range = mod.range.call(req, 100); assert.deepEqual(range, [{ start: 0, end: 9 }]);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp23",
+      "name": "req.is",
+      "role": "original",
+      "body": "let req = { headers: { 'content-type': 'text/html; charset=utf-8' }, get: function(header) { return this.headers[header.toLowerCase()]; } };\nassert.strictEqual(mod.is.call(req, 'html'), 'html');\nassert.strictEqual(mod.is.call(req, 'text/html'), 'text/html');\nassert.strictEqual(mod.is.call(req, 'text/*'), 'text/*');\nassert.strictEqual(mod.is.call(req, 'json'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp26",
+      "name": "req.acceptsLanguage",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.acceptedLanguages = ['en', 'es'];\nassert.strictEqual(req.acceptsLanguage('en'), true);\nassert.strictEqual(req.acceptsLanguage('fr'), false);\nlet req2 = Object.create(mod);\nreq2.acceptedLanguages = [];\nassert.strictEqual(req2.acceptsLanguage('en'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp26",
+      "name": "req.acceptsLanguage",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod, { acceptedLanguages: { value: ['en', 'es'], writable: true } });\nassert.strictEqual(req.acceptsLanguage('en'), true);\nassert.strictEqual(req.acceptsLanguage('fr'), false);\nlet req2 = Object.create(mod, { acceptedLanguages: { value: [], writable: true } });\nassert.strictEqual(req2.acceptsLanguage('en'), true);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp27",
+      "name": "req.range",
+      "role": "original",
+      "body": "let req = Object.create(mod);\nreq.headers = { range: 'bytes=0-9' };\nlet res = req.range(100);\nassert.deepEqual(res, [{ start: 0, end: 9 }]);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp27",
+      "name": "req.range",
+      "role": "repair-1",
+      "body": "let req = Object.create(mod);\nreq.headers = { range: 'bytes=0-9' };\nlet res = req.range(100);\nassert.strictEqual(res.type, 'bytes');\nassert.deepEqual(res, [{ start: 0, end: 9 }]);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-14T13:45:59.332Z"
+}

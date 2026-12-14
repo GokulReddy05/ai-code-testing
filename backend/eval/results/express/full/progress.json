@@ -41,18 +41,15 @@
   },
   "11": {
     "runId": "eval-express-full-bug11-mxlxhg95",
-    "status": "failed",
-    "message": "fetch failed"
+    "status": "done"
   },
   "12": {
     "runId": "eval-express-full-bug12-mxlxkexb",
-    "status": "failed",
-    "message": "Installing dependencies failed:\n\nnpm ERR! code ENOTFOUND\nnpm ERR! errno ENOTFOUND\nnpm ERR! network request to https://registry.npmjs.org/accepts failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org registry.npmjs.org:443\nnpm ERR! network This is a problem related to network connectivity.\nnpm ERR! network In most cases you are behind a proxy or have bad network settings.\nnpm ERR! network \nnpm ERR! network If you are behind a proxy, please make sure that the\nnpm ERR! network 'proxy' config is "
+    "status": "done"
   },
   "13": {
     "runId": "eval-express-full-bug13-mxlxks02",
-    "status": "failed",
-    "message": "Installing dependencies failed:\n\nnpm ERR! code ENOTFOUND\nnpm ERR! errno ENOTFOUND\nnpm ERR! network request to https://registry.npmjs.org/accepts failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org registry.npmjs.org:443\nnpm ERR! network This is a problem related to network connectivity.\nnpm ERR! network In most cases you are behind a proxy or have bad network settings.\nnpm ERR! network \nnpm ERR! network If you are behind a proxy, please make sure that the\nnpm ERR! network 'proxy' config is "
+    "status": "done"
   },
   "14": {
     "runId": "eval-express-full-bug14-mxlxlnqt",

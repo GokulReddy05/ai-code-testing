@@ -12,25 +12,589 @@
   "runId": "eval-express-full-bug13-mxlxks02",
   "model": "gemini-3.5-flash-lite",
   "stop": {
-    "reason": "error",
-    "message": "Installing dependencies failed:\n\nnpm ERR! code ENOTFOUND\nnpm ERR! errno ENOTFOUND\nnpm ERR! network request to https://registry.npmjs.org/accepts failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org registry.npmjs.org:443\nnpm ERR! network This is a problem related to network connectivity.\nnpm ERR! network In most cases you are behind a proxy or have bad network settings.\nnpm ERR! network \nnpm ERR! network If you are behind a proxy, please make sure that the\nnpm ERR! network 'proxy' config is set properly.  See: 'npm help config'\n\nnpm ERR! A complete log of this run can be found in:\nnpm ERR!     /home/node/.npm/_logs/2026-12-13T14_20_53_423Z-debug.log\n"
+    "reason": "coverage-target"
   },
-  "rounds": 0,
-  "coverage": null,
-  "intentCoverage": null,
+  "rounds": 6,
+  "coverage": {
+    "line": 98.25,
+    "branch": 93.52
+  },
+  "intentCoverage": 100,
   "usage": {
-    "calls": 0,
+    "calls": 34,
     "cachedCalls": 0,
-    "inputTokens": 0,
-    "outputTokens": 0
+    "inputTokens": 70140,
+    "outputTokens": 6622
   },
-  "tests": [],
-  "labelled": [],
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "initializes a router and returns a callable function",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "maps parameter placeholder and supports chaining",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "throws error when param callback is invalid",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "adds middleware with default path and supports chaining",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "throws error when use() receives non-function middleware",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "creates and returns a new route for the given path",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "creates a route and allows adding verbs and middleware",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "handles parameters correctly with param callbacks",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "supports router level middleware chaining with path prefix",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "handles OPTIONS request automatically when routes exist",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "pushes function into _params when name is a function",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "handles parameter names prefixed with a colon correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "handles requests with query strings and absolute fqdn urls",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        }
+      ],
+      "confidence": 0.6,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "handles error propagation and route skipping via next route",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        }
+      ],
+      "confidence": 0.8,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "handles error-handling middleware with arity of four correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "handles router with strict or case sensitive options and path matching edges",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "processes parameter callbacks that throw errors or encounter param mismatch/re-calls",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t18",
+      "name": "throws error when param() gets invalid fn via function name registration",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "handles search query with port and fqdn url variations in router handle",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.8
+        }
+      ],
+      "confidence": 0.8,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t20",
+      "name": "handles error propagation when next is called with error before route layer",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t21",
+      "name": "ensures leading slash when trimmed prefix leaves url without slash",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "handles param re-call with error or different value correctly",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "handles layer with null key or undefined param value gracefully",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "handles router handle with query string and no explicit pathname",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "handles use middleware with prefix trim edge cases and trailing slashes",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "handles proto.param when custom parameter callback modifier function is registered",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t27",
+      "name": "handles proto.param throw inside parameter modifier function registration",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t28",
+      "name": "handles options request default response when options array is empty",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t29",
+      "name": "handles layer with null or missing key inside process_params smoothly",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t30",
+      "name": "handles url without pathname by defaulting to slash in request handling",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t31",
+      "name": "handles next with route string argument to skip current route",
+      "state": "set-aside",
+      "verdict": "unsure",
+      "votes": [
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        },
+        {
+          "verdict": "unsure",
+          "confidence": 0.5
+        }
+      ],
+      "confidence": 0.5,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t32",
+      "name": "handles error caught inside middleware or router handle safely",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t33",
+      "name": "handles layer with null key gracefully inside process_params",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t34",
+      "name": "skips parameter processing when paramVal is undefined",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t35",
+      "name": "reuses cached parameter error or value when called again",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t6",
+      "name": "creates and returns a new route for the given path",
+      "role": "original",
+      "body": "var router = mod();\nvar route = router.route('/users');\nassert.strictEqual(typeof route, 'object');\nassert.strictEqual(router.stack.length, 1);\nassert.strictEqual(router.stack[0].path, '/users');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t13",
+      "name": "handles requests with query strings and absolute fqdn urls",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://localhost/test?foo=bar').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "handles error propagation and route skipping via next route",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res, next) { next('route'); }); router.get('/test', function(req, res) { res.send('second'); }); var app = pkg(); app.use(router); await request(app).get('/test').expect(404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "handles search query with port and fqdn url variations in router handle",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send(req.url); }); var app = pkg(); app.use(router); await request(app).get('http://example.com:3000/test?foo=bar').expect(200, '/test?foo=bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t26",
+      "name": "handles proto.param when custom parameter callback modifier function is registered",
+      "role": "original",
+      "body": "var router = mod();\nrouter.param(function(name, fn) {\n  if (name === 'custom') {\n    return function(req, res, next, val) {\n      req.customVal = val * 2;\n      next();\n    };\n  }\n});\nrouter.param(':custom', function(req, res, next, id) {\n  res.send(String(req.customVal));\n});\nvar app = pkg();\napp.use(router);\nvar request = require('supertest');\nawait request(app).get('/21').expect(200, '42');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t29",
+      "name": "handles layer with null or missing key inside process_params smoothly",
+      "role": "original",
+      "body": "var router = mod();\nrouter.params['id'] = [function(req, res, next, val) { next(); }];\nvar Layer = require('./lib/router/layer');\nvar layer = new Layer('/:id', {}, function(){});\nlayer.keys.push(null);\nvar req = { params: { id: '123' }, url: '/' };\nvar res = {};\nawait new Promise(function(resolve, reject) {\n  router.process_params(layer, {}, req, res, function(err) {\n    if (err) reject(err);\n    else resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t31",
+      "name": "handles next with route string argument to skip current route",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/skip', function(req, res, next){ next('route'); }); router.get('/skip', function(req, res){ res.send('wrong'); }); router.get('/skip', function(req, res){ res.send('right'); }); var app = pkg(); app.use(router); await request(app).get('/skip').expect(200, 'right');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
   "summary": {
     "revealed": false,
     "detected": false,
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-13T14:20:54.765Z"
+  "finishedAt": "2026-12-14T13:29:18.123Z"
 }

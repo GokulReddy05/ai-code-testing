@@ -58,17 +58,17 @@ Every AI answer is cached in `.cache/llm`, so running the same thing again costs
 
 ## Evaluation
 
-TestingTool is evaluated on **BugsJS**, a benchmark of real bugs from JavaScript projects, starting with the 27 bugs of the Express web framework. For each bug, the buggy version is tested; a test truly catches the bug if it fails on the buggy version and passes on the developers' fixed version (each checked 3 times to rule out flaky tests).
+TestingTool is evaluated on **BugsJS**, a benchmark of real bugs from JavaScript projects, using 13 of the 27 bugs of the Express web framework (a subset limited by the free AI quota). For each bug, the buggy version is tested; a test truly catches the bug if it fails on the buggy version and passes on the developers' fixed version (each checked 3 times to rule out flaky tests).
 
 ```sh
-npm run eval -- --project express --bugs 1-27              # full tool
-npm run eval -- --project express --bugs 1-27 --config testpilot
+npm run eval -- --project express --bugs 1-13              # full tool
+npm run eval -- --project express --bugs 1-13 --config testpilot
 npm run eval:report                                         # tables in backend/eval/results/report/
 ```
 
 Metrics: line and branch coverage, bugs detected, false alarms, bugs hidden by repairs, and the bug check's precision, recall and MCC against the answer key.
 
-**Results so far** (10 Express bugs, full tool): about 90% of lines and 77% of branches tested on average, but none of the 10 real bugs was triggered. These bugs need very specific inputs (an IP address as host name, a Windows path, two routes on one URL); coverage shows the lines ran, not that they ran with the input that breaks them. Of 77 failing tests, the bug check wrongly blamed the code 12 times. The TestPilot comparison on the same bugs is in progress.
+**Results** (13 Express bugs, full tool): 91.6% of lines and 79.3% of branches tested on average, but none of the 13 real bugs was triggered. These bugs need very specific inputs (an IP address as host name, a Windows path, two routes on one URL); coverage shows the lines ran, not that they ran with the input that breaks them. Of 92 failing tests, the bug check wrongly blamed the code 16 times. The TestPilot comparison on the same bugs is in progress.
 
 ## Project layout
 
