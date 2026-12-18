@@ -14,7 +14,7 @@ test.describe("Possible bugs tab: tests still failing after 2 fixes, and the bug
     await expect(card).toContainText("rejects a negative discount");
     await expect(card).toContainText("throws RangeError");
     await expect(card).toContainText("returns 105");
-    await expect(card.getByTestId("repair-summary")).toHaveText("The test was fixed 2 times and still failed.");
+    await expect(card.getByTestId("repair-summary")).toHaveText("The AI tried to fix the test 2 times and it still failed.");
     await expect(page.locator('[data-testid^="bug-t"]')).toHaveCount(1);
   });
 

@@ -28,6 +28,8 @@ export interface EngineTest {
    */
   state: "active" | "possible-bug" | "dropped";
   dropReason?: "did-not-load" | "broken-test";
+  /** Inputs the last repair tried to change; that repair was rejected (test-inputs.ts). */
+  lostInputs?: string[];
   lastOutcome?: "passed" | "failed" | "error";
   /** How it failed in its latest run (input to the repair prompt). */
   lastFailure?: { message: string; expected?: string; actual?: string; kind?: FailureKind };

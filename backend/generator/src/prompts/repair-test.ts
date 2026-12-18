@@ -15,6 +15,8 @@ export interface RepairTestInput {
   failure: { message: string; expected?: string; actual?: string };
   /** What the code is meant to do (its documented intent). */
   intentSummary: string;
+  /** Inputs the previous correction changed, so it was rejected. */
+  lostInputs?: string[];
   /** Project mode: the test may also use `pkg` and the listed dev tools. */
   project?: ProjectContext;
 }
@@ -25,6 +27,8 @@ AI-written tests often have a wrong expectation. Correct the test so it checks t
 
 Rules:
 - Keep the test's purpose and name. Change only what is needed: usually the expected value or the kind of assertion.
+- Keep every input: the test must call the code with the same values as before. Correct only what the test expects, or its setup. A correction that changes an input is rejected.
+- If the test already matches the documented behaviour, the code is wrong, not the test: return the body unchanged.
 - The expected value must follow the documented intent given below. Never weaken the test into something that always passes (no empty bodies, no try/catch that swallows failures, no assert.ok(true)).
 - The body is plain JavaScript statements inside \`async function () { ... }\`, using only \`assert\` (Node's assert module) and \`mod\` (the file under test).`;
 
@@ -47,6 +51,7 @@ export function repairTestPrompt(input: RepairTestInput): { system: string; inpu
       "",
       "How it failed:",
       ...failure,
+      ...(input.lostInputs?.length ? ["", `Your previous correction was rejected because it no longer used these inputs: ${input.lostInputs.join("; ")}.`] : []),
       "",
       "Source of the file under test:",
       input.source,

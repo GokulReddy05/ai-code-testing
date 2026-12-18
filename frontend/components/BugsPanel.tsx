@@ -4,6 +4,7 @@
  * (docs/UI-DESIGN.md 3d).
  */
 import { bugReportMarkdown } from "@/lib/bug-report";
+import { WhyFailed } from "@/components/WhyFailed";
 import { possibleBugs, type RunState, type TestState } from "@/lib/run-state";
 
 export function BugsPanel({ run }: { run: RunState }) {
@@ -58,6 +59,8 @@ function BugCard({ test }: { test: TestState }) {
         {test.name}
       </h3>
 
+      <WhyFailed test={test} className="max-w-[90ch]" />
+
       {test.assertion ? (
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
@@ -69,12 +72,10 @@ function BugCard({ test }: { test: TestState }) {
             <dd className="font-mono text-[15px] font-medium break-all text-carmine">{test.assertion.actual}</dd>
           </div>
         </dl>
-      ) : (
-        <p className="font-mono text-[13px] break-words">{test.message ?? "The test failed."}</p>
-      )}
+      ) : null}
 
       <p className="text-ink-muted" data-testid="repair-summary">
-        The test was fixed {test.repairs} {test.repairs === 1 ? "time" : "times"} and still failed.
+        The AI tried to fix the test {test.repairs} {test.repairs === 1 ? "time" : "times"} and it still failed.
       </p>
 
       {test.repairHistory.some((r) => r.before !== undefined && r.after !== undefined) && (
@@ -84,7 +85,7 @@ function BugCard({ test }: { test: TestState }) {
             {test.repairHistory.map((r) => (
               <pre key={r.attempt} className="overflow-x-auto bg-paper p-3 font-mono text-[13px] whitespace-pre-wrap break-all">
                 <span className="mr-2 font-sans text-caption text-ink-muted">Fix {r.attempt}</span>
-                {r.after}
+                {r.rejectedFor?.length ? `Rejected: it changed what is being tested (${r.rejectedFor.join("; ")}).` : r.after}
               </pre>
             ))}
           </div>

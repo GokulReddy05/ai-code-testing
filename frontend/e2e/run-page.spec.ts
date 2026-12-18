@@ -76,3 +76,25 @@ test.describe("Run results: the answer first, then every test", () => {
     await expect(page.getByTestId("budget")).toContainText("13 AI calls");
   });
 });
+
+test("a failed test says why, in plain words and without opening it", async ({ page }) => {
+  await startRun(page);
+  await waitForStop(page);
+  const why = page.getByTestId("why-failed");
+  await expect(why).toHaveCount(1);
+  await expect(why).toContainText("Why it failed: the test ran applyDiscount(100, -5).");
+  await expect(why).toContainText("but your code returned 105");
+});
+
+test("a passing test whose expected result the AI changed asks the user to check it", async ({ page }) => {
+  await startRun(page);
+  await waitForStop(page);
+  const notes = page.getByTestId("changed-expectation");
+  await expect(notes).toHaveCount(2);
+  await expect(notes.nth(0)).toContainText("the AI changed the expected result of applyDiscount(100, 66.666) from 33.34 to 33.33");
+  await expect(notes.nth(1)).toContainText("from throws TypeError to NaN");
+  // Only tests that were fixed carry the note: none is left when the failed ones are shown.
+  await page.getByRole("button", { name: /^Failed/ }).click();
+  await expect(notes).toHaveCount(0);
+  await expect(page.getByTestId("why-failed")).toHaveCount(1);
+});

@@ -94,6 +94,8 @@ npm run eval:report                                                 # tables in 
 
 ### Results (Express bugs 1–13, `gemini-3.5-flash-lite`)
 
+> These results are from the version before 2026-12-18's repair fix (commit `bd8385c`). A repair may no longer change the input a test uses, and the repairer now sees everything the docs promise. The 13 bugs are being re-run with the fix.
+
 | | TestingTool | TestPilot |
 |---|---|---|
 | Line coverage (95% CI) | **93.8%** [89.9, 97.0] | 66.9% [61.4, 72.2] |

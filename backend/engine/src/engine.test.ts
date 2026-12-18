@@ -333,7 +333,7 @@ describe("the repair step: repair failing tests, report the ones that stay faili
     expect(session.files).toHaveLength(2); // the round's run + the re-run after the repair
     expect(writer.repairInputs[0]).toMatchObject({
       testName: "fails at first",
-      intentSummary: "Add two numbers.",
+      intentSummary: expect.stringContaining("Add two numbers."),
       failure: { message: "expected 1 to equal 2", expected: "2", actual: "1" },
     });
     // The repair event keeps the original test, so the evaluation can tell whether a real bug was hidden.
@@ -361,6 +361,19 @@ describe("the repair step: repair failing tests, report the ones that stay faili
     expect(ofType(events, "repair").map((e) => [e.attempt, e.outcome])).toEqual([
       [1, "still-failing"],
       [2, "possible-bug"],
+    ]);
+  });
+
+  it("a repair that changes the INPUT is rejected, so the bug is reported instead of hidden", async () => {
+    const events: RunEvent[] = [];
+    const cheat = "/* FIXED */ assert.strictEqual(mod.add(2, 1), 3);";
+    const writer = new FakeWriter([[draft("fails at first")]], [cheat, cheat]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([full]), { events }));
+    expect(final.tests[0]).toMatchObject({ state: "possible-bug", body: "assert.strictEqual(mod.add(1, 1), 2);" });
+    expect(writer.repairInputs.map((i) => i.lostInputs)).toEqual([undefined, ["add argument 1 = 1"]]); // the 2nd try is told why
+    expect(ofType(events, "repair").map((e) => [e.outcome, e.rejectedFor])).toEqual([
+      ["still-failing", ["add argument 1 = 1"]],
+      ["possible-bug", ["add argument 1 = 1"]],
     ]);
   });
 
@@ -394,7 +407,7 @@ describe("the repair step: repair failing tests, report the ones that stay faili
     const store = new RunStore(root, "r1");
     await runEngine(engineOpts(new FakeWriter([[draft("adds")]]), new FakeSession([full]), { store }));
     const manifest = JSON.parse(readFileSync(path.join(store.dir, "manifest.json"), "utf8"));
-    expect(manifest.repair).toEqual({ maxRepairs: 2 });
+    expect(manifest.repair).toEqual({ maxRepairs: 2, keepsInputs: true });
   });
 
   it("a quota stop during repairs resumes at the repair step", async () => {
@@ -406,7 +419,7 @@ describe("the repair step: repair failing tests, report the ones that stay faili
     expect(first.stop?.reason).toBe("quota");
     expect(first.next).toEqual({ round: 1, step: "repair" });
 
-    const writer = new FakeWriter([], ["/* FIXED */ assert.ok(1);"]);
+    const writer = new FakeWriter([], ["/* FIXED */ assert.strictEqual(mod.add(1, 1), 2);"]);
     const resumed = await runEngine(engineOpts(writer, new FakeSession([full]), { store }), store.loadState());
     expect(resumed.tests[0]).toMatchObject({ state: "active", repairs: 1, lastOutcome: "passed" });
   });

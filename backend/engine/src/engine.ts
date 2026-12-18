@@ -17,11 +17,12 @@
  */
 import { Script } from "node:vm";
 import { analyzeFile, intentClauses } from "@testingtool/analyzer";
-import { STEPS, type Coverage, type RunEvent, type RunInput, type RunSettings, type StepName, type StopReason, type TestResult } from "@testingtool/core";
+import { STEPS, type Coverage, type IntentSpec, type RunEvent, type RunInput, type RunSettings, type StepName, type StopReason, type TestResult } from "@testingtool/core";
 import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type ProjectContext, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
 import { failureKind } from "./failure-kind.ts";
+import { lostInputs } from "./test-inputs.ts";
 import { runGraph } from "./graph.ts";
 import { decideStop, DEFAULT_STOP_RULES } from "./stop-rules.ts";
 
@@ -33,6 +34,17 @@ export interface TestWriter {
   repairTest(input: RepairTestInput): Promise<{ body: string; note: string }>;
   dailyCallsRemaining(): number | null;
   manifest(): unknown;
+}
+
+/** Everything the docs promise about a unit, for the repairer: not only the summary, also parameters, result and errors. */
+export function documentedIntent(i: IntentSpec): string {
+  const text = (type?: string, doc?: string) => [type, doc].filter(Boolean).join(": ");
+  return [
+    `${i.signature}${i.summary ? `: ${i.summary}` : ""}`,
+    ...i.params.filter((p) => p.doc).map((p) => `  ${p.name}: ${p.doc}`),
+    ...(i.returns?.doc ? [`  returns ${text(i.returns.type, i.returns.doc)}`] : []),
+    ...i.throws.map((t) => `  throws ${text(t.type, t.doc)}`),
+  ].join("\n");
 }
 
 /** At most this many repairs per test. */
@@ -155,7 +167,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       settings: opts.settings,
       stopRules: { ...DEFAULT_STOP_RULES, requireIntent: opts.settings.intentCoverage !== false, coverageTarget: opts.settings.coverageTarget, maxRounds: opts.settings.maxRounds },
       maxTestsPerRound: maxTests,
-      repair: { maxRepairs: MAX_REPAIRS },
+      repair: { maxRepairs: MAX_REPAIRS, keepsInputs: true },
       generator: opts.writer.manifest(),
       ...opts.manifestExtras,
     });
@@ -224,6 +236,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
    * The Repairer: fix each failing test and re-run, up to MAX_REPAIRS tries per test. A test that
    * still fails after its last try becomes a possible bug (kept, reported, not repaired again),
    * unless it crashed by itself (failure-kind.ts): then it never tested the code and is removed.
+   * A repair that changes the input given to the code is rejected: the test would check something else.
    * Safe to repeat after a quota stop: repeated AI calls come from the cache.
    */
   const repairStep = async (round: number): Promise<void> => {
@@ -231,7 +244,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       const toRepair = state.tests.filter((t) => t.state === "active" && t.lastOutcome === "failed" && (t.repairs ?? 0) < MAX_REPAIRS);
       if (toRepair.length === 0) return;
 
-      const attempts: Array<{ t: EngineTest; attempt: 1 | 2; before: string }> = [];
+      // Ask first, apply after: a quota stop between two answers must not leave half the tests changed but never re-run.
+      const answers: Array<{ t: EngineTest; body: string }> = [];
       for (const t of toRepair) {
         const fix = await opts.writer.repairTest({
           fileName: opts.targetFile,
@@ -239,13 +253,24 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           testName: t.name,
           body: t.body,
           failure: t.lastFailure ?? { message: "The test failed." },
-          intentSummary: unitsFor(t).map((u) => u.intent.summary ?? u.intent.signature).join(" / "),
+          intentSummary: unitsFor(t).map((u) => documentedIntent(u.intent)).join("\n"),
+          ...(t.lostInputs?.length ? { lostInputs: t.lostInputs } : {}),
           ...(opts.project ? { project: opts.project } : {}),
         });
+        answers.push({ t, body: fix.body });
+      }
+
+      const attempts: Array<{ t: EngineTest; attempt: 1 | 2; before: string }> = [];
+      for (const { t, body } of answers) {
         const attempt = ((t.repairs ?? 0) + 1) as 1 | 2;
         t.repairs = attempt;
         const before = t.body;
-        if (compiles(fix.body)) t.body = fix.body;
+        t.lostInputs = [];
+        if (compiles(body)) {
+          // A test that reached the code must keep testing the same input (test-inputs.ts). One that crashed by itself tested nothing yet.
+          if (t.lastFailure?.kind !== "test-crash") t.lostInputs = lostInputs(before, body);
+          if (t.lostInputs.length === 0) t.body = body;
+        }
         attempts.push({ t, attempt, before });
       }
 
@@ -259,7 +284,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           t.state = "dropped";
           t.dropReason = "broken-test";
         }
-        emit({ type: "repair", round, testId: t.id, attempt, outcome, before, after: t.body });
+        emit({ type: "repair", round, testId: t.id, attempt, outcome, before, after: t.body, ...(t.lostInputs?.length ? { rejectedFor: t.lostInputs } : {}) });
       }
       save();
     }

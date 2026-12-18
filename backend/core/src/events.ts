@@ -130,6 +130,8 @@ export interface RepairEvent extends EventBase {
   /** The test code before and after this repair. */
   before?: string;
   after?: string;
+  /** Set when the repair was rejected because it changed these inputs; `after` is then the unchanged test. */
+  rejectedFor?: string[];
 }
 
 export interface CoverageEvent extends EventBase {

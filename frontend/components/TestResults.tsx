@@ -6,6 +6,8 @@
  */
 import { useState } from "react";
 import { actualsFor, checksIn, type Actual, type Check } from "@/lib/checks";
+import { ChangedExpectationNote, WhyFailed } from "@/components/WhyFailed";
+import { changedExpectations } from "@/lib/why-failed";
 import { byFunction, countTests, inFilter, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
 /** The Result badge. Colour means blame: only a failure (a possible bug in the code) is carmine. */
@@ -125,7 +127,9 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
   const b = BADGE[test.status];
   const lines = linesOf(test);
   const span = lines.length;
-  const edge = (i: number) => (i === span - 1 ? "border-b border-rule" : "");
+  const failed = test.status === "failed" || test.status === "possible-bug" || test.status === "not-run";
+  const hasNote = failed || changedExpectations(test).length > 0;
+  const edge = (i: number) => (i === span - 1 && !hasNote ? "border-b border-rule" : "");
   // Every check comes from the same call (e.g. authMiddleware(req, res, next)): show the input once.
   const oneInput = lines.every((l) => l.check.input === lines[0]!.check.input);
   const label = (check: Check, text: string) => (check.subject ? `${check.subject}: ${text}` : text);
@@ -139,10 +143,10 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
         >
           {i === 0 && (
             <>
-              <td rowSpan={span} className="border-b border-rule px-3 py-2.5 text-ink-muted">
+              <td rowSpan={span} className={`${hasNote ? "" : "border-b border-rule"} px-3 py-2.5 text-ink-muted`}>
                 {n}
               </td>
-              <td rowSpan={span} className="border-b border-rule px-3 py-2.5">
+              <td rowSpan={span} className={`${hasNote ? "" : "border-b border-rule"} px-3 py-2.5`}>
                 <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`detail-${test.id}`} className="text-left break-words hover:underline">
                   <span aria-hidden className="mr-1 inline-block w-3 text-ink-muted">
                     {open ? "▾" : "▸"}
@@ -157,7 +161,7 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
             </>
           )}
           {(i === 0 || !oneInput) && (
-            <td rowSpan={oneInput ? span : 1} className={`px-3 py-2.5 font-mono text-[13px] break-words ${oneInput ? "border-b border-rule" : ""}`} data-testid="check-input">
+            <td rowSpan={oneInput ? span : 1} className={`px-3 py-2.5 font-mono text-[13px] break-words ${oneInput && !hasNote ? "border-b border-rule" : ""}`} data-testid="check-input">
               {check.input}
               {check.setup?.map((line) => (
                 <span key={line} className="mt-0.5 block text-ink-muted">
@@ -174,7 +178,7 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
             {actual.state === "unknown" ? actual.text : label(check, actual.text)}
           </td>
           {i === 0 && (
-            <td rowSpan={span} className="border-b border-rule px-3 py-2.5">
+            <td rowSpan={span} className={`${hasNote ? "" : "border-b border-rule"} px-3 py-2.5`}>
               <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-caption font-semibold tracking-wide ${b.className}`} data-testid="result-badge">
                 <span aria-hidden>{b.mark}</span>
                 {b.text}
@@ -183,6 +187,18 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
           )}
         </tr>
       ))}
+      {hasNote && (
+        <tr className={`border-b border-rule ${open ? "bg-paper" : ""}`}>
+          <td />
+          <td colSpan={5} className="px-3 pb-3">
+            <div className={`sticky left-3 w-fit max-w-[min(90ch,calc(100vw-5rem))] border-l-4 bg-paper px-3 py-2 ${test.status === "possible-bug" ? "border-carmine" : "border-rule"}`}>
+              <WhyFailed test={test} />
+              <ChangedExpectationNote test={test} />
+              {test.status === "failed" && <p className="mt-1 text-ink-muted">The AI is now checking whether the test is wrong.</p>}
+            </div>
+          </td>
+        </tr>
+      )}
       {open && (
         <tr id={`detail-${test.id}`} className="border-b border-rule bg-paper">
           <td colSpan={6} className="px-4 pt-1 pb-4">
@@ -218,15 +234,15 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
 
       {test.status === "possible-bug" && (
         <p>
-          <span className="font-medium text-carmine">Doesn't work (possible bug): </span>
-          the test still failed after {test.repairs} {test.repairs === 1 ? "fix" : "fixes"}.{" "}
+          <span className="font-medium text-carmine">Possible bug in your code: </span>
+          the AI tried to fix this test {test.repairs} {test.repairs === 1 ? "time" : "times"} and it still failed.{" "}
           <button type="button" onClick={() => onOpenBug(test.id)} className="text-cobalt hover:underline">
             See it in Possible bugs
           </button>
         </p>
       )}
 
-      {repair?.before !== undefined && repair.after !== undefined && (
+      {repair?.before !== undefined && repair.after !== undefined && !repair.rejectedFor?.length && (
         <div className="flex flex-col gap-2" data-testid="repair-history">
           <p className="font-medium">How the test was {repair.outcome === "fixed" ? "fixed" : "changed"}</p>
           <pre className="overflow-x-auto rounded-input border border-rule bg-surface px-3 py-2 font-mono text-[13px] whitespace-pre-wrap break-all">

@@ -127,6 +127,7 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
     const a = subject.args[0] ?? "";
     if (/^(toThrow|toThrowError)$/.test(rest[2]!)) add(body(a), rest[1] ? "does not throw" : throwsText(want || undefined), rest[1] ? "other" : "throws");
     else if (/^(toBeNull)$/.test(rest[2]!)) add(a, `${not}null`, not ? "other" : "equal");
+    else if (/^(toBeNaN)$/.test(rest[2]!)) add(a, `${not}NaN`, not ? "other" : "equal");
     else if (/^(toBeUndefined)$/.test(rest[2]!)) add(a, `${not}undefined`);
     else if (/^(toBeTruthy)$/.test(rest[2]!)) add(a, `${not}truthy`);
     else if (/^(toBeFalsy)$/.test(rest[2]!)) add(a, `${not}falsy`);
@@ -159,6 +160,22 @@ export interface Actual {
   state: "pass" | "fail" | "unknown";
 }
 
+type Failure = { assertion?: { expected: string; actual: string }; message?: string };
+
+/** What the code gave, or null when the failure records no value. An HTTP check (supertest) has the real answer only in its message. */
+export function gotText(f: Failure): string | null {
+  const http = /^expected [\s\S]*?, got ("[\s\S]*"|'[\s\S]*')$/i.exec((f.message ?? "").trim()) ?? /^expected [\s\S]*?, got (?:[a-z-]+ )?([\s\S]+)$/i.exec((f.message ?? "").trim());
+  if (http) return http[1]!.replace(/<br>[\s\S]*$/, "…'");
+  return f.assertion?.actual ?? null;
+}
+
+/** Which check failed: the one whose expected value is the runner's, else the first. */
+export function failingCheck(checks: readonly Check[], f: Failure): number {
+  if (!f.assertion) return 0;
+  const want = bare(f.assertion.expected);
+  return Math.max(0, checks.findIndex((c) => bare(c.expected) === want || (c.kind === "other" && bare(c.expected).endsWith(want))));
+}
+
 const bare = (s: string) => s.replace(/^['"`]|['"`]$/g, "").replace(/\s+/g, "");
 
 /**
@@ -176,10 +193,9 @@ export function actualsFor(
       c.kind === "equal" ? { text: c.expected, state: "pass" } : c.kind === "throws" ? { text: c.expected.replace(/^throws/, "threw"), state: "pass" } : { text: "as expected", state: "pass" },
     );
   }
-  const reason = result.assertion?.actual ?? (result.message ?? "").split("\n").find((l) => l.trim())?.trim() ?? "failed";
+  const missing = /^Missing expected (exception|rejection)/.test(result.message ?? "") ? "no error" : null;
+  const reason = missing ?? gotText(result) ?? (result.message ?? "").split("\n").find((l) => l.trim())?.trim() ?? "failed";
   if (result.status === "not-run") return checks.map((_, i) => (i === 0 ? { text: "did not run", state: "unknown" } : { text: "–", state: "unknown" }));
-  const want = result.assertion ? bare(result.assertion.expected) : null;
-  let at = want === null ? -1 : checks.findIndex((c) => bare(c.expected) === want);
-  if (at < 0) at = 0;
+  const at = failingCheck(checks, result);
   return checks.map((_, i) => (i === at ? { text: reason, state: "fail" } : i < at ? { text: "as expected", state: "pass" } : { text: "not reached", state: "unknown" }));
 }

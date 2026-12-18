@@ -221,7 +221,7 @@ The user removed the oracle on 2026-12-18; the loop is now a LangGraph agent gra
 
 - **How a failure is handled:** the Repairer agent fixes a failing test, at most twice. A test that passes after a fix is "Passed after fixing the test". A test that still fails after the second fix is a **possible bug in your code** (carmine), kept and re-run every round.
 - **Statuses:** Not run yet · Passed · Failed, fixing the test · Passed after fixing the test · Possible bug in your code.
-- **Run page tabs:** Test results (default), **Possible bugs**, Your code, How the run went. The Possible bugs tab lists each one as a card: what the test expected, what your code gave, the two fixes that were tried (before and after), the test code and the failure output; then "Download bug report".
+- **Run page tabs:** Test results (default), **Possible bugs**, Your code, How the run went. The Possible bugs tab lists each one as a card: what the test expected, what your code gave, the two fixes that were tried (a fix that changed the input being tested is shown as "Rejected", with the input it changed), the test code and the failure output; then "Download bug report".
 - **Result sentence:** "2 possible bugs found in your code." (carmine) / "All 9 tests passed. No bugs found." / "Running: round 2 of up to 6."
 - **Step names:** Read the code · Write tests · Run tests · Fix failing tests · Measure code tested · Stop or go on (one per LangGraph agent: analyzer, test_writer, runner, repairer, measure, decide).
 - **Colour:** carmine = possible bug in the code; ink = everything else. Cobalt stays the main-action colour; ochre is no longer used. The vote animation is gone, so the UI has no self-running motion.
@@ -249,6 +249,17 @@ The user's words: "after testing it should clearly show what test it generated a
 - **Result badge:** PASS (ink outline, ✓) · FAIL (carmine fill, ✗, these are the possible bugs) · CHECKING (failed, being fixed) · NOT RUN (muted) · WAITING.
 - Grouped by function with a group header ("format(): 7 passed of 7"). Click a row to open the full test code, the repair history and the stack trace.
 - Phone: each row stacks as name, badge, then Input / Expected / Actual as labelled lines.
+
+## 3g. Why it failed (2026-12-18, adds to 3f)
+
+The user's words: "for failed tests it is not showing the reason it failed and it is confusing to understand what it ran and why it failed."
+
+- **Every failed row is followed by one plain sentence, visible without a click:** "Why it failed: the test ran `shippingCost(500)`. It should give `0`, but your code gave `40`."
+- The sentence always has three parts: what ran, what should have happened, what happened instead. No raw runner text ("Missing expected exception") when a plain sentence is possible.
+- **It says where the fault lies:** "Your code stopped with an error in `cart.js`: …" when the code crashed; "the test itself broke before it could check your code: …" when the test did.
+- The Possible bugs card opens with the same sentence. While a test is being fixed, it adds "The AI is now checking whether the test is wrong."
+- **A passing test whose expected result the AI changed says so,** in the same place with a grey edge: "Check this: the AI changed the expected result of `shippingCost(500)` from `0` to `40` to make this test pass. If `0` was right, your code has a bug." A fix that changed only the set-up shows no warning.
+- Fixed rules (`frontend/lib/why-failed.ts`), no AI. The raw error and the stack trace stay in the opened row.
 
 ## 4. Principles
 
