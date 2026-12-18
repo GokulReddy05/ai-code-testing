@@ -21,6 +21,8 @@ export interface RunSummary {
   state: "running" | "finished" | "failed";
   bugs: number;
   coverage: { line: number; branch: number } | null;
+  /** Tests that actually ran; 0 means nothing was tested. */
+  tested: number;
 }
 
 export interface RunSource {
@@ -54,6 +56,7 @@ export const mockSource: RunSource = {
         startedAt: SAMPLE_RUN[0]!.at,
         state: "finished",
         bugs,
+        tested: new Set(SAMPLE_RUN.flatMap((e) => (e.type === "tests.executed" ? e.results.filter((r) => r.outcome !== "error").map((r) => r.testId) : []))).size,
         coverage: stopped?.type === "run.stopped" ? stopped.finalCoverage : null,
       },
     ];

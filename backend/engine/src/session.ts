@@ -7,10 +7,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Coverage } from "@testingtool/core";
+import { GENERATED_TEST_DIR } from "@testingtool/generator";
 import {
   createWorkspace,
   disposeWorkspace,
   install,
+  runInSandbox,
   runMocha,
   writeFiles,
   type LineStatus,
@@ -63,6 +65,7 @@ export class DockerSession implements TestSession {
   async prepare(): Promise<void> {
     let sourceDir: string;
     let hasMocha = false;
+    let esm = /\.mjs$/.test(this.opts.targetFile);
     if (this.opts.source.kind === "paste") {
       this.tempDir = mkdtempSync(path.join(tmpdir(), "tt-run-"));
       writeFileSync(path.join(this.tempDir, this.opts.source.fileName), this.opts.source.code);
@@ -73,6 +76,7 @@ export class DockerSession implements TestSession {
       try {
         const pkg = JSON.parse(readFileSync(path.join(sourceDir, "package.json"), "utf8")) as Record<string, Record<string, string> | undefined>;
         hasMocha = Boolean(pkg["devDependencies"]?.["mocha"] ?? pkg["dependencies"]?.["mocha"]);
+        esm ||= (pkg as Record<string, unknown>)["type"] === "module";
       } catch {
         hasMocha = false;
       }
@@ -81,6 +85,28 @@ export class DockerSession implements TestSession {
     const tools = ["nyc@15", ...(hasMocha ? [] : [mochaFor(this.opts.image)])];
     const result = await install(this.ws, { trust: this.opts.trust, tools });
     if (!result.ok) throw new Error(`Installing dependencies failed:\n${result.logTail}`);
+    if (esm) await this.prepareEsModule();
+  }
+
+  /**
+   * An ES-module project ("type": "module"). Two things differ:
+   * - Node reads every .js file there as an ES module, so our require()-style test file would not
+   *   load. A package.json in the test folder marks just that folder as CommonJS; Node 22 can
+   *   then require() the project's ES modules.
+   * - nyc measures coverage by rewriting files as they are require()d, but ES modules are loaded
+   *   another way and would show 0%. So the file under test is instrumented once, here, in Docker
+   *   (nyc only reads and rewrites it; no project code runs).
+   */
+  private async prepareEsModule(): Promise<void> {
+    const ws = this.ws!;
+    await writeFiles(ws, { [`${GENERATED_TEST_DIR}/package.json`]: JSON.stringify({ type: "commonjs" }) + "\n" });
+    const target = this.opts.targetFile.replace(/\\/g, "/");
+    const q = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
+    const tmp = ".tt-instrumented.js";
+    const r = await runInSandbox(ws, ["sh", "-c", `node_modules/.bin/nyc instrument ${q(target)} > ${tmp} && cat ${tmp} > ${q(target)}; s=$?; rm -f ${tmp}; exit $s`], {
+      timeoutMs: 120_000,
+    });
+    if (r.exitCode !== 0) throw new Error(`Could not prepare ${target} for coverage:\n${r.stderr.slice(-800)}`);
   }
 
   async run(testFile: { path: string; content: string }): Promise<RoundRun> {

@@ -28,13 +28,25 @@ describe("run state from the recorded sample run", () => {
   });
 
   it("answers 'does it work?' per condition and per function", () => {
-    expect(countTests(run)).toEqual({ conditions: 11, works: 10, fails: 1, broken: 0 });
+    expect(countTests(run)).toEqual({ conditions: 11, works: 10, fails: 1, broken: 0, notRun: 0 });
     expect(resultSentence(run).text).toBe("Your code works in 10 of 11 conditions tested. 1 possible bug.");
     expect(byFunction(run.tests).map((g) => [g.name, g.works, g.decided])).toEqual([
       ["applyDiscount", 5, 6],
       ["cartTotal", 3, 3],
       ["formatPrice", 2, 2],
     ]);
+  });
+
+  it("a test whose file did not load 'could not run': not a condition, and the run never says 'works'", () => {
+    const first = SAMPLE_RUN.slice(0, SAMPLE_RUN.findIndex((e) => e.type === "tests.executed"));
+    const gen = first.find((e) => e.type === "tests.generated")!;
+    const ids = gen.type === "tests.generated" ? gen.tests.map((t) => t.id) : [];
+    const last = first.at(-1)!;
+    const state = reduce(reduceAll(first), { type: "tests.executed", runId: last.runId, seq: last.seq + 1, at: last.at, round: 1, results: ids.map((testId) => ({ testId, outcome: "error" as const, durationMs: 0, message: "The test file did not load" })) });
+    expect(state.tests.every((t) => t.status === "not-run")).toBe(true);
+    expect(countTests(state)).toMatchObject({ conditions: 0, notRun: ids.length });
+    const ended = reduce(state, { type: "run.stopped", runId: last.runId, seq: last.seq + 2, at: last.at, reason: "plateau", rounds: 1, finalCoverage: { line: 0, branch: 0 } });
+    expect(resultSentence(ended).text).toBe("Nothing was tested: the tests could not load your code.");
   });
 
   it("leaves a broken test out of the conditions", () => {

@@ -28,6 +28,7 @@ export function useRuns(): { runs: RunSummary[] | null; error: string | null } {
 export function RunStatus({ run }: { run: RunSummary }) {
   if (run.state === "running") return <span className="text-cobalt">◌ Running</span>;
   if (run.state === "failed") return <span className="text-ink-muted">! Did not finish</span>;
+  if (run.tested === 0) return <span className="text-ink-muted">! Nothing tested</span>;
   if (run.bugs > 0)
     return (
       <span className="font-medium text-carmine">

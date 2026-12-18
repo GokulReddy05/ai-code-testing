@@ -5,7 +5,7 @@
  * The engine itself is passed in (`launch`), so tests use a fake one: no Docker, no Gemini.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { isRunEvent, type RunEvent, type RunInput, type RunSettings } from "@testingtool/core";
 
@@ -78,16 +78,20 @@ export interface RunSummary {
   /** Distinct tests reported as possible bugs (still failing after 2 repairs). */
   bugs: number;
   coverage: { line: number; branch: number } | null;
+  /** Tests that actually ran (passed or failed) at least once; 0 means nothing was tested. */
+  tested: number;
 }
 
 export function summarize(runId: string, events: readonly RunEvent[], running: boolean): RunSummary | null {
   const started = events.find((e) => e.type === "run.started");
   if (!started || started.type !== "run.started") return null;
   const possibleBugs = new Set<string>();
+  const ran = new Set<string>();
   let coverage: RunSummary["coverage"] = null;
   let state: RunSummary["state"] = running ? "running" : "finished";
   for (const e of events) {
     if (e.type === "repair" && e.outcome === "possible-bug") possibleBugs.add(e.testId);
+    if (e.type === "tests.executed") for (const r of e.results) if (r.outcome === "passed" || r.outcome === "failed") ran.add(r.testId);
     if (e.type === "coverage") coverage = { line: e.coverage.line, branch: e.coverage.branch };
     if (e.type === "run.failed") state = "failed";
     if (e.type === "run.stopped") state = "finished";
@@ -101,6 +105,7 @@ export function summarize(runId: string, events: readonly RunEvent[], running: b
     state,
     bugs: possibleBugs.size,
     coverage,
+    tested: ran.size,
   };
 }
 
@@ -189,14 +194,36 @@ export class RunManager {
 
   /** Sends every event so far, then the new ones. Returns undefined for an unknown run, else a stop function. */
   subscribe(runId: string, onEvent: (e: RunEvent) => void): (() => void) | undefined {
-    const run = this.runs.get(runId) ?? this.fromDisk(runId);
+    const live = this.runs.get(runId);
+    if (live) {
+      for (const e of live.events) onEvent(e);
+      if (live.done) return () => {};
+      live.listeners.add(onEvent);
+      return () => live.listeners.delete(onEvent);
+    }
+    const run = this.fromDisk(runId);
     if (!run) return undefined;
     for (const e of run.events) onEvent(e);
     if (run.done) return () => {};
-    run.listeners.add(onEvent);
-    return () => run.listeners.delete(onEvent);
+    // Another process (the terminal CLI) is still writing this run: follow its file.
+    let sent = run.events.length;
+    const timer = setInterval(() => {
+      const now = this.fromDisk(runId);
+      if (!now) return;
+      for (const e of now.events.slice(sent)) onEvent(e);
+      sent = now.events.length;
+      if (now.done) clearInterval(timer);
+    }, this.followMs);
+    return () => clearInterval(timer);
   }
 
+  /** How often a run written by another process is re-read (ms). */
+  followMs = 1000;
+
+  /**
+   * A run saved on disk. A finished run never changes, so it is kept in memory; one still being
+   * written (by the terminal CLI, its file changed in the last 2 minutes) is re-read every time.
+   */
   private fromDisk(runId: string): Run | undefined {
     if (!/^[\w-]+$/.test(runId)) return undefined;
     const file = path.join(this.runsDir, runId, "events.jsonl");
@@ -206,8 +233,10 @@ export class RunManager {
       .filter((l) => l.trim())
       .map((l) => JSON.parse(l) as unknown)
       .filter(isRunEvent);
-    const run: Run = { events, listeners: new Set(), done: true };
-    this.runs.set(runId, run);
+    const ended = events.some((e) => e.type === "run.stopped" || e.type === "run.failed");
+    const beingWritten = !ended && Date.now() - statSync(file).mtimeMs < 120_000;
+    const run: Run = { events, listeners: new Set(), done: !beingWritten };
+    if (ended) this.runs.set(runId, run);
     return run;
   }
 }

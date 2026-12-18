@@ -167,3 +167,13 @@ describe("line status from coverage-final.json", () => {
     expect(parseLineStatus(JSON.stringify(final))).toEqual({ "math.js": { covered: [3], partial: [2], missed: [6] } });
   });
 });
+
+describe("load-failure output", () => {
+  it("keeps the line naming the error even when the stack is long", async () => {
+    const { withErrorLine } = await import("./run-tests.ts");
+    const stderr = `Exception during run: PrismaClientInitializationError: did not initialize yet\n${"    at frame (node:internal/x.js:1:1)\n".repeat(200)}`;
+    const out = withErrorLine(stderr);
+    expect(out.split("\n")[0]).toBe("Exception during run: PrismaClientInitializationError: did not initialize yet");
+    expect(withErrorLine("short")).toBe("short");
+  });
+});

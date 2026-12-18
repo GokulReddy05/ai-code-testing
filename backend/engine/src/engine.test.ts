@@ -55,7 +55,7 @@ class FakeSession implements TestSession {
   disposed = 0;
   constructor(
     private readonly coverages: Coverage[],
-    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean; lines?: number[]; crash?: boolean } = {},
+    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean; lines?: number[]; crash?: boolean; notLoaded?: boolean } = {},
   ) {}
   async prepare() {
     if (this.opts.failPrepare) throw new Error("npm install failed");
@@ -83,11 +83,11 @@ class FakeSession implements TestSession {
     });
     const coverage = this.coverages[Math.min(i, this.coverages.length - 1)]!;
     return {
-      reportFound: this.opts.reportFound?.[i] ?? true,
-      cases,
+      reportFound: this.opts.notLoaded ? false : (this.opts.reportFound?.[i] ?? true),
+      cases: this.opts.notLoaded ? [] : cases,
       coverage,
       lineStatus: { covered: [2, 3], partial: [], missed: coverage.line >= 100 ? [] : [5] },
-      stderrTail: "",
+      stderrTail: this.opts.notLoaded ? "\n Exception during run: PrismaClientInitializationError: did not initialize yet. Please run \"prisma generate\"\n    at new PrismaClient (/work/node_modules/.prisma/client/default.js:43:11)" : "",
     };
   }
   async dispose() {
@@ -370,6 +370,17 @@ describe("the repair step: repair failing tests, report the ones that stay faili
     const final = await runEngine(engineOpts(writer, new FakeSession([full], { crash: true }), { events }));
     expect(final.tests[0]).toMatchObject({ state: "dropped", dropReason: "broken-test", repairs: 2 });
     expect(ofType(events, "repair").map((e) => e.outcome)).toEqual(["still-failing", "broken-test"]);
+  });
+
+  it("stops with the reason when the tests cannot load the code 2 rounds in a row", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("a")], [draft("b")], [draft("c")]]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([{ line: 0, branch: 0 }], { notLoaded: true }), { events }));
+    const failed = ofType(events, "run.failed")[0]!;
+    expect(failed.message).toContain("could not load your code, 2 rounds in a row");
+    expect(failed.message).toContain("Reason: PrismaClientInitializationError: did not initialize yet");
+    expect(final.stop?.reason).toBe("error");
+    expect(ofType(events, "tests.executed")).toHaveLength(2);
   });
 
   it("each new test carries the functions it targets", async () => {

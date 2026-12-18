@@ -5,6 +5,7 @@
  * the test expected, what the code did, and how the test was fixed.
  */
 import { useState } from "react";
+import { checksIn } from "@/lib/checks";
 import { byFunction, countTests, inFilter, STATUS_LABEL, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
 /** Colour means blame: only a possible bug in the code gets a hue. A pass is ink with a check. */
@@ -15,6 +16,7 @@ const MARK: Record<TestStatus, { mark: string; className: string }> = {
   failed: { mark: "●", className: "text-ink" },
   "possible-bug": { mark: "✗", className: "text-carmine font-medium" },
   broken: { mark: "–", className: "text-ink-muted" },
+  "not-run": { mark: "!", className: "text-ink-muted" },
 };
 
 const FILTERS: Array<{ id: ResultFilter; label: string }> = [
@@ -140,6 +142,7 @@ function Row({ test, open, onToggle, onOpenBug }: { test: TestState; open: boole
             </span>
             {test.name}
           </button>
+          <Checks test={test} />
           <span className={`mt-1 block pl-[1.125rem] text-caption sm:hidden ${m.className}`}>
             <span aria-hidden className="mr-1.5">
               {m.mark}
@@ -222,5 +225,28 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
         </details>
       )}
     </div>
+  );
+}
+
+/** "input → expected" for each check the test makes, read from its code; for a failure, what the code gave. */
+function Checks({ test }: { test: TestState }) {
+  const target = test.targets?.[0];
+  const checks = checksIn(test.code, target && !target.includes(".") ? target : undefined);
+  if (checks.length === 0) return null;
+  const failed = test.status === "possible-bug" || test.status === "failed";
+  return (
+    <ul className="mt-1 flex flex-col gap-0.5 pl-[1.125rem] font-mono text-[13px] text-ink-muted" data-testid="checks">
+      {checks.map((c, i) => (
+        <li key={i} className="break-words">
+          <span className="text-ink">{c.input}</span> <span aria-label="should give">→</span> {c.expected}
+          {failed && i === 0 && test.assertion && (
+            <span className="text-carmine">
+              {" "}
+              · got {test.assertion.actual}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

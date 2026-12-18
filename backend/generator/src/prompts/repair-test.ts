@@ -3,6 +3,7 @@
  * after the last try is kept and reported as a possible bug in the code.
  */
 import { projectRules, type ProjectContext } from "../test-file.ts";
+import { ESM_NOTE, isEsModule } from "./write-tests.ts";
 
 export const REPAIR_TEST_ID = "repair-test";
 
@@ -39,6 +40,7 @@ export function repairTestPrompt(input: RepairTestInput): { system: string; inpu
       `File under test: ${input.fileName}`,
       `What the code is meant to do: ${input.intentSummary}`,
       ...(input.project ? [projectRules(input.project)] : []),
+      ...(input.project && isEsModule(input.source) ? [ESM_NOTE] : []), // a repo file runs as written; a pasted file is converted to CommonJS first
       "",
       `Test "${input.testName}":`,
       input.body,

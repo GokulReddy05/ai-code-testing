@@ -233,7 +233,10 @@ The user's goal: paste or pull any code, and see **whether it works under differ
 - **Result sentence:** "Your code works in 10 of 11 conditions tested." plus, when some fail, "1 possible bug." (carmine). While running: "Running: round 2 of up to 6."
 - **Counts row:** Conditions tested · Works · Doesn't work (carmine when > 0) · Code tested.
 - **Test results tab, grouped by function:** one block per function or route (from the test's `targets`), headed "`applyDiscount` works in 3 of 4 conditions". Each row is one condition (the test name) with its result. Filters: All / Works / Doesn't work.
+- **What it checks, in every row:** under the condition's name, the checks the test makes, read from its code: `format(1024 ** 5)` → `"1PB"`, `parse("abc")` → `null`, `applyDiscount(100, -5)` → throws `RangeError`, `GET /users` → `200`. The user sees the input and the expected result without opening the code.
 - **Statuses:** Works · Works (the test was fixed) · Doesn't work (possible bug) · Checking… (failed, being fixed) · Not run yet. Broken tests (they crashed by themselves after 2 fixes and never tested the code) are not conditions: they are left out of the counts and listed in a collapsed "Removed broken tests (n)" note.
+
+- **Could not run:** when the test file cannot load the code (a missing module, a database client that needs setup), its tests show "! Could not run" with the error, are not counted as conditions, and the result reads "Nothing was tested: the tests could not load your code." (never "works" or "no bugs"). Two such rounds in a row end the run with the reason. In the run lists such a run reads "! Nothing tested".
 
 ## 4. Principles
 

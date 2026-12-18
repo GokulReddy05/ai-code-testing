@@ -109,7 +109,7 @@ export async function runMocha(ws: Workspace, opts: MochaRunOptions): Promise<Te
     durationMs: r.durationMs,
     stats: parsed?.stats ?? { tests: 0, passes: 0, failures: 0, pending: 0 },
     cases: parsed?.cases ?? [],
-    stderrTail: tail(stderr),
+    stderrTail: withErrorLine(stderr),
     coverage,
   };
 }
@@ -171,4 +171,14 @@ export function parseMochaJson(text: string): { stats: TestRun["stats"]; cases: 
       ...(raw.pending ?? []).map((t) => toCase(t, "pending")),
     ],
   };
+}
+
+/**
+ * The end of stderr, plus the first line that names an error when it falls outside that end:
+ * a load failure's long stack would otherwise hide what went wrong.
+ */
+export function withErrorLine(stderr: string): string {
+  const end = tail(stderr);
+  const line = stderr.split(/\r?\n/).find((l) => /\b\w*(Error|Exception)\b[^\n]*:/.test(l) && !/^\s*at\s/.test(l));
+  return line && !end.includes(line.trim()) ? `${line.trim()}\n${end}` : end;
 }

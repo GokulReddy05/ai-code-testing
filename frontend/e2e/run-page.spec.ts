@@ -22,6 +22,9 @@ test.describe("Run results: the answer first, then every test", () => {
     await expect(page.getByTestId("test-t3")).toContainText("Doesn't work");
     await expect(page.getByTestId("group-applyDiscount").getByTestId("group-summary")).toHaveText("works in 5 of 6 conditions");
     await expect(page.getByTestId("group-cartTotal").getByTestId("group-summary")).toHaveText("works in all 3 conditions");
+    // Every row says what it checked: the input and the expected result.
+    await expect(page.getByTestId("test-t3").getByTestId("checks")).toContainText("applyDiscount(100, -5) → throws /between 0 and 100/ · got returns 105");
+    await expect(page.getByTestId("test-t7").getByTestId("checks")).toContainText("cartTotal([]) → 0");
     await expect(page.getByTestId("test-t4")).toContainText("Works (the test was fixed)");
     await expect(page.getByTestId("test-t8")).toContainText("Works (the test was fixed)");
     await page.getByRole("button", { name: "Doesn't work 1" }).click();

@@ -53,6 +53,15 @@ export function describeIntent(name: string, i: IntentSpec): string {
   return parts.join("\n");
 }
 
+/** The file uses import/export (an ES module). */
+export function isEsModule(source: string): boolean {
+  return /^\s*(?:import\s[^(]|import\s*\{|export\s)/m.test(source);
+}
+
+/** How `mod` looks for an ES module loaded with require() (Node 22). Added only for ES modules, so other prompts are unchanged. */
+export const ESM_NOTE =
+  "This file is an ES module (import/export). `mod` is its exports object: a named export is `mod.name`, and the default export is `mod.default`. Do not use import statements in the test.";
+
 export function writeTestsPrompt(input: WriteTestsInput): { system: string; input: string } {
   const numbered = input.source
     .split(/\r?\n/)
@@ -62,6 +71,7 @@ export function writeTestsPrompt(input: WriteTestsInput): { system: string; inpu
   const sections = [
     `File under test: ${input.fileName}`,
     `\`mod\` is require("./${input.fileName}"). Exported names: ${targets.filter((u) => u.exported && !u.name.includes(".")).map((u) => u.name).join(", ") || "(see source)"}.`,
+    ...(input.project && isEsModule(input.source) ? [ESM_NOTE] : []), // a repo file runs as written; a pasted file is converted to CommonJS first
     ...(input.project ? [projectRules(input.project)] : []),
     "",
     "What each function is meant to do (from names, signatures and docs):",

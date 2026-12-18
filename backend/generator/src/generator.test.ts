@@ -198,6 +198,13 @@ describe("parsing and prompts", () => {
     expect(p.system).toContain('"checks"');
   });
 
+  it("tells the model how `mod` looks for an ES module, and only for one", () => {
+    const esm = writeTestsPrompt({ ...writeInput, project: { name: "app", tools: [] }, source: "import { x } from './x.js';\nexport const registerUser = async (req, res) => {};" });
+    expect(esm.input).toContain("`mod.default`");
+    // A pasted file is converted to CommonJS before it runs: its prompt is unchanged.
+    expect(writeTestsPrompt(writeInput).input).not.toContain("ES module");
+  });
+
   it("assembles generated bodies into a valid CommonJS Mocha file", () => {
     const f = assembleTestFile("lib/pricing.js", [
       { name: 'quotes "inside"', body: "assert.strictEqual(mod.applyDiscount(1, 0), 1);\nawait Promise.resolve();" },
@@ -210,7 +217,9 @@ describe("parsing and prompts", () => {
   it("project mode adds `pkg` and the allowed dev tools; a pasted file is unchanged", () => {
     const project = { name: "express", tools: ["supertest"] };
     const f = assembleTestFile("lib/request.js", [{ name: "x", body: "assert.ok(pkg);" }], project);
-    expect(f.content).toContain('var pkg = require("../"); // the package "express"');
+    expect(f.content).toContain('var pkg; try { pkg = require("../"); } catch (e) { pkg = undefined; } // the package "express"');
+    // No test uses pkg: the package is not loaded (its "main" may be missing or start a server).
+    expect(assembleTestFile("lib/request.js", [{ name: "x", body: "assert.ok(mod);" }], project).content).not.toContain("var pkg");
     expect(() => new Script(f.content)).not.toThrow();
     expect(assembleTestFile("lib/request.js", [{ name: "x", body: "assert.ok(1);" }]).content).not.toContain("pkg");
     expect(f.content).toContain("Test.prototype.then"); // old supertest gets a promise API

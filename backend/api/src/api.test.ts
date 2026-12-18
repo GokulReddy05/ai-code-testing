@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -138,6 +138,23 @@ describe("HTTP API", () => {
     expect((await readEvents(`${base}/api/runs/run-old/events`, 1))[0]!.runId).toBe("run-old");
   });
 
+  it("follows a run another process is still writing (a terminal run), then keeps the finished run", async () => {
+    const { base, runsDir } = await serve(fakeLauncher().launch);
+    const file = path.join(runsDir, "run-cli", "events.jsonl");
+    mkdirSync(path.dirname(file));
+    const line = (e: RunEvent) => `${JSON.stringify(e)}\n`;
+    writeFileSync(file, line(ev("run-cli", 1, "run.started", { input: PASTE.input, settings: PASTE.settings, model: "m" })));
+    // The page opens while the run is in round 1 ...
+    const before = (await (await fetch(`${base}/api/runs`)).json()) as { runs: Array<{ runId: string; state: string }> };
+    expect(before.runs.find((r) => r.runId === "run-cli")?.state).toBe("running");
+    const reading = readEvents(`${base}/api/runs/run-cli/events`, 2);
+    // ... and the run finishes afterwards: the open page still receives the end.
+    setTimeout(() => appendFileSync(file, line(ev("run-cli", 2, "run.stopped", { reason: "plateau", rounds: 1, finalCoverage: { line: 50, branch: 40 } }))), 200);
+    expect((await reading).map((e) => e.type)).toEqual(["run.started", "run.stopped"]);
+    // A page opened later gets the whole finished run.
+    expect((await readEvents(`${base}/api/runs/run-cli/events`, 2)).map((e) => e.type)).toEqual(["run.started", "run.stopped"]);
+  });
+
   it("lists recent UI runs, newest first, with their bug count; evaluation runs are left out", async () => {
     const { base, runsDir } = await serve(fakeLauncher().launch);
     const write = (id: string, events: RunEvent[]) => {
@@ -145,13 +162,16 @@ describe("HTTP API", () => {
       writeFileSync(path.join(runsDir, id, "events.jsonl"), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
     };
     const started = (id: string) => ev(id, 1, "run.started", { input: PASTE.input, settings: PASTE.settings, model: "m" });
-    write("run-20261201-000000-aaaa", [started("run-20261201-000000-aaaa"), ev("run-20261201-000000-aaaa", 2, "repair", { round: 1, testId: "t1", attempt: 2, outcome: "possible-bug" }), ev("run-20261201-000000-aaaa", 3, "run.stopped", { reason: "plateau", rounds: 2, finalCoverage: { line: 80, branch: 70 } })]);
-    write("run-20261202-000000-bbbb", [started("run-20261202-000000-bbbb")]); // interrupted
+    write("run-20261201-000000-aaaa", [started("run-20261201-000000-aaaa"), ev("run-20261201-000000-aaaa", 2, "tests.executed", { round: 1, results: [{ testId: "t1", outcome: "failed", durationMs: 1 }, { testId: "t2", outcome: "error", durationMs: 0 }] }), ev("run-20261201-000000-aaaa", 3, "repair", { round: 1, testId: "t1", attempt: 2, outcome: "possible-bug" }), ev("run-20261201-000000-aaaa", 4, "run.stopped", { reason: "plateau", rounds: 2, finalCoverage: { line: 80, branch: 70 } })]);
+    write("run-20261202-000000-bbbb", [started("run-20261202-000000-bbbb")]); // interrupted: no end event, and not written to for hours
+    const old = new Date(Date.now() - 3 * 3600_000);
+    utimesSync(path.join(runsDir, "run-20261202-000000-bbbb", "events.jsonl"), old, old);
     write("eval-express-full-bug1-x", [started("eval-express-full-bug1-x")]);
-    const { runs } = (await (await fetch(`${base}/api/runs`)).json()) as { runs: Array<{ runId: string; state: string; bugs: number; fileName: string }> };
-    expect(runs.map((r) => [r.runId, r.state, r.bugs])).toEqual([
-      ["run-20261202-000000-bbbb", "failed", 0],
-      ["run-20261201-000000-aaaa", "finished", 1],
+    const { runs } = (await (await fetch(`${base}/api/runs`)).json()) as { runs: Array<{ runId: string; state: string; bugs: number; fileName: string; tested: number }> };
+    // tested: tests that actually ran (t2 never loaded), so a run where nothing ran can say so.
+    expect(runs.map((r) => [r.runId, r.state, r.bugs, r.tested])).toEqual([
+      ["run-20261202-000000-bbbb", "failed", 0, 0],
+      ["run-20261201-000000-aaaa", "finished", 1, 1],
     ]);
     expect(runs[0]!.fileName).toBe("sum.js");
   });

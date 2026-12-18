@@ -20,13 +20,13 @@
 
 | Step | Click | Say |
 |---|---|---|
-| 1 | **Home** | "TestingTool writes tests for your code, runs them safely, and tells you which failures are real bugs. Three steps: the AI writes tests, they run in a sandbox, and every failure is checked." |
-| 2 | **New test run** | "I paste a file, or I could give a GitHub link. There is nothing to configure: it writes unit tests for functions and API tests for routes, and stops by fixed rules." |
+| 1 | **Home** | "TestingTool tells you whether your code works under different conditions. You paste a file or give a GitHub link; AI agents write a test for each condition, run them safely in Docker, fix their own wrong tests, and report what doesn't work." |
+| 2 | **New test run** | "I paste a file, or I could give a GitHub link to any JavaScript project. There is nothing to configure: it writes unit tests for functions and API tests for routes, and stops by fixed rules." |
 | 3 | Point at line 9 of `pricing.js` | "The comment promises a RangeError if the discount is outside 0 to 100, but the code only checks above 100. That is a planted bug; let's see if the tool finds it without being told." |
-| 4 | **Start test run** | "It works in rounds. Each round: write tests, run them in Docker, check the failures, measure how much code is tested." (about 30–60 s) |
-| 5 | Result line | "**1 bug found in your code.** 8 of 9 tests passed, 100% of lines tested." |
-| 6 | Expand the red row | "The test expected a RangeError for a negative discount; the code returned a price. The bug check read only the documentation, never the code, and 3 of 3 checks agreed: bug in the code. The test is kept as proof." |
-| 7 | **Bug checks** tab | "Here is the full reasoning: what the test expected, what the docs say, what the code did." |
+| 4 | **Start test run** | "It works in rounds, as a LangGraph agent graph: an analyzer reads the code, a test writer writes tests, a runner runs them in Docker, a repairer fixes failing tests, then it measures coverage and decides whether to go on." (about 30–60 s) |
+| 5 | Result line | "**Your code works in 10 of 11 conditions tested. 1 possible bug.** 100% of lines tested." |
+| 6 | The `applyDiscount` block, red row | "`applyDiscount` works in 5 of 6 conditions. For a negative discount the test expected a RangeError; the code returned a price. The repairer tried to fix the test twice, assuming the test was wrong; it still failed, so it is reported: doesn't work." |
+| 7 | **Possible bugs** tab | "Each possible bug with expected vs. what the code gave, the fixes that were tried, and a bug report to download. Tests that crashed by themselves are removed as broken, not reported." |
 | 8 | **Your code** tab | "And which lines the tests ran." |
 
 ## If something goes wrong

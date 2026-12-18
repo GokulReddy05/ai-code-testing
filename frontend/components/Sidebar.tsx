@@ -21,6 +21,7 @@ const NAV = [
 function describe(r: RunSummary): { mark: string; markClass: string; fact: string } {
   if (r.state === "running") return { mark: "◌", markClass: "text-sidebar-text", fact: "Running" };
   if (r.state === "failed") return { mark: "!", markClass: "text-sidebar-text", fact: "Failed to finish" };
+  if (r.tested === 0) return { mark: "!", markClass: "text-sidebar-text", fact: "Nothing tested" };
   if (r.bugs > 0) return { mark: "●", markClass: "text-[#f0738c]", fact: `${r.bugs} possible ${r.bugs === 1 ? "bug" : "bugs"}` };
   return { mark: "✓", markClass: "text-sidebar-text", fact: "No bugs found" };
 }

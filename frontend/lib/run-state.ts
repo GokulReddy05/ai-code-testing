@@ -34,7 +34,7 @@ export interface RoundState {
 }
 
 /** What a test is right now, from the user's point of view. */
-export type TestStatus = "waiting" | "passed" | "failed" | "repaired" | "possible-bug" | "broken";
+export type TestStatus = "waiting" | "passed" | "failed" | "repaired" | "possible-bug" | "broken" | "not-run";
 
 export interface TestState extends GeneratedTest {
   round: number;
@@ -132,7 +132,9 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
           if (t.id !== r.testId) return t;
           // A possible bug is kept and re-run every round as proof; failing again does not reopen it.
           const failedStatus = t.status === "possible-bug" ? "possible-bug" : "failed";
-          const next: TestState = { ...t, status: r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : failedStatus };
+          // "error": the test never ran (the test file did not load). It is not a result about the code.
+          const status: TestStatus = r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : r.outcome === "error" && t.status !== "possible-bug" ? "not-run" : failedStatus;
+          const next: TestState = { ...t, status };
           if (r.coveredLines !== undefined) next.coveredLines = r.coveredLines;
           if (r.outcome !== "passed") {
             if (r.message !== undefined) next.message = r.message;
@@ -213,6 +215,7 @@ export const STATUS_LABEL: Record<TestStatus, string> = {
   repaired: "Works (the test was fixed)",
   "possible-bug": "Doesn't work",
   broken: "Broken test, removed",
+  "not-run": "Could not run",
 };
 
 /**
@@ -234,11 +237,14 @@ export interface RunCounts {
   /** Conditions where the code doesn't work: the possible bugs. */
   fails: number;
   broken: number;
+  /** Tests that never ran because the test file could not load the code. */
+  notRun: number;
 }
 
 export function countTests(run: RunState): RunCounts {
   const n = (f: ResultFilter) => run.tests.filter((t) => inFilter(t.status, f)).length;
-  return { conditions: n("all"), works: n("works"), fails: n("fails"), broken: run.tests.filter((t) => t.status === "broken").length };
+  const notRun = run.tests.filter((t) => t.status === "not-run").length;
+  return { conditions: n("all") - notRun, works: n("works"), fails: n("fails"), broken: run.tests.filter((t) => t.status === "broken").length, notRun };
 }
 
 /** One block of the results: a function (or route) and the conditions tested on it. */
@@ -275,7 +281,7 @@ export function resultSentence(run: RunState): { text: string; tone: "bug" | "ne
     const round = run.rounds.at(-1)?.round ?? 0;
     return { text: round > 0 ? `Running: round ${round} of up to ${run.started?.settings.maxRounds ?? 6}. Results appear as tests finish.` : "Starting: reading your code…", tone: "neutral" };
   }
-  if (c.conditions === 0) return { text: "No conditions could be tested.", tone: "neutral" };
+  if (c.conditions === 0) return { text: c.notRun > 0 ? "Nothing was tested: the tests could not load your code." : "No conditions could be tested.", tone: "failed" };
   if (c.fails > 0) {
     return { text: `Your code works in ${c.works} of ${plural(c.conditions, "condition", "conditions")} tested. ${plural(c.fails, "possible bug", "possible bugs")}.`, tone: "bug" };
   }

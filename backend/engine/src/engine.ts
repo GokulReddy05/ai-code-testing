@@ -163,6 +163,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
     save();
   }
 
+  let loadFailures = 0;
   /** Run every test still in the suite (active and possible bugs) once, and record each outcome. */
   const executeSuite = async (round: number): Promise<void> => {
     const inSuite = state.tests.filter((t) => t.state === "active" || t.state === "possible-bug");
@@ -194,6 +195,13 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       return r;
     });
     // If the whole file failed to load, this round's new tests are the likely cause: drop them.
+    // Twice in a row, the cause is the code's setup (a missing module, a database client that needs
+    // configuring): new tests will not help, so the run stops and says why.
+    loadFailures = run.reportFound ? 0 : loadFailures + 1;
+    if (loadFailures >= 2) {
+      emit({ type: "tests.executed", round, results });
+      throw new Error(`The tests could not load your code, 2 rounds in a row, so nothing was tested. Reason: ${loadReason(run.stderrTail)}`);
+    }
     if (!run.reportFound) {
       for (const t of inSuite) {
         if (t.round === round) {
@@ -395,4 +403,11 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
     await opts.session.dispose();
   }
   return state;
+}
+
+/** The line of a load failure that says what went wrong, e.g. "ReferenceError: require is not defined in ES module scope". */
+export function loadReason(stderr: string): string {
+  const lines = stderr.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const line = lines.find((l) => /\b\w*(Error|Exception)\b.*:/.test(l) && !/^at\s/.test(l)) ?? lines[0] ?? "unknown";
+  return line.replace(/^Exception during run:\s*/, "").slice(0, 300);
 }
