@@ -47,7 +47,6 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
   const shown = run.tests.filter((t) => inFilter(t.status, filter));
   // Only groups with a test in the current filter are shown.
   const groups = byFunction(run.tests).filter((g) => g.tests.some((t) => inFilter(t.status, filter)));
-  const broken = run.tests.filter((t) => t.status === "broken");
   // Numbered down the page, in the order the groups show them.
   const number = new Map(byFunction(run.tests).flatMap((g) => g.tests).map((t, i) => [t.id, i + 1]));
 
@@ -116,20 +115,6 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
           )}
         </table>
       </div>
-
-      {broken.length > 0 && (
-        <details className="rounded-input border border-rule bg-surface" data-testid="broken-tests">
-          <summary className="cursor-pointer px-3 py-2 text-ink-muted">Removed broken tests ({broken.length})</summary>
-          <p className="px-3 text-ink-muted">These tests crashed by themselves, even after 2 fixes, so they never tested your code.</p>
-          <ul className="list-disc px-8 pb-3">
-            {broken.map((t) => (
-              <li key={t.id}>
-                {t.name}: <span className="font-mono text-[13px]">{(t.message ?? "").split("\n")[0]}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@
  * "Versions" matter for RQ3 (bug hiding): the repair agent may repair a bug-revealing test
  * until it passes on the buggy code. Its original is then "code-bug", its repair "passes-on-buggy".
  */
+import { Script } from "node:vm";
 import type { RunEvent } from "@testingtool/core";
 import type { EngineState, TestSession } from "@testingtool/engine";
 import { assembleTestFile, type ProjectContext } from "@testingtool/generator";
@@ -80,13 +81,24 @@ export interface LabelResult {
   problem?: string;
 }
 
+/** The body is valid JavaScript (it is only parsed here, never run). */
+export function compiles(body: string): boolean {
+  try {
+    new Script(`(async function () {\n${body}\n})`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Run all versions on buggy and fixed, `repeats` times each, and derive each version's truth. */
 export async function labelVersions(versions: readonly TestVersion[], opts: LabelOptions): Promise<LabelResult> {
   if (versions.length === 0) return { versions: [] };
   const repeats = opts.repeats ?? 3;
+  // A version with a syntax error can pass on neither side, and one such body would stop the whole file from loading.
   const file = assembleTestFile(
     opts.targetFile,
-    versions.map((v) => ({ name: versionKey(v), body: v.body })),
+    versions.filter((v) => compiles(v.body)).map((v) => ({ name: versionKey(v), body: v.body })),
     opts.project,
   );
   const outcomes: Record<"buggy" | "fixed", Map<string, Outcome[]>> = { buggy: new Map(), fixed: new Map() };

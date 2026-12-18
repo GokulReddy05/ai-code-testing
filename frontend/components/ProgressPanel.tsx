@@ -15,7 +15,7 @@ export function ProgressPanel({ run }: { run: RunState }) {
         <h3 id="steps-title" className="mb-3 text-section font-medium">
           {currentRound > 0 ? `Round ${currentRound}` : "Steps"}
         </h3>
-        <StepTimeline rounds={run.rounds} finished={finished} />
+        <StepTimeline removed={run.tests.filter((t) => t.status === "broken").length} rounds={run.rounds} finished={finished} />
         {run.budget && (
           <p className="mt-5 border-t border-rule pt-3 text-caption text-ink-muted" data-testid="budget">
             {formatCount(run.budget.calls)} AI calls, {formatCount(run.budget.inputTokens + run.budget.outputTokens)} tokens

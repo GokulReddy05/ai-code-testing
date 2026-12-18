@@ -1,54 +1,49 @@
 # Results: BugsJS express
 
-Generated 2026-12-14T15:18:37.320Z from backend/eval/results/express/.
+Generated 2026-12-18T11:16:53.369Z from backend/eval/results/express/.
 
-## RQ1: Oracle accuracy (full tool)
+## Results per tool
 
-Judged tests with a truth label: **92** (0 truly reveal the bug).
+RQ1 = coverage, RQ2 = bugs revealed (a test fails on the buggy code and passes on the fixed code) and reported as possible bugs, RQ3 = bug-revealing tests that a repair turned into passing on the buggy code (hidden), RQ4 = cost.
 
-| Metric | Value [95% bootstrap CI] |
-|---|---|
-| **MCC** | **0.00** [0.00, 0.00] |
-| Precision (code bug) | 0.0% [0.0%, 0.0%] |
-| Recall (code bug) | – |
-| F1 | 0.0% |
-| Abstention (unsure) | 66.3% |
-| Brier score (lower is better) | 0.327 |
-| Unanimous votes (3-0) | 82, accuracy 85.4% |
-| Split votes (2-1) | 10, accuracy 60.0% |
+| Tool | Bugs | Line cov. (RQ1) | Branch cov. (RQ1) | Revealed (RQ2) | **Reported** (RQ2) | False reports | Hidden (RQ3) | Requests/bug (RQ4) | Input tokens/bug (RQ4) | Stop reasons |
+|---|---|---|---|---|---|---|---|---|---|---|
+| langgraph | 13 | 93.8% [89.9, 97.0] | 81.4% [75.4, 86.5] | 0 | **0** | 19 | 0 of 0 | 16.8 | ~126k | round-limit 9, coverage-target 4 |
+| testpilot | 13 | 66.9% [61.4, 72.2] | 48.1% [41.4, 56.3] | 1 | **0** | 0 | 0 of 1 | 51.8 | ~24k | finished 9, budget 4 |
 
-| | truly a code bug | not a code bug |
-|---|---|---|
-| judged code bug | 0 | 16 |
-| judged test bug / unsure | 0 | 76 |
+Coverage: mean over bugs, with a 95% bootstrap CI. Requests/bug counts every AI answer a run used, cached or not, the same way for both tools. Input tokens/bug is an estimate: the mean size of the requests that were sent live, times requests/bug. TestPilot never reports bugs (it deletes failing tests), so it cannot have false reports.
 
-## RQ2–RQ4: Per configuration
+**LangGraph vs TestPilot on 13 paired bugs:** line coverage 13 of 13 bugs higher with LangGraph; mean difference 26.9 points [23.2, 30.5] (line), 33.3 points [27.5, 38.4] (branch).
 
-| Config | Bugs | Revealed | **Detected** | False alarms | Hidden (RQ3) | Line cov. | Branch cov. | Calls/bug | Stop reasons |
-|---|---|---|---|---|---|---|---|---|---|
-| full | 13 | 0 | **0** | 16 | 0 of 0 | 91.6% | 79.3% | 34.4 | round-limit 8, coverage-target 3, plateau 1, budget 1 |
-| testpilot | 4 | 0 | **0** | 0 | 0 of 0 | 60.2% | 40.3% | 51.8 | finished 4 |
-
-Calls/bug counts live Gemini calls over all sessions of a run. For a run resumed after a crash it is a lower bound: calls made after the crashed session's last progress event are not logged.
+**McNemar (bugs revealed, 13 paired bugs):** only LangGraph 0, only TestPilot 1, p = 1.000.
 
 ## Per bug
 
-| Bug | Config | Target | Revealed | Detected | False alarms | Hidden | Coverage | Calls | Stop |
+| Bug | Tool | Target | Revealed | Reported | False reports | Hidden | Coverage | Requests | Stop |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | full | `lib/router/index.js` | no | no | 0 | 0 | 80.91% / 70.45% | 44 | round-limit |
-| 2 | full | `lib/request.js` | no | no | 3 | 0 | 93.91% / 83.33% | 37 | round-limit |
-| 3 | full | `lib/response.js` | no | no | 1 | 0 | 79.69% / 58.05% | 30 | round-limit |
-| 4 | full | `lib/request.js` | no | no | 0 | 0 | 94.69% / 78.21% | 22 | round-limit |
-| 5 | full | `lib/utils.js` | no | no | 0 | 0 | 98.77% / 90.91% | 11 | coverage-target |
-| 6 | full | `lib/application.js` | no | no | 1 | 0 | 90.97% / 78.79% | 54 | round-limit |
-| 7 | full | `lib/response.js` | no | no | 2 | 0 | 84.52% / 66.67% | 18 | round-limit |
-| 8 | full | `lib/application.js` | no | no | 2 | 0 | 93.57% / 83.61% | 44 | plateau |
-| 9 | full | `lib/application.js` | no | no | 3 | 0 | 94.81% / 76.36% | 60 | budget |
-| 10 | full | `lib/router/index.js` | no | no | 0 | 0 | 86.94% / 79.71% | 51 | round-limit |
-| 11 | full | `lib/response.js` | no | no | 4 | 0 | 93.17% / 78.61% | 33 | round-limit |
-| 12 | full | `lib/router/layer.js` | no | no | 0 | 0 | 100% / 92.86% | 9 | coverage-target |
-| 13 | full | `lib/router/index.js` | no | no | 0 | 0 | 98.25% / 93.52% | 34 | coverage-target |
+| 1 | langgraph | `lib/router/index.js` | no | no | 3 | 0 | 92.73% / 81.06% | 23 | round-limit |
+| 2 | langgraph | `lib/request.js` | no | no | 5 | 0 | 100% / 84.52% | 21 | round-limit |
+| 3 | langgraph | `lib/response.js` | no | no | 1 | 0 | 80.62% / 60% | 19 | round-limit |
+| 4 | langgraph | `lib/request.js` | no | no | 0 | 0 | 98.23% / 82.05% | 12 | round-limit |
+| 5 | langgraph | `lib/utils.js` | no | no | 1 | 0 | 98.77% / 90.91% | 6 | coverage-target |
+| 6 | langgraph | `lib/application.js` | no | no | 0 | 0 | 93.55% / 83.33% | 34 | round-limit |
+| 7 | langgraph | `lib/response.js` | no | no | 1 | 0 | 80.65% / 62.5% | 9 | round-limit |
+| 8 | langgraph | `lib/application.js` | no | no | 3 | 0 | 98.25% / 90.16% | 19 | coverage-target |
+| 9 | langgraph | `lib/application.js` | no | no | 0 | 0 | 97.4% / 87.27% | 27 | round-limit |
+| 10 | langgraph | `lib/router/index.js` | no | no | 2 | 0 | 95.51% / 84.06% | 15 | round-limit |
+| 11 | langgraph | `lib/response.js` | no | no | 3 | 0 | 85.54% / 69.36% | 18 | round-limit |
+| 12 | langgraph | `lib/router/layer.js` | no | no | 0 | 0 | 100% / 92.86% | 6 | coverage-target |
+| 13 | langgraph | `lib/router/index.js` | no | no | 0 | 0 | 97.66% / 90.74% | 10 | coverage-target |
+| 1 | testpilot | `lib/router/index.js` | no | no | 0 | 0 | 62.73% / 41.67% | 58 | finished |
 | 2 | testpilot | `lib/request.js` | no | no | 0 | 0 | 63.48% / 40.48% | 48 | finished |
-| 3 | testpilot | `lib/response.js` | no | no | 0 | 0 | 47.69% / 30.73% | 58 | finished |
+| 3 | testpilot | `lib/response.js` | yes | no | 0 | 0 | 47.69% / 30.73% | 58 | finished |
 | 4 | testpilot | `lib/request.js` | no | no | 0 | 0 | 63.72% / 43.59% | 48 | finished |
+| 5 | testpilot | `lib/utils.js` | no | no | 0 | 0 | 82.72% / 81.82% | 57 | finished |
+| 6 | testpilot | `lib/application.js` | no | no | 0 | 0 | 64.52% / 34.85% | 60 | budget |
+| 7 | testpilot | `lib/response.js` | no | no | 0 | 0 | 52.58% / 36.98% | 57 | finished |
+| 8 | testpilot | `lib/application.js` | no | no | 0 | 0 | 77.78% / 50.82% | 60 | budget |
+| 9 | testpilot | `lib/application.js` | no | no | 0 | 0 | 73.38% / 45.45% | 60 | budget |
+| 10 | testpilot | `lib/router/index.js` | no | no | 0 | 0 | 62.86% / 49.28% | 60 | budget |
 | 11 | testpilot | `lib/response.js` | no | no | 0 | 0 | 65.86% / 46.24% | 53 | finished |
+| 12 | testpilot | `lib/router/layer.js` | no | no | 0 | 0 | 69.35% / 57.14% | 27 | finished |
+| 13 | testpilot | `lib/router/index.js` | no | no | 0 | 0 | 82.46% / 66.67% | 27 | finished |

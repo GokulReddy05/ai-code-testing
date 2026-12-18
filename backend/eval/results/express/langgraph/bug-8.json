@@ -1,0 +1,460 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 8,
+  "config": "langgraph",
+  "category": "incorrect feature implementation --> incorrect input validation --> empty input parameters",
+  "target": "lib/application.js",
+  "changedFiles": [
+    "lib/application.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug8-mxsrwj8f",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "coverage-target"
+  },
+  "rounds": 5,
+  "coverage": {
+    "line": 98.25,
+    "branch": 90.16
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 12,
+    "cachedCalls": 7,
+    "inputTokens": 69486,
+    "outputTokens": 2138
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "sets and gets application settings",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "enables and checks if a setting is enabled",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "disables and checks if a setting is disabled",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "registers engine and throws error if callback is missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "throws TypeError when app.use is called with no middleware",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "returns http server from app.listen",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "throws error when accessing deprecated app.router",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "app.path returns absolute pathname based on parent mounts",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "app.param with array of names registers parameter callbacks",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "app.all registers route for every HTTP method",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "app.handle invokes default error handler when no done callback provided and error bubbles",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "mounted express app inherits parent request, response, engines and settings protos",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "enables view cache when environment is production",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "app.handle invokes default handler when no routes are defined",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "app.use handles array of middleware functions",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "app.engine adds extension with leading dot if missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "state": "active",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "app.route invokes lazyrouter and returns router route",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t20",
+      "name": "app.engine adds extension without leading dot",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t21",
+      "name": "app.render mixes in options._locals",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "app.render primes and uses view cache",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "mounted express app restores req and res protos after handling",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "app.render catches error thrown during view render and invokes callback with error",
+      "state": "active",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "logerror logs error to console when env is test",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "original",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('views', '.'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(html, 'rendered world'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('view engine', 'html'); app.set('views', '.'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(html, 'rendered world'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "app.render renders view successfully with callback",
+      "role": "repair-2",
+      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('view engine', 'html'); app.set('views', '.'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(err.message, 'Failed to lookup view \"nonexistent\" in views directory \".\"'); });",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "role": "original",
+      "body": "var app = pkg(); app.set('views', '/nonexistent-directory'); app.render('missing-view', function(err, html) { assert.ok(err); assert.ok(err.message.includes('Failed to lookup view')); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t21",
+      "name": "app.render mixes in options._locals",
+      "role": "original",
+      "body": "var app = pkg(); app.render('nonexistent', { _locals: { foo: 'bar' } }, function(err) { assert.strictEqual(err.view.root.includes('views'), true); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t21",
+      "name": "app.render mixes in options._locals",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.set('view engine', 'html'); app.engine('html', function(path, options, fn) { fn(null, ''); }); app.render('nonexistent', { _locals: { foo: 'bar' } }, function(err) { assert.strictEqual(err.view.root.includes('views'), true); });",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t22",
+      "name": "app.render primes and uses view cache",
+      "role": "original",
+      "body": "var app = pkg(); app.enable('view cache'); app.render('missing', function(){}); assert.strictEqual(typeof app.cache['missing'], 'object');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "role": "original",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; try { app.handle({ url: '/' }, { end: function() {} }, function() { throw new Error('boom'); }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; try { app.handle({ url: '/' }, { end: function() {} }, function(err) { throw err; }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "logerror logs error stack when env is not test",
+      "role": "repair-2",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; app.use(function(req, res, next){ next(new Error('boom')); }); try { app.handle({ url: '/' }, { end: function() {} }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t25",
+      "name": "app.render catches error thrown during view render and invokes callback with error",
+      "role": "original",
+      "body": "var app = pkg();\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('views', __dirname);\napp.render('test', function(err, html) {\n  assert.strictEqual(err.message, 'render fail');\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t25",
+      "name": "app.render catches error thrown during view render and invokes callback with error",
+      "role": "repair-1",
+      "body": "var app = pkg();\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('views', __dirname);\napp.set('view engine', 'ejs');\napp.render('test', function(err, html) {\n  assert.strictEqual(err.message, 'render fail');\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t25",
+      "name": "app.render catches error thrown during view render and invokes callback with error",
+      "role": "repair-2",
+      "body": "var app = pkg();\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'test.ejs');\nfs.writeFileSync(filePath, '');\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('views', __dirname);\napp.set('view engine', 'ejs');\napp.render('test', function(err, html) {\n  fs.unlinkSync(filePath);\n  assert.strictEqual(err.message, 'render fail');\n});",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t26",
+      "name": "logerror logs error to console when env is test",
+      "role": "original",
+      "body": "var app = pkg();\napp.set('env', 'test');\nvar originalError = console.error;\nvar logged = false;\nconsole.error = function() { logged = true; };\ntry {\n  app.handle({ url: '/' }, { end: function() {} }, function() { throw new Error('test'); });\n} finally {\n  console.error = originalError;\n}\nassert.strictEqual(logged, false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 3,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T09:22:31.438Z"
+}

@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 13,
+  "config": "langgraph",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/index.js",
+  "changedFiles": [
+    "lib/router/index.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug13-mxst6dm1",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "coverage-target"
+  },
+  "rounds": 5,
+  "coverage": {
+    "line": 97.66,
+    "branch": 90.74
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 6,
+    "cachedCalls": 4,
+    "inputTokens": 30334,
+    "outputTokens": 2160
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "initializes a router and returns a callable function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "maps parameter placeholder and supports chaining",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "throws error when param callback is invalid",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "adds middleware with default path and supports chaining",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "throws error when use() receives non-function middleware",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "creates and returns a new route for the given path",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t7",
+      "name": "creates a route and allows adding verbs and middleware",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "handles parameters correctly with param callbacks",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "supports router level middleware chaining with path prefix",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "handles OPTIONS request automatically when routes exist",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "pushes function into _params when name is a function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "handles parameter names prefixed with a colon correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "handles requests with query strings and absolute fqdn urls",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "handles error propagation and route skipping via next route",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "handles error-handling middleware with arity of four correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "handles router with strict or case sensitive options and path matching edges",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "processes parameter callbacks that throw errors or encounter param mismatch/re-calls",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t18",
+      "name": "handles param mapping extension via _params functions",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "handles absolute fqdn url parsing correctly",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t20",
+      "name": "returns empty options response when no routes match options request",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t21",
+      "name": "handles route skipping when err equals route",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "trims prefix with dot character correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "handles param middleware throwing error inside param callback",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "handles router middleware errors when catch block triggers",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "handles trailing dot or slash segment during prefix trimming edge case",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "handles non-function or undefined pathnames falling back to root",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t27",
+      "name": "handles params with null or missing key elements in array",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t28",
+      "name": "handles param processing when parameter is undefined",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t29",
+      "name": "handles route error when error is passed into route execution",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t6",
+      "name": "creates and returns a new route for the given path",
+      "role": "original",
+      "body": "var router = mod();\nvar route = router.route('/users');\nassert.strictEqual(typeof route, 'object');\nassert.strictEqual(router.stack.length, 1);\nassert.strictEqual(router.stack[0].path, '/users');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t13",
+      "name": "handles requests with query strings and absolute fqdn urls",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://localhost/test?foo=bar').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t13",
+      "name": "handles requests with query strings and absolute fqdn urls",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test?foo=bar').expect(200, 'ok');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t14",
+      "name": "handles error propagation and route skipping via next route",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res, next) { next('route'); }); router.get('/test', function(req, res) { res.send('second'); }); var app = pkg(); app.use(router); await request(app).get('/test').expect(404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "handles error propagation and route skipping via next route",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res, next) { next('route'); }); router.get('/test', function(req, res) { res.send('second'); }); var app = pkg(); app.use(router); await request(app).get('/test').expect(200, 'second');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t19",
+      "name": "handles absolute fqdn url parsing correctly",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://127.0.0.1/test').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "handles absolute fqdn url parsing correctly",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test').set('Host', 'http://127.0.0.1').expect(200, 'ok');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T11:06:52.010Z"
+}

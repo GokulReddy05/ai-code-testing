@@ -165,7 +165,7 @@ The three screens become **one LeetCode-style workspace at `/`**. The run lives 
   - "highlight covered lines" (the cobalt line tint)
   - the suspicious-line ◆ markers and lists (Ochiai)
 - Fault localization stays in the backend only, as evaluation data.
-- **The UI was frozen** (lifted once on 2026-12-13, see 3b). The only UI work left is switching it from the recorded run to the real API (`NEXT_PUBLIC_DATA=api`).
+- **The UI was frozen** (lifted once on 2026-12-13, see 3b). The only UI work left is switching it from the example run to the real API (`NEXT_PUBLIC_DATA=api`).
 - The time goes into the research core: generator, oracle, loop, and BugsJS results.
 
 ## 3b. App shell revision (2026-12-13, user request: "neat like a professional app, understandable to someone used to Slack or Jira")
@@ -234,7 +234,7 @@ The user's goal: paste or pull any code, and see **whether it works under differ
 - **Counts row:** Conditions tested · Works · Doesn't work (carmine when > 0) · Code tested.
 - **Test results tab, grouped by function:** one block per function or route (from the test's `targets`), headed "`applyDiscount` works in 3 of 4 conditions". Each row is one condition (the test name) with its result. Filters: All / Works / Doesn't work.
 - **What it checks, in every row:** under the condition's name, the checks the test makes, read from its code: `format(1024 ** 5)` → `"1PB"`, `parse("abc")` → `null`, `applyDiscount(100, -5)` → throws `RangeError`, `GET /users` → `200`. The user sees the input and the expected result without opening the code.
-- **Statuses:** Works · Works (the test was fixed) · Doesn't work (possible bug) · Checking… (failed, being fixed) · Not run yet. Broken tests (they crashed by themselves after 2 fixes and never tested the code) are not conditions: they are left out of the counts and listed in a collapsed "Removed broken tests (n)" note.
+- **Statuses:** Works · Works (the test was fixed) · Doesn't work (possible bug) · Checking… (failed, being fixed) · Not run yet. Broken tests (they crashed by themselves after 2 fixes and never tested the code) are not conditions: they are left out of the counts and of the Test results tab; "How the run went" says in one line how many were removed. If every test was broken, the result reads "Nothing was tested: the tests the AI wrote did not work."
 
 - **Could not run:** when the test file cannot load the code (a missing module, a database client that needs setup), its tests show "! Could not run" with the error, are not counted as conditions, and the result reads "Nothing was tested: the tests could not load your code." (never "works" or "no bugs"). Two such rounds in a row end the run with the reason. In the run lists such a run reads "! Nothing tested".
 

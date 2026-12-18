@@ -31,13 +31,15 @@ graph LR
 | **measure** | Records the coverage and which documented promises have a test. |
 | **decide** | Stops when 90% of lines and branches are tested, when coverage gains under 1 point for 2 rounds, after 6 rounds, or when the call budget runs out. Otherwise it starts another round. |
 
+For files in a GitHub repo that import a database, a mail service or another package that needs the outside world, the test writer can replace those imports with fakes, so the file's own logic still gets tested without a network.
+
 The graph is built with LangGraph.js (`backend/engine/src/graph.ts`). The run state is saved after every step, so a run stopped by the daily AI quota resumes the next day at the agent it stopped in.
 
 | | TestPilot (baseline) | TestingTool |
 |---|---|---|
 | Rounds | one pass | an agent graph that loops until 90% coverage, a plateau, or 6 rounds |
 | Test kinds | unit | unit and API (HTTP routes) |
-| Failing tests | deleted | fixed up to 2 times; still failing → reported as a possible bug (broken tests removed) |
+| Failing tests | retried once, then deleted | fixed up to 2 times; still failing → reported as a possible bug (broken tests removed) |
 | Running code | on the host | Docker only, no network, no secrets |
 | Interface | research script | web app: paste code or a GitHub link |
 
@@ -62,7 +64,7 @@ npm run api                                   # the API on http://127.0.0.1:4000
 NEXT_PUBLIC_DATA=api npm run dev:web          # the web app on http://localhost:3000
 ```
 
-Without `NEXT_PUBLIC_DATA=api`, the web app replays a recorded example run and needs no key or Docker.
+Without `NEXT_PUBLIC_DATA=api`, the web app replays a built-in, hand-written example run and needs no key or Docker. The screenshots on this page show that example.
 
 From the terminal instead:
 
@@ -86,11 +88,28 @@ npm run eval:report                                                 # tables in 
 | Question | Measured as |
 |---|---|
 | RQ1 Coverage | line and branch coverage per bug, TestingTool vs TestPilot on the same bugs |
-| RQ2 Bugs found | bugs revealed (a test fails on buggy, passes on fixed) and reported as possible bugs; false reports (possible bugs that are not the real bug) |
+| RQ2 Bugs found | bugs revealed (some version of a test fails on buggy, passes on fixed) and reported as possible bugs; false reports (possible bugs that are not the real bug) |
 | RQ3 Bugs hidden | bug-revealing tests that a repair turned into tests that pass on the buggy code |
-| RQ4 Cost | Gemini calls and tokens per bug, and why each run stopped |
+| RQ4 Cost | AI requests and tokens per bug, and why each run stopped |
 
-**Results so far (Express bugs 1–13):** TestPilot tested 66.9% of lines and 48.1% of branches on average, and revealed none of the 13 bugs. The TestingTool (LangGraph) runs are in progress. The tables in `backend/eval/results/report/` are generated from the result files.
+### Results (Express bugs 1–13, `gemini-3.5-flash-lite`)
+
+| | TestingTool | TestPilot |
+|---|---|---|
+| Line coverage (95% CI) | **93.8%** [89.9, 97.0] | 66.9% [61.4, 72.2] |
+| Branch coverage (95% CI) | **81.4%** [75.4, 86.5] | 48.1% [41.4, 56.3] |
+| Bugs revealed by a test | 0 of 13 | 1 of 13 (bug 3) |
+| Bugs reported to the user | 0 | 0 (it deletes failing tests) |
+| False reports | 19 | none possible |
+| AI requests per bug | **16.8** | 51.8 |
+| Input tokens per bug (estimate) | ~126k | **~24k** |
+
+- **Coverage is clearly higher:** on all 13 bugs, by 26.9 points for lines and 33.3 for branches on average. It comes from the rounds: 47.9% of lines after round 1, 86.7% after round 3, 93.8% at the end.
+- **Higher coverage did not find the bugs.** TestingTool's tests revealed none of the 13, and all 19 of its "possible bug" reports were wrong tests. TestPilot's retry wrote one test that revealed bug 3, then deleted it because it failed. A difference of one bug is not statistically meaningful (McNemar p = 1.0).
+- **Bugs hidden by repairs could not be measured here**, because TestingTool wrote no bug-revealing test for a repair to hide. It does happen: in a real run on `examples/pricing.js`, the repairer changed a correct test for a discount of -1 to use 101 instead, and the planted bug went unreported.
+- **Cost is mixed:** about a third of the requests, but about five times the input tokens, because each request carries the whole source file.
+
+So a "possible bug" is a hint to check, and "all tests passed" does not prove the code is correct. The full tables are in [`backend/eval/results/report/express.md`](backend/eval/results/report/express.md).
 
 ## Project layout
 
@@ -105,12 +124,12 @@ backend/api        the HTTP API for the web app
 backend/eval       the BugsJS harness, the TestPilot baseline, metrics
 ```
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RESEARCH.md](docs/RESEARCH.md), [docs/UI-DESIGN.md](docs/UI-DESIGN.md).
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/UI-DESIGN.md](docs/UI-DESIGN.md).
 
 ## Tests
 
 ```sh
 npm test            # unit tests of every package
 npm run typecheck
-npm run test:e2e    # browser tests of the web app (recorded data, no key needed)
+npm run test:e2e    # browser tests of the web app (built-in example data, no key needed)
 ```

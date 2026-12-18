@@ -42,8 +42,10 @@ export function projectRules(p: ProjectContext): string {
     ...(fakes.length > 0 ? [fakeRules(fakes)] : []),
     `This file is part of the package "${p.name}". A third name is defined in every test: \`pkg\`, the package itself (what users get from require("${p.name}")).`,
     p.tools.length > 0
-      ? `Tests may also require() these installed development tools, and nothing else: ${p.tools.join(", ")}.${p.tools.includes("supertest") ? " For code that handles HTTP requests, build a small app with `pkg` and send requests to it with supertest, e.g. `var request = require('supertest'); await request(app).get('/').expect(200);` (it runs in memory; there is no outside network)." : ""}`
-      : "Tests may not require anything else.",
+      ? `Tests may also require() these installed development tools, and nothing else${fakes.length > 0 ? " besides the modules this file imports" : ""}: ${p.tools.join(", ")}.${p.tools.includes("supertest") ? " For code that handles HTTP requests, build a small app with `pkg` and send requests to it with supertest, e.g. `var request = require('supertest'); await request(app).get('/').expect(200);` (it runs in memory; there is no outside network)." : ""}`
+      : fakes.length > 0
+        ? "Tests may not require anything besides the modules this file imports."
+        : "Tests may not require anything else.",
   ].join("\n");
 }
 
@@ -57,6 +59,7 @@ function fakeRules(fakes: readonly Fakeable[]): string {
     "A test may replace any of them with `fake(spec, value)`, called BEFORE the code runs; the fake lasts for that test only. A module used whole gets the whole object; a module imported by name gets an object with those names (`default` for a default import).",
     cjs ? `Example: \`fake(${JSON.stringify(cjs.spec)}, { query: async () => ({ rows: [{ id: 1 }] }) });\`` : "",
     esm ? `Example: \`fake(${JSON.stringify(esm.spec)}, { ${esm.names![0]}: async () => ({ id: 1 }) });\`` : "",
+    "To use the real version of a module this file imports (e.g. an error class), `require()` it with the same path this file uses. Never use `import()`.",
     "Test both what the code does with a normal answer from a fake and what it does when the fake fails (an async function that throws).",
   ]
     .filter(Boolean)
@@ -121,6 +124,27 @@ function fakeRuntime(target: string, fakes: readonly Fakeable[]): string[] {
   ];
 }
 
+/**
+ * The test file lives in another folder than the file under test, but a test naturally writes the
+ * paths that file uses (`require("../utils/appError.js")`). So a relative path is looked up from the
+ * file under test first, and from the test folder only if nothing is there.
+ */
+function requireFromTarget(target: string): string[] {
+  return [
+    "// Relative paths in a test mean the same as in the file under test.",
+    "require = (function (own) {",
+    "  var path = require('path');",
+    `  var dir = path.dirname(path.resolve(__dirname, ${JSON.stringify(target)}));`,
+    "  return Object.assign(function (spec) {",
+    "    if (!/^\\.\\.?\\//.test(spec)) return own(spec);",
+    "    var file;",
+    "    try { file = own.resolve(path.resolve(dir, spec)); } catch (e) { file = spec; }",
+    "    return own(file);",
+    "  }, own);",
+    "})(require);",
+  ];
+}
+
 function indent(text: string, spaces: number): string {
   const pad = " ".repeat(spaces);
   return text
@@ -168,6 +192,7 @@ export function assembleTestFile(fileName: string, tests: readonly TestToWrite[]
       ? [`var pkg; try { pkg = require(${JSON.stringify("../".repeat(depth))}); } catch (e) { pkg = undefined; } // the package "${project.name}"`]
       : []),
     ...(project?.tools.includes("supertest") ? SUPERTEST_PROMISE_SHIM : []),
+    ...(project?.fakes?.length ? requireFromTarget(requirePath) : []),
     "",
     `describe(${JSON.stringify(`${fileName} (TestingTool)`)}, function () {`,
     "  this.timeout(10000);",

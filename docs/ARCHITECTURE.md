@@ -1,59 +1,51 @@
-# TestingTool — Architecture
+# TestingTool: Architecture
 
-> **Revision 2026-12-18: the oracle was removed.** The loop is now a LangGraph agent graph (`backend/engine/src/graph.ts`): analyzer → test_writer → runner → repairer → measure → decide. A failing test is repaired at most twice; a test still failing after that is reported as a **possible bug** (`RepairEvent.outcome = "possible-bug"`). There are no verdicts, votes, `backend/oracle` package or `full`/`no-oracle` eval configs any more: the eval compares `langgraph` with `testpilot`. Sections below that describe the oracle are kept as history only.
+> Rewritten on 2026-12-18 for the LangGraph agent graph. The earlier oracle design is in git history.
 
 ## 1. The big picture
 
-A developer gives TestingTool code (pasted, or a Git URL). TestingTool loops:
-1. AI writes tests.
-2. They run in a Docker sandbox.
-3. Every failing test goes to the **oracle**, which decides whether the test or the code is wrong.
-4. Coverage is measured.
-5. A fixed rule decides whether to go again.
+A developer gives TestingTool code (pasted, or a Git URL). Agents write tests, run them in Docker, repair the failing ones, measure coverage, and a fixed rule decides whether to go again.
 
 ```mermaid
 flowchart TD
-    IN[Code: paste / Git URL / BugsJS subject] --> AN[Analyze<br/>units, routes, intent]
-    AN --> GEN[Generate tests<br/>Gemini, temp 0]
-    GEN --> EX[Execute in Docker<br/>--network none]
-    EX --> F{Any failing tests?}
-    F -- no --> ME[Measure coverage<br/>c8 / nyc]
-    F -- yes --> OR[Oracle<br/>intent-aware, 3-vote]
-    OR -- test bug --> RE[Repair test<br/>max 2 tries]
-    RE --> EX
-    OR -- code bug --> BR[Bug report<br/>keep the test]
-    OR -- unsure --> UN[Set aside for review]
-    BR --> ME
-    UN --> ME
-    ME --> D{Stop rule?}
-    D -- "coverage ≥ 90%<br/>plateau 2 rounds<br/>round/token budget" --> OUT[Result: tests, bugs, StopReason, manifest]
-    D -- otherwise --> GEN
+    IN[Code: paste / Git URL / BugsJS subject] --> AN[analyzer<br/>functions, routes, documented intent]
+    AN --> GEN[test_writer<br/>Gemini, temp 0]
+    GEN --> EX[runner<br/>Docker, --network none]
+    EX --> RE[repairer<br/>max 2 tries per failing test]
+    RE -- still fails --> PB[reported as a possible bug]
+    RE -- crashed by itself --> BR[removed as broken]
+    RE --> ME[measure<br/>c8 / nyc]
+    ME --> D{decide}
+    D -- "coverage ≥ 90%, plateau,<br/>6 rounds, or budget" --> OUT[Result: tests, possible bugs, StopReason, manifest]
+    D -- otherwise --> AN
 ```
 
 ## 2. Folder layout
 
 | Folder | Role in the loop |
 |---|---|
-| `backend/core` | Shared types used by every step: `Unit`, `TestCase`, `RoundRecord`, `Verdict`, `StopReason`, `RunManifest` |
-| `backend/analyzer` | **Analyze.** Parses JS/TS with the TypeScript compiler API. Finds functions and Express/Koa/Fastify routes. Builds an intent spec from names, types, JSDoc, README and OpenAPI, **without function bodies**. |
-| `backend/generator` | **Generate / Repair.** Gemini client, prompt templates, on-disk response cache keyed by hash(prompt + settings). |
-| `backend/sandbox` | **Execute / Measure.** Docker runner: installs dependencies, runs tests, collects coverage. The only place user code ever runs. |
-| `backend/oracle` | **Oracle.** Classifies failing tests as test bug, code bug or unsure. The research contribution. |
-| `backend/engine` | **The loop.** A plain TypeScript state machine. Writes a JSON checkpoint after every step and emits progress events. |
+| `backend/core` | Shared types and the event contract |
+| `backend/analyzer` | Parses JS/TS with the TypeScript compiler API. Finds functions and HTTP routes, and what their names, types and docs promise. |
+| `backend/generator` | Gemini client, prompts, the on-disk answer cache, and the test-file builder (with `fake()`) |
+| `backend/sandbox` | Docker runner: installs dependencies, runs tests, collects coverage. The only place user code ever runs. |
+| `backend/engine` | The LangGraph agent graph, stop rules, JSON checkpoints, progress events |
 | `backend/api` | Express server for the UI: jobs plus live progress over SSE. Binds to 127.0.0.1 only. |
-| `backend/eval` | BugsJS harness, baselines (TestPilot, no-oracle), ablations, metrics, paper tables. |
-| `frontend/` | Next.js + Tailwind v4: paste code or Git URL, watch rounds live, see verdicts and the bug report. |
+| `backend/eval` | BugsJS harness, the TestPilot baseline, metrics, report |
+| `frontend/` | Next.js + Tailwind v4: paste code or a Git URL, watch the rounds, read the test report |
 
-## 3. The loop engine: plain loop + JSON checkpoints
+## 3. The agent graph (`backend/engine/src/graph.ts`)
 
-We chose a plain TypeScript loop over LangGraph.js:
-- The loop is small and runs in a straight line.
-- The checkpoint JSON doubles as the experiment log for the paper.
+- Built with LangGraph.js `StateGraph`: one node per agent, and a conditional edge after `decide` that starts the next round or ends.
+- After every step the engine writes `runs/<id>/checkpoint.json`. When the daily Gemini quota runs out, the run stops with `StopReason: quota` and resumes at the agent it stopped in.
+- Progress events go to the API, which forwards them to the UI over SSE.
 
-How it works:
-- After every step the engine writes `runs/<id>/checkpoint.json`. It holds the current step, all rounds, tests, verdicts, coverage numbers, and calls and tokens used.
-- When the Gemini daily quota runs out, the run stops with `StopReason: quota`. The next day it resumes from the checkpoint.
-- Progress events (`step`, `round`, `verdict`, `coverage`, `stop`) go out through an EventEmitter. The API forwards them to the UI over SSE.
+**What happens to a failing test**
+1. The repairer asks Gemini for a corrected test and re-runs it, at most 2 times.
+2. If it passes, it stays in the suite.
+3. If it still fails, `failure-kind.ts` reads the error's stack trace. A test that crashed by itself is removed as broken. Any other is kept and reported as a **possible bug**.
+4. If the generated tests fail to load 2 rounds in a row, the run stops and says that nothing was tested.
+
+**Known limit:** the repairer assumes the test is wrong, so it can rewrite a correct test until it agrees with a bug. See the results section of the README.
 
 ## 4. Docker sandbox
 
@@ -101,7 +93,7 @@ Coverage:
   - HTTP routes: `app.get("/path", handler)` and the other HTTP methods
 - Each `Unit` has two views (types in `backend/core/src/units.ts`):
   - `source`: the full code, JSDoc included. Only the **test writer** sees it.
-  - `intent`: signature, JSDoc (summary, `@param`, `@returns`, `@throws`, other tags), plain comments directly above the unit, and the matching README section. **Never the body.** Only the **oracle** sees it.
+  - `intent`: signature, JSDoc (summary, `@param`, `@returns`, `@throws`, other tags), plain comments directly above the unit, and the matching README section. **Never the body.** The test writer and the repairer get it as "what the code is meant to do".
 - A test checks every unit, including the real Express router, to make sure no body line leaks into the intent.
 
 ## 4a-2. Generator (`backend/generator`)
@@ -138,52 +130,28 @@ The single door to Gemini.
   - It writes `/work/.tt-per-test.json`, giving every test's lines from one run.
 - **Line status:** the report step also writes `coverage-final.json`. Its `statementMap` and `branchMap` become covered / partial / missed lines for each file.
 - **Assertion detail:** Mocha's JSON carries `err.stack`, `err.expected` and `err.actual`. They reach the UI as `TestResult.stack` and `TestResult.assertion`.
-- **Localization:** `ochiai()` in `backend/core/src/localize.ts` turns per-test lines plus verdicts into ranked suspicious lines. The engine sends them as the `localization` event (the 12th event).
+- **Localization:** `ochiai()` in `backend/core/src/localize.ts` turns per-test lines plus the failing tests into ranked suspicious lines. The engine sends them as the `localization` event.
 - **UI:** the workspace editor shows line status in its gutter, and suspicious lines with ◆ rank markers.
 
 ## 5. Unit tests and API tests
 
-- **Unit tests** are written in the project's own framework: Mocha for most BugsJS subjects, Vitest for pasted code.
-- **API tests** use Supertest against the exported app object, so no real network port is needed. Route docs and OpenAPI specs feed the oracle's intent spec.
+- Both kinds are written as Mocha tests with Node's `assert`.
+- **API tests** use Supertest against the exported app object, so no real network port is needed.
 
-## 6. Intent-aware oracle
+## 5a. Files in a GitHub repo: ES modules and faked imports
 
-```mermaid
-flowchart LR
-    S[Signature, names, JSDoc,<br/>README, OpenAPI<br/>NO function body] --> I[Intent spec]
-    I --> P[Predict expected value<br/>from intent only, temp 0]
-    T[Failing test + error/diff] --> C
-    P --> C[Classify ×3<br/>temp 0.7]
-    I --> C
-    C --> V{Majority vote}
-    V --> TB[test bug]
-    V --> CB[code bug]
-    V --> U[unsure<br/>incl. 1-1-1 split]
-```
+- **ES modules:** the tests are CommonJS. `tt-tests/package.json` marks them so, and the file under test is instrumented for coverage before the run.
+- **Faked imports:** tests run without a network, so a file that imports a database client would fail to load.
+  - `fakeableImports()` (`backend/engine/src/project.ts`) lists the modules the file imports, and the prompt offers the test writer `fake(path, value)`.
+  - `fake()` uses Node's `module.registerHooks` inside the container to hand the file the fake value instead of the real module.
+  - A relative `require()` in a test is resolved from the folder of the file under test.
+- **Limits:** `import * as x` cannot be faked; a file that starts a server when it loads may still fail; the real queries are not checked.
+- The BugsJS evaluation does not use fakes.
 
-Steps:
-1. **Blind intent extraction.** The model never sees the implementation, so it can't just accept what the code does now.
-2. **Independent expected value.** The model predicts what the result *should* be for the test's input.
-3. **Classification, 3 samples with a majority vote.** Each sample returns a verdict, a confidence score and evidence.
+## 6. Evaluation (`backend/eval`)
 
-### 6a. As built (`backend/oracle` + the engine's oracle step)
-
-- **`Oracle.judge(case)`** makes 1 prediction call (`predict-expected`, temperature 0), then 3 vote calls (`oracle-vote`, temperature 0.7).
-  - Each vote gets its own seed (7, 8, 9).
-  - Every call goes through `Generator.ask()`, so it is cached, budgeted and recorded in the manifest.
-  - Cost: 4 calls per failing test, and 0 on a re-run.
-- **Blindness is tested:** no prompt contains `unit.source`. The oracle sees only `unit.intent`, the documented promises, the test and the failure.
-- **Engine oracle step**, run once per newly failing test:
-  - **code bug** → state `reported`. The test stays in the suite as the bug report and is never repaired.
-  - **test bug** → repaired with the `repair-test` prompt, then re-run in the same round. At most 2 repairs; still failing after that → `dropped` (`repair-failed`). A repaired test is not judged again.
-  - **unsure** → state `set-aside`: it is no longer run.
-- **Modes** (recorded in `manifest.oracle.mode`):
-  - `judge`: the full tool
-  - `repair-all`: `--no-oracle`, `settings.oracle = false`; the baseline for RQ3. Each repair event keeps the test before and after.
-  - `record`: no judge given; failures are only recorded
-- **Checkpoint:** each test stores its `verdict`, its full `judgement` (prediction and all 3 reasons, for the paper), its `repairs` count and its `lastFailure`. A quota stop in the middle of judging resumes without judging a test twice.
-
-**Known threat:** the prediction sees the test's code, which contains the test's own expected value, and that can pull the prediction toward the test.
+- `run-bug.ts` runs one tool on one bug; `label.ts` re-runs every version of every failing test 3× on the buggy and the fixed code; `report.ts` builds the tables.
+- The report scores all bugs again from the saved labels, so one rule applies to every result file.
 
 ## 7. Reproducibility: RunManifest
 
@@ -206,9 +174,9 @@ There are 11 events:
 - `run.started`
 - `step.started` / `step.finished`
 - `tests.generated` / `tests.executed`
-- `verdict` (with all 3 votes, plus intent, expected and actual)
-- `repair`
+- `repair` (outcome: fixed, still failing, possible bug or broken test)
 - `coverage`
+- `localization`
 - `budget`
 - `run.stopped` (with its `StopReason`)
 - `run.failed`
@@ -216,20 +184,7 @@ There are 11 events:
 Every event carries `runId`, `seq` and `at`. Over SSE, each event is one JSON message.
 
 The UI reads events from one of two sources, picked by `NEXT_PUBLIC_DATA=mock|api`:
-- **mock:** replays `frontend/fixtures/sample-run.json`, a recorded list of these same events. The UI build and the Playwright tests use this.
+- **mock:** replays `frontend/fixtures/sample-run.ts`, a hand-written list of these same events. The UI build and the Playwright tests use this.
 - **api:** the real SSE stream.
 
 Both sources share one interface, so switching is one setting.
-
-## 9. Build order
-
-| Dates | Step |
-|---|---|
-| Dec 12 | repo setup, CLAUDE.md, `.claude/`, docs, UI design (`docs/UI-DESIGN.md`), event contract |
-| Dec 13–14 | BugsJS trial in Docker (first version of the sandbox) |
-| Dec 15–17 | UI on fake data: 3 screens, Playwright tests |
-| Dec 18–20 | analyzer, generator + cache + manifest, execute + coverage, stop rules, engine, API (SSE); UI switches to the real API |
-| Dec 21–22 | oracle, repair or report branch, API tests |
-| Dec 23 | BugsJS harness + trial run (5 bugs) |
-| Dec 24–30 | full evaluation, baselines, ablations |
-| Dec 31 | results tables, freeze, paper outline |

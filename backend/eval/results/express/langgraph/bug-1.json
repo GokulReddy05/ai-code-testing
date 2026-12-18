@@ -1,0 +1,689 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 1,
+  "config": "langgraph",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/index.js",
+  "changedFiles": [
+    "lib/router/index.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug1-mxspnlsq",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "round-limit"
+  },
+  "rounds": 6,
+  "coverage": {
+    "line": 92.73,
+    "branch": 81.06
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 0,
+    "cachedCalls": 23,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "initializes a router and returns a callable function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "maps parameter placeholder to callback and supports chaining",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "uses middleware with default path and runs for requests",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "creates a new route for the given path",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "throws error when param callback is not a function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "adds parameter processing function when passed function directly to param",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "handles FQDN url correctly in router",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "responds to OPTIONS request automatically when no explicit handler exists",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "throws TypeError when use is called with non-function middleware",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "processes params correctly with parameter modifier functions",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "handles param name starting with colon correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "throws error when param callback is invalid after param modifier function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "throws TypeError when router use receives non-function in array",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "merges parameters with parent params correctly when numeric indices exist",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "handles error in param processing and continues chain",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "trims prefix correctly when mounting router",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "throws TypeError when router use receives non-function non-string path",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t18",
+      "name": "handles match layer error safely when path parsing throws",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "merges parent params when parent is null or non-object",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t20",
+      "name": "handles numeric gaps in param merging correctly",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t21",
+      "name": "throws error when param() is called with non-function after parameter modifiers",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "handles error in layer route dispatch when route error handler is triggered",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "throws TypeError when router use receives non-function in use arguments list",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "handles FQDN url with path length correctly in router",
+      "state": "active",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "returns error when route encounters layer error and skips route handling",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "trims prefix correctly when path delimiter does not match cleanly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t27",
+      "name": "handles parameter modifier function returning a function successfully",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t28",
+      "name": "merges params with parent params when parent has numeric indices and params lack zero index",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t29",
+      "name": "handles param modifier function returning non-function to throw error",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t30",
+      "name": "merges parameters with non-numeric parent parameters correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t31",
+      "name": "throws TypeError when router use is called with non-function path argument",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t32",
+      "name": "handles FQDN request url with query string properly",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t7",
+      "name": "handles FQDN url correctly in router",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://example.com/test').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t7",
+      "name": "handles FQDN url correctly in router",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test').expect(200, 'ok');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t8",
+      "name": "responds to OPTIONS request automatically when no explicit handler exists",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/user', function(req, res) { res.send(); }); var app = pkg(); app.use(router); await request(app).options('/user').expect(200, 'GET,HEAD');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t8",
+      "name": "responds to OPTIONS request automatically when no explicit handler exists",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/user', function(req, res) { res.send(); }); var app = pkg(); app.use(router); await request(app).options('/user').expect(200, 'GET');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t10",
+      "name": "processes params correctly with parameter modifier functions",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.param(function(name, fn) { return function(req, res, next, val) { req.processedId = val * 2; next(); }; }); router.get('/item/:id', function(req, res) { res.send(String(req.processedId)); }); var app = pkg(); app.use(router); await request(app).get('/item/21').expect(200, '42');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t10",
+      "name": "processes params correctly with parameter modifier functions",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.param(function(name, fn) { return function(req, res, next, val) { req.processedId = val * 2; next(); }; }); router.param('id', function(req, res, next, id){ next(); }); router.get('/item/:id', function(req, res) { res.send(String(req.processedId)); }); var app = pkg(); app.use(router); await request(app).get('/item/21').expect(200, '42');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t14",
+      "name": "merges parameters with parent params correctly when numeric indices exist",
+      "role": "original",
+      "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {\"0\":\"foo\",\"1\":\"foo\"});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "merges parameters with parent params correctly when numeric indices exist",
+      "role": "repair-1",
+      "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {\"0\":\"parent\",\"1\":\"foo\"});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "merges parameters with parent params correctly when numeric indices exist",
+      "role": "repair-2",
+      "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {'0':'parent','2':'foo'});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "throws TypeError when router use receives non-function non-string path",
+      "role": "original",
+      "body": "var router = mod(); var fn = function(req, res, next) { next(); }; assert.throws(function() { router.use(123, fn); }, /Router\\.use\\(\\) requires middleware function but got a number/);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "merges parent params when parent is null or non-object",
+      "role": "original",
+      "body": "var router = mod(); var merged1 = mixin({}, null); var res1 = mergeParams({a: '1'}, null); assert.deepStrictEqual(res1, {a: '1'}); var res2 = mergeParams({a: '1'}, undefined); assert.deepStrictEqual(res2, {a: '1'});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "merges parent params when parent is null or non-object",
+      "role": "repair-1",
+      "body": "var router = mod(); var res1 = mod.mergeParams({a: '1'}, null); assert.deepStrictEqual(res1, {a: '1'}); var res2 = mod.mergeParams({a: '1'}, undefined); assert.deepStrictEqual(res2, {a: '1'});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "merges parent params when parent is null or non-object",
+      "role": "repair-2",
+      "body": "var mergeParams = mod.route ? require('../lib/router/index').mergeParams : null; var res1 = mergeParams({a: '1'}, null); assert.deepStrictEqual(res1, {a: '1'}); var res2 = mergeParams({a: '1'}, undefined); assert.deepStrictEqual(res2, {a: '1'});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t20",
+      "name": "handles numeric gaps in param merging correctly",
+      "role": "original",
+      "body": "var res = mergeParams({'0': 'a'}, {'1': 'b'}); assert.strictEqual(res['0'], 'a'); assert.strictEqual(res['1'], 'b');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t20",
+      "name": "handles numeric gaps in param merging correctly",
+      "role": "repair-1",
+      "body": "var mergeParams = mod.__get__ ? mod.__get__('mergeParams') : require('../lib/router').mergeParams;\nvar res = mergeParams({'0': 'a'}, {'1': 'b'});\nassert.strictEqual(res['0'], 'a');\nassert.strictEqual(res['1'], 'b');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t20",
+      "name": "handles numeric gaps in param merging correctly",
+      "role": "repair-2",
+      "body": "var mergeParams = mod.mergeParams || require('../lib/router/index').mergeParams || (mod.__get__ && mod.__get__('mergeParams'));\nif (!mergeParams) {\n  var Router = mod;\n  var router = Router();\n  mergeParams = router.mergeParams;\n}\nvar res = mergeParams({'0': 'a'}, {'1': 'b'});\nassert.strictEqual(res['0'], 'a');\nassert.strictEqual(res['1'], 'b');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t23",
+      "name": "throws TypeError when router use receives non-function in use arguments list",
+      "role": "original",
+      "body": "var router = mod(); var err; try { router.use(123); } catch (e) { err = e; } assert.strictEqual(err instanceof TypeError, true); assert.strictEqual(err.message.includes('Router.use() requires middleware function but got a number'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t23",
+      "name": "throws TypeError when router use receives non-function in use arguments list",
+      "role": "repair-1",
+      "body": "var router = mod(); var err; try { router.use(123); } catch (e) { err = e; } assert.strictEqual(err instanceof TypeError, true); assert.strictEqual(err.message.includes('Router.use() requires middleware function but got a Number'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "handles FQDN url with path length correctly in router",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod(); router.get('http://example.com/foo', function(req, res){ res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://example.com/foo').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "handles FQDN url with path length correctly in router",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/foo', function(req, res){ res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://example.com/foo').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t24",
+      "name": "handles FQDN url with path length correctly in router",
+      "role": "repair-2",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/foo', function(req, res){ res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/foo').set('Host', 'example.com').expect(200, 'ok');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t28",
+      "name": "merges params with parent params when parent has numeric indices and params lack zero index",
+      "role": "original",
+      "body": "var request = require('supertest'); var router = mod({mergeParams: true}); router.get('/:id', function(req, res){ res.send(req.params); }); var app = pkg(); app.use('/item/:parent_id', function(req, res, next){ req.params = { 0: req.params.parent_id }; next(); }, router); await request(app).get('/item/abc/123').expect(200, {\"0\":\"abc\",\"id\":\"123\"});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t28",
+      "name": "merges params with parent params when parent has numeric indices and params lack zero index",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod({mergeParams: true}); router.get('/:id', function(req, res){ res.send(req.params); }); var app = pkg(); app.use('/item/:parent_id', function(req, res, next){ req.params = { parent_id: req.params.parent_id }; next(); }, router); await request(app).get('/item/abc/123').expect(200, {\"parent_id\":\"abc\",\"id\":\"123\"});",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t32",
+      "name": "handles FQDN request url with query string properly",
+      "role": "original",
+      "body": "var express = pkg; var app = express(); var router = express.Router(); router.get('/', function(req, res) { res.send('ok'); }); app.use(router); var request = require('supertest'); await request(app).get('http://example.com/?query=1').expect(200, 'ok');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t32",
+      "name": "handles FQDN request url with query string properly",
+      "role": "repair-1",
+      "body": "var express = pkg; var app = express(); var router = express.Router(); router.get('/', function(req, res) { res.send('ok'); }); app.use(router); var request = require('supertest'); await request(app).get('/?query=1').expect(200, 'ok');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 3,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T08:21:04.084Z"
+}

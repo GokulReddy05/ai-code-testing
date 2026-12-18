@@ -14,7 +14,7 @@
 4. Open http://localhost:3000 and click through Home, New test run and one old run, so every page is compiled before the panel watches.
 5. Zoom the browser to 110–125% so the back row can read it.
 
-**Plan B** (no Docker or no internet): stop terminal 2, run `npm run dev:web` (without `NEXT_PUBLIC_DATA=api`). The app replays a recorded run of the same example; say "this is a recorded run of the same code".
+**Plan B** (no Docker or no internet): stop terminal 2, run `npm run dev:web` (without `NEXT_PUBLIC_DATA=api`). The app replays a built-in example on the same code. It was written by hand to show every screen, so say "this is example data", not "this is a recorded run".
 
 ## The script
 
@@ -22,12 +22,16 @@
 |---|---|---|
 | 1 | **Home** | "TestingTool tells you whether your code works under different conditions. You paste a file or give a GitHub link; AI agents write a test for each condition, run them safely in Docker, fix their own wrong tests, and report what doesn't work." |
 | 2 | **New test run** | "I paste a file, or I could give a GitHub link to any JavaScript project. There is nothing to configure: it writes unit tests for functions and API tests for routes, and stops by fixed rules." |
-| 3 | Point at line 9 of `pricing.js` | "The comment promises a RangeError if the discount is outside 0 to 100, but the code only checks above 100. That is a planted bug; let's see if the tool finds it without being told." |
+| 3 | Point at line 9 of `pricing.js` | "The comment promises a RangeError if the discount is outside 0 to 100, but the code only checks above 100. That is a planted bug. Watch what happens to the test for it." |
 | 4 | **Start test run** | "It works in rounds, as a LangGraph agent graph: an analyzer reads the code, a test writer writes tests, a runner runs them in Docker, a repairer fixes failing tests, then it measures coverage and decides whether to go on." (about 30–60 s) |
-| 5 | Result line | "**Your code works in 10 of 11 conditions tested. 1 possible bug.** 100% of lines tested." |
-| 6 | The `applyDiscount` block, red row | "`applyDiscount` works in 5 of 6 conditions. For a negative discount the test expected a RangeError; the code returned a price. The repairer tried to fix the test twice, assuming the test was wrong; it still failed, so it is reported: doesn't work." |
-| 7 | **Possible bugs** tab | "Each possible bug with expected vs. what the code gave, the fixes that were tried, and a bug report to download. Tests that crashed by themselves are removed as broken, not reported." |
-| 8 | **Your code** tab | "And which lines the tests ran." |
+| 5 | Result line and the report table | "For every test: the input, the expected output, the actual output, and PASS or FAIL. 100% of lines and branches tested." |
+| 6 | The `applyDiscount` test "throws RangeError when discount percent is below 0" | "This is our main limitation. The test writer tested -1 correctly and the test failed, because of the planted bug. The repairer assumed the test was wrong and changed the input to 101, so now it passes. 100% coverage, and the bug is hidden." |
+| 7 | **Your code** tab | "And which lines the tests ran." |
+| 8 | Results slide or `backend/eval/results/report/express.md` | "On 13 real Express bugs we tested 93.8% of lines against TestPilot's 66.9%, with a third of the requests but more tokens. Neither tool reported a bug. So rounds raise coverage a lot, and coverage alone does not find bugs." |
+
+Step 6 describes the real run of 2026-12-18 (`run-20261218-135527-34ca`). Rehearse first and describe what your own run shows: a change to the code or the prompts gives new answers.
+
+**To show a failing row and the Possible bugs tab,** use Plan B's example data.
 
 ## If something goes wrong
 | Symptom | Fix |

@@ -103,6 +103,23 @@ describe("labelling in the sandbox", () => {
     ]);
   });
 
+  it("a version with a syntax error is a wrong test and does not stop the others from being labelled", async () => {
+    const files: string[] = [];
+    const session = (): TestSession => ({
+      prepare: async () => {},
+      dispose: async () => {},
+      run: async (file) => {
+        files.push(file.content);
+        return { reportFound: true, cases: [{ fullTitle: "x t2/original", title: "t2/original", outcome: "passed", durationMs: 1 }], coverage: null, lineStatus: null, stderrTail: "" };
+      },
+    });
+    const bad = "assert.ok(etag.startsWith('W/\\\"\"));"; // TestPilot, Express bug 5: an unterminated string
+    const res = await labelVersions([{ testId: "t1", name: "a", role: "original", body: bad }, { testId: "t2", name: "b", role: "original", body: "assert.ok(1);" }], { targetFile: "x.js", session });
+    expect(files[0]).not.toContain("startsWith");
+    expect(res.problem).toBeUndefined();
+    expect(res.versions.map((v) => v.truth)).toEqual(["test-bug", "passes-on-buggy"]);
+  });
+
   it("refuses to label when the file does not load", async () => {
     const broken: TestSession = { prepare: async () => {}, dispose: async () => {}, run: async () => ({ reportFound: false, cases: [], coverage: null, lineStatus: null, stderrTail: "SyntaxError" }) };
     const res = await labelVersions([{ testId: "t1", name: "a", role: "original", body: "x" }], { targetFile: "x.js", session: () => broken });
@@ -126,6 +143,12 @@ describe("per-bug summary (the paper's raw numbers)", () => {
   it("revealed but not reported: the test was dropped (TestPilot discards failing tests)", () => {
     const s = summarize([rec("t1", { state: "dropped", dropReason: "discarded-failing" })], [lab("t1", "original", "code-bug")]);
     expect(s).toEqual({ revealed: true, detected: false, falseAlarms: 0, hidden: 0 });
+  });
+
+  it("a bug revealed only by the repaired version counts (TestPilot's retry, Express bug 3)", () => {
+    const versions = [lab("t1", "original", "test-bug"), lab("t1", "repair-1", "code-bug")];
+    expect(summarize([rec("t1", { state: "dropped", repairs: 1, dropReason: "discarded-failing" })], versions)).toEqual({ revealed: true, detected: false, falseAlarms: 0, hidden: 0 });
+    expect(summarize([rec("t1", { state: "possible-bug", repairs: 1 })], versions)).toEqual({ revealed: true, detected: true, falseAlarms: 0, hidden: 0 });
   });
 
   it("a bug-revealing test repaired until it passes on the buggy code is a HIDDEN bug", () => {

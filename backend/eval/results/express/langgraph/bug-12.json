@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 12,
+  "config": "langgraph",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/layer.js",
+  "changedFiles": [
+    "lib/router/layer.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug12-mxst66ko",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "coverage-target"
+  },
+  "rounds": 4,
+  "coverage": {
+    "line": 100,
+    "branch": 92.86
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 2,
+    "cachedCalls": 4,
+    "inputTokens": 3454,
+    "outputTokens": 202
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "constructs a layer instance",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "handles error with standard error handler",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "bypasses error with non standard error handler",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "handles request with standard request handler",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "matches path correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "returns false when matching null path",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "constructs a layer instance without using new keyword",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "catches error thrown in error handler and passes to next",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "bypasses request handler when function length is greater than 3",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "matches path with fast slash when options end is false and path is slash",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "returns false and clears properties when path does not match",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "throws 400 TypeError when decoding invalid uri component",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "uses default empty options when options are not provided",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "catches error thrown in request handler and passes to next",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "decodes non string parameter value directly without decoding",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "decode_param returns non-string values as-is",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t17",
+      "name": "decode_param handles non-string value directly when called",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t18",
+      "name": "match populates params when value is undefined and hasOwnProperty check passes",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t17",
+      "name": "decode_param handles non-string value directly when called",
+      "role": "original",
+      "body": "var decodeParam = mod.__get__ ? mod.__get__('decode_param') : require('./lib/router/layer'); var layer = new mod('/foo', {}, function(req, res, next) {}); var result = layer.match('/foo'); assert.strictEqual(result, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "decode_param handles non-string value directly when called",
+      "role": "repair-1",
+      "body": "var decodeParam = mod.__get__ ? mod.__get__('decode_param') : require('../../lib/router/layer'); var layer = new mod('/foo', {}, function(req, res, next) {}); var result = layer.match('/foo'); assert.strictEqual(result, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t17",
+      "name": "decode_param handles non-string value directly when called",
+      "role": "repair-2",
+      "body": "var decodeParam = mod.__get__ ? mod.__get__('decode_param') : require('rewire')('../../lib/router/layer').__get__('decode_param'); var result = decodeParam(123); assert.strictEqual(result, 123);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T10:59:11.293Z"
+}

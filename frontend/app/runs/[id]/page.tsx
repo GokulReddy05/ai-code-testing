@@ -165,7 +165,8 @@ function Tabs({ run, tab, setTab }: { run: RunState; tab: Tab; setTab: (t: Tab) 
   const order: Tab[] = ["results", "checks", "code", "activity"];
   const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const label: Record<Tab, string> = {
-    results: `Test results (${run.tests.length})`,
+    // The tests in the table: a removed broken test is not one of them.
+    results: `Test results (${run.tests.filter((t) => t.status !== "broken").length})`,
     checks: `Possible bugs (${possibleBugs(run).length})`,
     code: "Your code",
     activity: "How the run went",

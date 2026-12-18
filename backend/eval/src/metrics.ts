@@ -2,7 +2,7 @@
  * The paper's numbers, computed from the per-bug result files.
  * Pure functions only: every table can be rebuilt from backend/eval/results with one command.
  */
-import type { BugResult } from "./run-bug.ts";
+import { revealingTestIds, type BugResult } from "./run-bug.ts";
 
 /** Small seeded PRNG (mulberry32): bootstrap intervals are the same on every rebuild. */
 export function rng(seed: number): () => number {
@@ -65,7 +65,7 @@ export interface ConfigSummary {
   falseAlarms: number;
   /** RQ3: bug-revealing tests later repaired into passing on the buggy code. */
   hidden: number;
-  /** All bug-revealing tests (as first written). */
+  /** All bug-revealing tests (any version of them). */
   revealingTests: number;
   meanLine: number;
   meanBranch: number;
@@ -88,7 +88,7 @@ export function summarizeConfig(config: string, results: readonly BugResult[]): 
     detected: results.filter((r) => r.summary.detected).length,
     falseAlarms: results.reduce((s, r) => s + r.summary.falseAlarms, 0),
     hidden: results.reduce((s, r) => s + r.summary.hidden, 0),
-    revealingTests: results.reduce((s, r) => s + r.labelled.filter((v) => v.role === "original" && v.truth === "code-bug").length, 0),
+    revealingTests: results.reduce((s, r) => s + revealingTestIds(r.labelled).size, 0),
     meanLine: mean(results.flatMap((r) => (r.coverage ? [r.coverage.line] : []))),
     meanBranch: mean(results.flatMap((r) => (r.coverage ? [r.coverage.branch] : []))),
     meanCalls: mean(results.map((r) => r.usage.calls)),

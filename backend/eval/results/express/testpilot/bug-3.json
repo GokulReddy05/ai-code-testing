@@ -1043,7 +1043,7 @@
     }
   ],
   "summary": {
-    "revealed": false,
+    "revealed": true,
     "detected": false,
     "falseAlarms": 0,
     "hidden": 0

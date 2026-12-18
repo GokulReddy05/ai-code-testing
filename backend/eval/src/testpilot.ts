@@ -25,11 +25,11 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { Script } from "node:vm";
 import { analyzeFile } from "@testingtool/analyzer";
 import type { Unit } from "@testingtool/core";
 import type { RoundRun, TestSession } from "@testingtool/engine";
 import { assembleTestFile, registerPromptFile, type Generator, type ProjectContext } from "@testingtool/generator";
+import { compiles } from "./label.ts";
 
 export const TESTPILOT_ID = "testpilot";
 registerPromptFile(TESTPILOT_ID, new URL("./testpilot.ts", import.meta.url));
@@ -126,15 +126,6 @@ export function testpilotPrompt(fn: FunctionInfo, info: readonly Info[], ctx: { 
 }
 
 const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s+/g, " ").trim();
-function compiles(body: string): boolean {
-  try {
-    new Script(`(async function () {\n${body}\n})`);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export interface TestPilotTest {
   id: string;
   fn: string;

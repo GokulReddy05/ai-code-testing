@@ -281,7 +281,7 @@ export function resultSentence(run: RunState): { text: string; tone: "bug" | "ne
     const round = run.rounds.at(-1)?.round ?? 0;
     return { text: round > 0 ? `Running: round ${round} of up to ${run.started?.settings.maxRounds ?? 6}. Results appear as tests finish.` : "Starting: reading your code…", tone: "neutral" };
   }
-  if (c.conditions === 0) return { text: c.notRun > 0 ? "Nothing was tested: the tests could not load your code." : "No conditions could be tested.", tone: "failed" };
+  if (c.conditions === 0) return { text: c.notRun > 0 ? "Nothing was tested: the tests could not load your code." : c.broken > 0 ? "Nothing was tested: the tests the AI wrote did not work." : "No conditions could be tested.", tone: "failed" };
   if (c.fails > 0) {
     return { text: `Your code works in ${c.works} of ${plural(c.conditions, "condition", "conditions")} tested. ${plural(c.fails, "possible bug", "possible bugs")}.`, tone: "bug" };
   }

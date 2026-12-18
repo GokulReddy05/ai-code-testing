@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { bootstrapCI, mcnemar, summarizeConfig, type ConfigSummary } from "./metrics.ts";
-import { CONFIGS, type BugResult } from "./run-bug.ts";
+import { CONFIGS, summarize, type BugResult } from "./run-bug.ts";
 
 const RESULTS = path.resolve(import.meta.dirname, "../results");
 const RUNS = path.resolve(import.meta.dirname, "../../../runs");
@@ -21,6 +21,8 @@ export function loadResults(resultsDir: string, project: string, config: string)
   return readdirSync(dir)
     .filter((f) => /^bug-\d+\.json$/.test(f))
     .map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as BugResult)
+    // Scored here from the saved labels, so every bug is scored by the same, current rule.
+    .map((r) => ({ ...r, summary: summarize(r.tests, r.labelled) }))
     .sort((a, b) => a.bug - b.bug);
 }
 
@@ -46,24 +48,41 @@ export function sessionTotals(events: ReadonlyArray<{ type: string; calls?: numb
   return { calls: total.calls + last.calls, inputTokens: total.inputTokens + last.inputTokens, outputTokens: total.outputTokens + last.outputTokens };
 }
 
-/** Use the whole run's usage (all sessions) from runs/<runId>/events.jsonl when it exists. */
-export function withRunUsage(r: BugResult, runsDir: string): BugResult {
+/** A run's saved events; none for a TestPilot run (it keeps no event log). */
+function runEvents(r: BugResult, runsDir: string): Array<{ type: string }> {
   const file = path.join(runsDir, r.runId, "events.jsonl");
-  if (!existsSync(file)) return r;
-  const events = readFileSync(file, "utf8")
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
     .split("\n")
     .filter((l) => l.trim())
     .map((l) => JSON.parse(l) as { type: string });
+}
+
+/** Use the whole run's live usage (all sessions), from its events. */
+export function withRunUsage(r: BugResult, events: ReadonlyArray<{ type: string }>): BugResult {
   const t = sessionTotals(events);
   return t && t.calls >= r.usage.calls ? { ...r, usage: { ...r.usage, ...t } } : r;
 }
 
 /**
- * A TestPilot run is one session that never resumes, so an answer served from the cache (left by an
- * earlier, interrupted attempt) still stands for one request of this run: count it.
+ * Requests a run needed, counted the same way for both tools: an answer served from the cache (left
+ * by an earlier run) still stands for one request. The tokens of cached answers are not in `usage`,
+ * so `liveCalls` keeps how many requests the recorded tokens belong to.
+ * `usage.cachedCalls` covers only a run's last session, so for a resumed LangGraph run the event log
+ * (one event per answer used: a round of tests, a repair) is the floor.
  */
-export function testpilotRequests(r: BugResult): BugResult {
-  return { ...r, usage: { ...r.usage, calls: r.usage.calls + r.usage.cachedCalls } };
+export function withRequests(r: BugResult, events: ReadonlyArray<{ type: string }> = []): BugResult & { liveCalls: number } {
+  const answers = events.filter((e) => e.type === "tests.generated" || e.type === "repair").length;
+  const requests = Math.max(answers, r.usage.calls + r.usage.cachedCalls);
+  return { ...r, liveCalls: r.usage.calls, usage: { ...r.usage, calls: requests } };
+}
+
+/** Mean input tokens per bug, estimated as (tokens per live request) x (requests per bug). */
+export function estimatedInputTokens(rs: ReadonlyArray<BugResult & { liveCalls?: number }>): number {
+  const live = rs.reduce((n, r) => n + (r.liveCalls ?? r.usage.calls), 0);
+  if (live === 0) return NaN;
+  const perRequest = rs.reduce((n, r) => n + r.usage.inputTokens, 0) / live;
+  return (perRequest * rs.reduce((n, r) => n + r.usage.calls, 0)) / rs.length;
 }
 
 /** A run that crashed (network, Docker) has no valid result yet; it is re-run, not scored. */
@@ -93,21 +112,25 @@ export function buildReport(project: string, allByConfig: Record<string, BugResu
     "",
     "RQ1 = coverage, RQ2 = bugs revealed (a test fails on the buggy code and passes on the fixed code) and reported as possible bugs, RQ3 = bug-revealing tests that a repair turned into passing on the buggy code (hidden), RQ4 = cost.",
     "",
-    "| Tool | Bugs | Line cov. (RQ1) | Branch cov. (RQ1) | Revealed (RQ2) | **Reported** (RQ2) | False reports | Hidden (RQ3) | Calls/bug (RQ4) | Stop reasons |",
-    "|---|---|---|---|---|---|---|---|---|---|",
+    "| Tool | Bugs | Line cov. (RQ1) | Branch cov. (RQ1) | Revealed (RQ2) | **Reported** (RQ2) | False reports | Hidden (RQ3) | Requests/bug (RQ4) | Input tokens/bug (RQ4) | Stop reasons |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
   );
   const covs = (config: string, k: "line" | "branch") => (byConfig[config] ?? []).flatMap((r) => (r.coverage ? [r.coverage[k]] : []));
   const meanOf = (xs: number[]) => (xs.length === 0 ? NaN : xs.reduce((a, b) => a + b, 0) / xs.length);
   const lineCI = (config: string) => bootstrapCI(covs(config, "line"), meanOf);
   const branchCI = (config: string) => bootstrapCI(covs(config, "branch"), meanOf);
+  const tokens = (config: string) => {
+    const t = estimatedInputTokens(byConfig[config] ?? []);
+    return Number.isNaN(t) ? "–" : `~${Math.round(t / 1000)}k`;
+  };
   for (const s of summaries) {
     md.push(
-      `| ${s.config} | ${s.bugs} | ${num(s.meanLine, 1)}%${ci(lineCI(s.config), (x) => num(x, 1))} | ${num(s.meanBranch, 1)}%${ci(branchCI(s.config), (x) => num(x, 1))} | ${s.revealed} | **${s.detected}** | ${s.falseAlarms} | ${s.hidden} of ${s.revealingTests} | ${num(s.meanCalls, 1)} | ${Object.entries(s.stopReasons).map(([k, v]) => `${k} ${v}`).join(", ")} |`,
+      `| ${s.config} | ${s.bugs} | ${num(s.meanLine, 1)}%${ci(lineCI(s.config), (x) => num(x, 1))} | ${num(s.meanBranch, 1)}%${ci(branchCI(s.config), (x) => num(x, 1))} | ${s.revealed} | **${s.detected}** | ${s.falseAlarms} | ${s.hidden} of ${s.revealingTests} | ${num(s.meanCalls, 1)} | ${tokens(s.config)} | ${Object.entries(s.stopReasons).map(([k, v]) => `${k} ${v}`).join(", ")} |`,
     );
   }
   md.push(
     "",
-    "Coverage: mean over bugs, with a 95% bootstrap CI. Calls/bug counts Gemini requests over all sessions of a run (for TestPilot, cached answers count too: it is one pass with a fixed budget).",
+    "Coverage: mean over bugs, with a 95% bootstrap CI. Requests/bug counts every AI answer a run used, cached or not, the same way for both tools. Input tokens/bug is an estimate: the mean size of the requests that were sent live, times requests/bug. TestPilot never reports bugs (it deletes failing tests), so it cannot have false reports.",
     "",
   );
 
@@ -128,8 +151,8 @@ export function buildReport(project: string, allByConfig: Record<string, BugResu
     md.push(`**McNemar (bugs revealed, ${paired.length} paired bugs):** only LangGraph ${m.onlyA}, only TestPilot ${m.onlyB}, p = ${num(m.p, 3)}.`, "");
   }
 
-  md.push("## Per bug", "", "| Bug | Tool | Target | Revealed | Reported | False reports | Hidden | Coverage | Calls | Stop |", "|---|---|---|---|---|---|---|---|---|---|");
-  const bugsCsv = ["project,bug,config,target,category,revealed,detected,false_alarms,hidden,line,branch,intent,calls,cached_calls,input_tokens,output_tokens,rounds,stop,label_problem"];
+  md.push("## Per bug", "", "| Bug | Tool | Target | Revealed | Reported | False reports | Hidden | Coverage | Requests | Stop |", "|---|---|---|---|---|---|---|---|---|---|");
+  const bugsCsv = ["project,bug,config,target,category,revealed,detected,false_alarms,hidden,line,branch,intent,requests,cached_calls,input_tokens,output_tokens,rounds,stop,label_problem"];
   for (const [config, rs] of Object.entries(byConfig)) {
     for (const r of rs) {
       md.push(
@@ -148,7 +171,7 @@ export function buildReport(project: string, allByConfig: Record<string, BugResu
     "\\begin{table}[t]\\centering",
     `\\caption{TestingTool (LangGraph) vs.\\ TestPilot on BugsJS ${project}.}`,
     "\\begin{tabular}{lrrrrrrrr}\\toprule",
-    "Tool & Bugs & Revealed & Reported & False rep. & Hidden & Line \\% & Branch \\% & Calls \\\\ \\midrule",
+    "Tool & Bugs & Revealed & Reported & False rep. & Hidden & Line \\% & Branch \\% & Requests \\\\ \\midrule",
     ...summaries.map(texRow),
     "\\bottomrule\\end{tabular}\\end{table}",
     "",
@@ -162,7 +185,10 @@ function main() {
   const project = values.project!.toLowerCase();
   const byConfig: Record<string, BugResult[]> = {};
   for (const c of CONFIGS) {
-    const rs = loadResults(RESULTS, project, c).map((r) => (c === "testpilot" ? testpilotRequests(r) : withRunUsage(r, RUNS)));
+    const rs = loadResults(RESULTS, project, c).map((r) => {
+      const events = runEvents(r, RUNS);
+      return withRequests(withRunUsage(r, events), events);
+    });
     if (rs.length > 0) byConfig[c] = rs;
   }
   if (Object.keys(byConfig).length === 0) throw new Error(`No results yet in ${path.join(RESULTS, project)}`);

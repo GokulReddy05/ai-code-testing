@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bootstrapCI, buildReport, isCompleted, mcnemar, rng, sessionTotals, type BugResult } from "./index.ts";
+import { bootstrapCI, buildReport, isCompleted, mcnemar, rng, sessionTotals, withRequests, estimatedInputTokens, type BugResult } from "./index.ts";
 
 describe("statistics", () => {
   it("the seeded PRNG is reproducible", () => {
@@ -66,6 +66,17 @@ describe("the report", () => {
 });
 
 describe("report hygiene", () => {
+  it("counts a cached answer as a request for both tools, and estimates tokens from the live ones", () => {
+    const usage = { calls: 2, cachedCalls: 8, inputTokens: 1000, outputTokens: 1 };
+    expect(withRequests(result(1, "testpilot", { usage })).usage.calls).toBe(10);
+    const ours = withRequests(result(1, "langgraph", { usage }));
+    expect(ours.usage.calls).toBe(10);
+    expect(estimatedInputTokens([ours])).toBe(5000); // 500 per live request x 10
+    // A resumed run: the last session saw 3 answers, the event log 12.
+    const events = [...Array(4).fill({ type: "tests.generated" }), ...Array(8).fill({ type: "repair" })];
+    expect(withRequests(result(1, "langgraph", { usage: { ...usage, calls: 3, cachedCalls: 0 } }), events).usage.calls).toBe(12);
+  });
+
   it("adds up live calls across sessions (a counter drop marks a resume)", () => {
     const b = (calls: number) => ({ type: "budget", calls, inputTokens: calls * 10, outputTokens: calls });
     // session 1 reached 37 calls, crashed; session 2 resumed and used 5 more

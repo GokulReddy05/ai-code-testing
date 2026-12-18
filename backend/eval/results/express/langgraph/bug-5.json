@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 5,
+  "config": "langgraph",
+  "category": "incorrect feature implementation --> incorrect filepath",
+  "target": "lib/utils.js",
+  "changedFiles": [
+    "lib/utils.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug5-mxsqwly3",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "coverage-target"
+  },
+  "rounds": 3,
+  "coverage": {
+    "line": 98.77,
+    "branch": 90.91
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 2,
+    "cachedCalls": 4,
+    "inputTokens": 5139,
+    "outputTokens": 175
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "generates strong etag for string body",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "generates weak etag for string body",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "checks absolute path correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "normalizes type string without slash",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "compiles etag function for unknown value by throwing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "sets charset in content type string",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "normalizes multiple types in an array",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "compiles etag for boolean and string options",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "compiles query parser for various options and throws on unknown",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "compiles proxy trust for different types of arguments",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "checks various formats of absolute paths",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "returns type unchanged when type or charset is missing in setCharset",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "acceptParams parses quality and other parameters correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "compileTrust compiles comma-separated string values into proxyaddr function",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "compileQueryParser extended parses with qs allowPrototypes",
+      "state": "possible-bug",
+      "repairs": 2,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t1",
+      "name": "generates strong etag for string body",
+      "role": "original",
+      "body": "var res = mod.etag('hello world');\nassert.strictEqual(typeof res, 'string');\nassert.strictEqual(res.substring(0, 2), '\"\\\"');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t1",
+      "name": "generates strong etag for string body",
+      "role": "repair-1",
+      "body": "var res = mod.etag('hello world');\nassert.strictEqual(typeof res, 'string');\nassert.strictEqual(res.substring(0, 1), '\"');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t15",
+      "name": "compileQueryParser extended parses with qs allowPrototypes",
+      "role": "original",
+      "body": "var fn = mod.compileQueryParser('extended'); var query = fn('toString=foo'); assert.strictEqual(typeof query.toString, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 1,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T08:53:25.286Z"
+}

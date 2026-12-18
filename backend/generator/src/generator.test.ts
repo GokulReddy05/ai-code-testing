@@ -198,6 +198,20 @@ describe("parsing and prompts", () => {
     expect(p.system).toContain('"checks"');
   });
 
+  it("fake() and the file's own paths are added only when the file has imports to fake", () => {
+    const tests = [{ name: "x", body: "assert.ok(mod);" }];
+    const project = { name: "app", tools: [], fakes: [{ spec: "../config/db", kind: "cjs" as const }] };
+    const f = assembleTestFile("src/controllers/admin.js", tests, project);
+    expect(() => new Script(f.content)).not.toThrow();
+    expect(f.content).toContain("function fake(spec, value)");
+    expect(f.content).toContain("afterEach(function () { __ttFakes = {}; });");
+    expect(writeTestsPrompt({ ...writeInput, project }).input).toContain("NO database, network");
+    // The BugsJS evaluation passes no fakes: its test files and prompts must not change.
+    const plain = { name: "express", tools: ["supertest"] };
+    expect(assembleTestFile("lib/request.js", tests, plain).content).not.toMatch(/fake|require = /);
+    expect(writeTestsPrompt({ ...writeInput, project: plain }).input).not.toMatch(/fake|besides the modules/);
+  });
+
   it("tells the model how `mod` looks for an ES module, and only for one", () => {
     const esm = writeTestsPrompt({ ...writeInput, project: { name: "app", tools: [] }, source: "import { x } from './x.js';\nexport const registerUser = async (req, res) => {};" });
     expect(esm.input).toContain("`mod.default`");

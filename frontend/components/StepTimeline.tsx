@@ -5,7 +5,7 @@ import { STEP_LABEL, type RoundState } from "@/lib/run-state";
 import { useNow } from "@/lib/run-store";
 
 /** The six steps of the current round, numbered because they are a real sequence. Earlier rounds collapse to one line. */
-export function StepTimeline({ rounds, finished }: { rounds: RoundState[]; finished: boolean }) {
+export function StepTimeline({ rounds, finished, removed = 0 }: { rounds: RoundState[]; finished: boolean; removed?: number }) {
   const current = rounds.at(-1);
   const running = !finished && current?.steps.some((s) => s.status === "running") === true;
   const now = useNow(running);
@@ -58,6 +58,11 @@ export function StepTimeline({ rounds, finished }: { rounds: RoundState[]; finis
               );
             })}
         </ul>
+      )}
+      {removed > 0 && (
+        <p className="text-ink-muted" data-testid="removed-tests">
+          {removed} {removed === 1 ? "test was" : "tests were"} removed: the AI wrote {removed === 1 ? "it" : "them"} wrongly and 2 fixes did not help. This says nothing about your code.
+        </p>
       )}
     </div>
   );

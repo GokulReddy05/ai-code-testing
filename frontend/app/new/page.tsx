@@ -153,7 +153,7 @@ export default function NewRun() {
             </ul>
           </div>
           <PrivacyNote />
-          {runSource.kind === "mock" && <p className="text-caption text-ink-muted">Demo mode: every run replays a recorded example on pricing.js.</p>}
+          {runSource.kind === "mock" && <p className="text-caption text-ink-muted">Demo mode: every run replays a built-in example on pricing.js.</p>}
         </aside>
       </div>
     </>

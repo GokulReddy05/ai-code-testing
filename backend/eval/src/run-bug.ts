@@ -28,7 +28,7 @@ export interface TestRecord {
 }
 
 export interface BugSummary {
-  /** Some generated test (as first written) fails on buggy and passes on fixed. */
+  /** Some version of a generated test (as first written, or repaired) fails on buggy and passes on fixed. */
   revealed: boolean;
   /** A bug-revealing test was REPORTED as a possible bug (it stayed failing after the repairs). */
   detected: boolean;
@@ -64,20 +64,22 @@ export interface BugResult {
 
 /** The per-bug numbers the paper's tables are built from. Pure, so it is unit-tested. */
 export function summarize(tests: readonly TestRecord[], labelled: readonly LabelledVersion[]): BugSummary {
-  const original = new Map(labelled.filter((v) => v.role === "original").map((v) => [v.testId, v]));
-  const revealing = new Set([...original.values()].filter((v) => v.truth === "code-bug").map((v) => v.testId));
+  const revealing = revealingTestIds(labelled);
+  /** What a report shows the user: the test's latest version. */
+  const last = new Map(labelled.map((v) => [v.testId, v]));
   const reported = tests.filter((t) => t.state === "possible-bug");
-  const hidden = [...revealing].filter((id) => {
-    const t = tests.find((x) => x.testId === id);
-    const last = labelled.filter((v) => v.testId === id).at(-1);
-    return t?.state === "active" && last !== undefined && last.role !== "original" && last.truth === "passes-on-buggy";
-  });
+  const hidden = [...revealing].filter((id) => tests.find((x) => x.testId === id)?.state === "active" && last.get(id)?.truth === "passes-on-buggy");
   return {
     revealed: revealing.size > 0,
-    detected: reported.some((t) => revealing.has(t.testId)),
-    falseAlarms: reported.filter((t) => !revealing.has(t.testId) && original.get(t.testId)?.truth !== "flaky").length,
+    detected: reported.some((t) => last.get(t.testId)?.truth === "code-bug"),
+    falseAlarms: reported.filter((t) => last.get(t.testId)?.truth !== "code-bug" && last.get(t.testId)?.truth !== "flaky").length,
     hidden: hidden.length,
   };
+}
+
+/** Tests with ANY version, as first written or repaired, that fails on buggy and passes on fixed. */
+export function revealingTestIds(labelled: readonly LabelledVersion[]): Set<string> {
+  return new Set(labelled.filter((v) => v.truth === "code-bug").map((v) => v.testId));
 }
 
 export interface RunBugOptions {

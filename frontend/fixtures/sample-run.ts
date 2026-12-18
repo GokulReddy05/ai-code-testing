@@ -1,5 +1,5 @@
 /**
- * A recorded sample run, made of the exact events the real engine will send.
+ * A hand-written sample run (not the output of a real run), made of the exact events the real engine will send.
  * Used in mock mode (NEXT_PUBLIC_DATA=mock) and by the Playwright tests.
  *
  * Story: pricing.js, 3 rounds.

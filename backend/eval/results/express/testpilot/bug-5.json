@@ -9,7 +9,7 @@
     "lib/utils.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-testpilot-bug5-mxsn7e8n",
+  "runId": "eval-express-testpilot-bug5-mxsw325q",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "finished"
@@ -21,19 +21,16 @@
   },
   "intentCoverage": null,
   "usage": {
-    "calls": 57,
-    "cachedCalls": 0,
-    "inputTokens": 15641,
-    "outputTokens": 3449
+    "calls": 0,
+    "cachedCalls": 57,
+    "inputTokens": 0,
+    "outputTokens": 0
   },
   "tests": [
     {
       "testId": "tp1",
       "name": "etag (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -41,9 +38,6 @@
       "testId": "tp2",
       "name": "wetag (base)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -51,9 +45,6 @@
       "testId": "tp3",
       "name": "isAbsolute (base)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": "discarded-failing"
     },
@@ -61,9 +52,6 @@
       "testId": "tp4",
       "name": "normalizeType (base)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -71,9 +59,6 @@
       "testId": "tp5",
       "name": "normalizeTypes (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -81,9 +66,6 @@
       "testId": "tp6",
       "name": "acceptParams (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -91,9 +73,6 @@
       "testId": "tp7",
       "name": "compileETag (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -101,9 +80,6 @@
       "testId": "tp8",
       "name": "compileQueryParser (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -111,9 +87,6 @@
       "testId": "tp9",
       "name": "compileTrust (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -121,9 +94,6 @@
       "testId": "tp10",
       "name": "setCharset (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -131,9 +101,6 @@
       "testId": "tp11",
       "name": "parseExtendedQueryString (base)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -141,9 +108,6 @@
       "testId": "tp12",
       "name": "newObject (base)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -151,9 +115,6 @@
       "testId": "tp13",
       "name": "etag (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -161,9 +122,6 @@
       "testId": "tp14",
       "name": "wetag (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -171,9 +129,6 @@
       "testId": "tp15",
       "name": "isAbsolute (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -181,9 +136,6 @@
       "testId": "tp16",
       "name": "normalizeType (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -191,9 +143,6 @@
       "testId": "tp17",
       "name": "normalizeTypes (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -201,9 +150,6 @@
       "testId": "tp18",
       "name": "acceptParams (body)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -211,9 +157,6 @@
       "testId": "tp19",
       "name": "compileETag (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -221,9 +164,6 @@
       "testId": "tp20",
       "name": "compileQueryParser (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -231,9 +171,6 @@
       "testId": "tp21",
       "name": "compileTrust (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -241,9 +178,6 @@
       "testId": "tp22",
       "name": "setCharset (body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -251,9 +185,6 @@
       "testId": "tp23",
       "name": "parseExtendedQueryString (body)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -261,9 +192,6 @@
       "testId": "tp24",
       "name": "newObject (body)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -271,9 +199,6 @@
       "testId": "tp25",
       "name": "etag (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -281,9 +206,6 @@
       "testId": "tp26",
       "name": "wetag (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -291,9 +213,6 @@
       "testId": "tp27",
       "name": "isAbsolute (doc)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -301,9 +220,6 @@
       "testId": "tp28",
       "name": "normalizeType (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -311,9 +227,6 @@
       "testId": "tp29",
       "name": "acceptParams (doc)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": "discarded-failing"
     },
@@ -321,9 +234,6 @@
       "testId": "tp30",
       "name": "compileETag (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": null
     },
@@ -331,9 +241,6 @@
       "testId": "tp31",
       "name": "compileQueryParser (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -341,9 +248,6 @@
       "testId": "tp32",
       "name": "compileTrust (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -351,9 +255,6 @@
       "testId": "tp33",
       "name": "setCharset (doc)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     },
@@ -361,9 +262,6 @@
       "testId": "tp34",
       "name": "newObject (doc)",
       "state": "dropped",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 1,
       "dropReason": "discarded-failing"
     },
@@ -371,20 +269,561 @@
       "testId": "tp35",
       "name": "normalizeType (doc+body)",
       "state": "active",
-      "verdict": null,
-      "votes": null,
-      "confidence": null,
       "repairs": 0,
       "dropReason": null
     }
   ],
-  "labelled": [],
-  "labelProblem": "The labelling file did not load on the buggy version:\n/work/tt-tests/generated.test.js:49\n        assert.ok(etag.startsWith('W/\\\"\"));\n                                  ^^^^^^^^^\n\nSyntaxError: Invalid or unexpected token\n    at createScript (vm.js:80:10)\n    at Object.runInThisContext (vm.js:139:10)\n    at Module._compile (module.js:617:28)\n    at Module.replacementCompile (/work/node_modules/append-transform/index.js:60:13)\n    at Module._extensions..js (module.js:664:10)\n    at Object.<anonymous> (/work/node_modules/append-transform/index.js:64:4)\n    at Module.load (module.js:566:32)\n    at tryModuleLoad (module.js:506:12)\n    at Function.Module._load (module.js:498:3)\n    at Module.require (module.js:597:17)\n    at require (internal/module.js:11:18)\n    at /work/node_modules/mocha/lib/mocha.js:220:27\n    at Array.forEach (<anonymous>)\n    at Mocha.loadFiles (/work/node_modules/mocha/lib/mocha.js:217:14)\n    at Mocha.run (/work/node_modules/mocha/lib/mocha.js:469:10)\n    at Object.<anonymous> (/work/node_modules/mocha/bin/_mocha:404:18)\n    at Module._compile (module.js:653:30)\n    at Module.replacementCompile (/work/node_modules/append-transform/index.js:60:13)\n    at Module._extensions..js (module.js:664:10)\n    at Object.<anonymous> (/work/node_modules/append-transform/index.js:64:4)\n    at Module.load (module.js:566:32)\n    at tryModuleLoad (module.js:506:12)\n    at Function.Module._load (module.js:498:3)\n    at Function.Module.runMain (module.js:694:10)\n    at startup (bootstrap_node.js:204:16)\n    at bootstrap_node.js:625:3\n",
+  "labelled": [
+    {
+      "testId": "tp1",
+      "name": "etag",
+      "role": "original",
+      "body": "let etag1 = mod('hello world');\nlet etag2 = mod('hello world');\nlet etag3 = mod('different body');\nassert.strictEqual(typeof etag1, 'string');\nassert.strictEqual(etag1, etag2);\nassert.notStrictEqual(etag1, etag3);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp1",
+      "name": "etag",
+      "role": "repair-1",
+      "body": "let etag1 = mod.etag('hello world');\n    let etag2 = mod.etag('hello world');\n    let etag3 = mod.etag('different body');\n    assert.strictEqual(typeof etag1, 'string');\n    assert.strictEqual(etag1, etag2);\n    assert.notStrictEqual(etag1, etag3);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp2",
+      "name": "wetag",
+      "role": "original",
+      "body": "let etag = mod.wetag('hello world');\nassert.strictEqual(typeof etag, 'string');\nassert.ok(etag.startsWith('\"'));",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp2",
+      "name": "wetag",
+      "role": "repair-1",
+      "body": "let etag = mod.wetag('hello world');\n    assert.strictEqual(typeof etag, 'string');\n    assert.ok(etag.startsWith('W/\\\"\"));",
+      "buggy": [
+        "error",
+        "error",
+        "error"
+      ],
+      "fixed": [
+        "error",
+        "error",
+        "error"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp3",
+      "name": "isAbsolute",
+      "role": "original",
+      "body": "assert.strictEqual(mod.isAbsolute('/foo/bar'), true); assert.strictEqual(mod.isAbsolute('foo/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp4",
+      "name": "normalizeType",
+      "role": "original",
+      "body": "let result = mod.normalizeType('json');\nassert.strictEqual(typeof result, 'object');\nassert.ok(Array.isArray(result));",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp4",
+      "name": "normalizeType",
+      "role": "repair-1",
+      "body": "let result = mod.normalizeType('json');\n    assert.strictEqual(typeof result, 'string');\n    assert.strictEqual(result, 'application/json');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "normalizeTypes",
+      "role": "original",
+      "body": "let result = mod.normalizeTypes(['json', 'html']);\nassert.deepStrictEqual(result, ['application/json', 'text/html']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "normalizeTypes",
+      "role": "repair-1",
+      "body": "let result = mod.normalizeTypes(['json', 'html']);\n    assert.deepStrictEqual(result, [{ value: 'application/json', params: {} }, { value: 'text/html', params: {} }]);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp6",
+      "name": "acceptParams",
+      "role": "original",
+      "body": "let result = mod.acceptParams('name=tobi&age=1', 0);\nassert.deepStrictEqual(result, { name: 'tobi', age: '1' });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "acceptParams",
+      "role": "repair-1",
+      "body": "let result = pkg; assert.ok(result);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp7",
+      "name": "compileETag",
+      "role": "original",
+      "body": "let fn = mod.compileETag(true);\\nassert.strictEqual(typeof fn, 'function');",
+      "buggy": [
+        "error",
+        "error",
+        "error"
+      ],
+      "fixed": [
+        "error",
+        "error",
+        "error"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "compileETag",
+      "role": "repair-1",
+      "body": "let fn = mod.compileETag(true);\n    assert.strictEqual(typeof fn, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp11",
+      "name": "parseExtendedQueryString",
+      "role": "original",
+      "body": "let result = mod.parseExtendedQueryString('foo=bar&baz=qux');\nassert.strictEqual(result.foo, 'bar');\nassert.strictEqual(result.baz, 'qux');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "parseExtendedQueryString",
+      "role": "repair-1",
+      "body": "let result = pkg.query.parseExtendedQueryString('foo=bar');\nassert.strictEqual(typeof mod.parseExtendedQueryString, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "newObject",
+      "role": "original",
+      "body": "let obj = mod.newObject();\nassert.strictEqual(typeof obj, 'object');\nassert.notStrictEqual(obj, null);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "newObject",
+      "role": "repair-1",
+      "body": "let obj = pkg();\nassert.strictEqual(typeof obj, 'function');\nassert.notStrictEqual(obj, null);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp17",
+      "name": "normalizeTypes",
+      "role": "original",
+      "body": "let result = mod.normalizeTypes(['html', 'json']);\nassert.deepStrictEqual(result, ['text/html', 'application/json']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp17",
+      "name": "normalizeTypes",
+      "role": "repair-1",
+      "body": "let result = mod.normalizeTypes(['html', 'json']);\n    assert.deepStrictEqual(result, [{ value: 'text/html', params: {} }, { value: 'application/json', params: {} }]);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp18",
+      "name": "acceptParams",
+      "role": "original",
+      "body": "let res = mod('application/json; q=0.5; foo=bar', 1); assert.strictEqual(res.value, 'application/json'); assert.strictEqual(res.quality, 0.5); assert.strictEqual(res.params.foo, 'bar'); assert.strictEqual(res.originalIndex, 1);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "acceptParams",
+      "role": "repair-1",
+      "body": "let res = mod.acceptParams('application/json; q=0.5; foo=bar', 1); assert.strictEqual(res.value, 'application/json'); assert.strictEqual(res.quality, 0.5); assert.strictEqual(res.params.foo, 'bar'); assert.strictEqual(res.originalIndex, 1);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp23",
+      "name": "parseExtendedQueryString",
+      "role": "original",
+      "body": "let result = mod.parseExtendedQueryString('foo=bar');\nassert.deepStrictEqual(result, { foo: 'bar' });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp23",
+      "name": "parseExtendedQueryString",
+      "role": "repair-1",
+      "body": "let result = mod( 'foo=bar' ); assert.deepStrictEqual( result, { foo: 'bar' } );",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp24",
+      "name": "newObject",
+      "role": "original",
+      "body": "let result = mod.newObject();\nassert.strictEqual(typeof result, 'object');\nassert.notStrictEqual(result, null);\nassert.deepStrictEqual(Object.keys(result), []);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp24",
+      "name": "newObject",
+      "role": "repair-1",
+      "body": "let result = mod();\n    assert.strictEqual(typeof result, 'object');\n    assert.notStrictEqual(result, null);\n    assert.deepStrictEqual(Object.keys(result), []);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp27",
+      "name": "isAbsolute",
+      "role": "original",
+      "body": "assert.strictEqual(mod.isAbsolute('/foo/bar'), true);\n    assert.strictEqual(mod.isAbsolute('C:\\\\foo\\\\bar'), true);\n    assert.strictEqual(mod.isAbsolute('foo/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp27",
+      "name": "isAbsolute",
+      "role": "repair-1",
+      "body": "assert.strictEqual(mod.isAbsolute('/foo/bar'), true); assert.strictEqual(mod.isAbsolute('foo/bar'), false); assert.strictEqual(mod.isAbsolute('c:/foo/bar'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp29",
+      "name": "acceptParams",
+      "role": "original",
+      "body": "let res = mod.acceptParams('application/json; q=0.8; version=1', 0);assert.strictEqual(res.value, 'application/json');assert.strictEqual(res.quality, 0.8);assert.deepStrictEqual(res.params, { version: '1' });assert.strictEqual(res.originalIndex, 0);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp30",
+      "name": "compileETag",
+      "role": "original",
+      "body": "let fn = mod.compileETag(true);\\nassert.strictEqual(typeof fn, 'function');\\nassert.throws(() => mod.compileETag(123), TypeError);",
+      "buggy": [
+        "error",
+        "error",
+        "error"
+      ],
+      "fixed": [
+        "error",
+        "error",
+        "error"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp30",
+      "name": "compileETag",
+      "role": "repair-1",
+      "body": "let fn = mod.compileETag(true); assert.strictEqual(typeof fn, 'function'); assert.throws(() => mod.compileETag(123), TypeError);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp34",
+      "name": "newObject",
+      "role": "original",
+      "body": "let obj = mod.newObject();\nassert.strictEqual(typeof obj, 'object');\nassert.notStrictEqual(obj, null);\nassert.strictEqual(Object.keys(obj).length, 0);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp34",
+      "name": "newObject",
+      "role": "repair-1",
+      "body": "let obj = Object.create(null);\\nassert.strictEqual(typeof obj, 'object');\\nassert.strictEqual(Object.keys(obj).length, 0);",
+      "buggy": [
+        "error",
+        "error",
+        "error"
+      ],
+      "fixed": [
+        "error",
+        "error",
+        "error"
+      ],
+      "truth": "test-bug"
+    }
+  ],
   "summary": {
     "revealed": false,
     "detected": false,
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T07:13:26.848Z"
+  "finishedAt": "2026-12-18T11:15:33.681Z"
 }

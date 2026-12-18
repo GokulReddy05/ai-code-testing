@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 4,
+  "config": "langgraph",
+  "category": "incomplete feature implementation --> missing input validation",
+  "target": "lib/request.js",
+  "changedFiles": [
+    "lib/request.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-langgraph-bug4-mxsqq8j2",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "round-limit"
+  },
+  "rounds": 6,
+  "coverage": {
+    "line": 98.23,
+    "branch": 82.05
+  },
+  "intentCoverage": 100,
+  "usage": {
+    "calls": 0,
+    "cachedCalls": 12,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "tests": [
+    {
+      "testId": "t1",
+      "name": "gets request header case insensitively",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t2",
+      "name": "accepts mime type matching request accept header",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t3",
+      "name": "parses range header capped to size",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t4",
+      "name": "returns param value from query string when present",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t5",
+      "name": "checks content type using req.is",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t6",
+      "name": "checks if request is xhr",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t7",
+      "name": "gets referrer header using referrer or referer variants",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t8",
+      "name": "accepts encoding using acceptsEncoding",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t9",
+      "name": "checks request protocol and secure property",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t10",
+      "name": "returns subdomains based on host and subdomain offset",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t11",
+      "name": "checks if request is fresh or stale",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t12",
+      "name": "returns basic auth credentials via req.auth",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t13",
+      "name": "accepts multiple types via array or arguments list",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t14",
+      "name": "acceptsCharset checks allowed charsets",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t15",
+      "name": "acceptsLanguage checks allowed languages",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t16",
+      "name": "req.param checks route placeholders and body params",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t17",
+      "name": "req.is handles wildcard and mime lookup without slash",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t18",
+      "name": "returns ips when trust proxy is enabled",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t19",
+      "name": "returns undefined when range header is missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t20",
+      "name": "returns empty array for accepted property when Accept header is missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t21",
+      "name": "returns default value when param is missing across all sources",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "t22",
+      "name": "returns false from req.is when content-type header is missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t23",
+      "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
+      "state": "active",
+      "repairs": 2,
+      "dropReason": null
+    },
+    {
+      "testId": "t24",
+      "name": "returns undefined auth when Authorization header is missing",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t25",
+      "name": "accepts multiple types via array or comma-delimited string",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t26",
+      "name": "param returns value from params property over other sources",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t27",
+      "name": "req.is handles type without slash by doing mime lookup",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t28",
+      "name": "req.is handles wildcard subtypes correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t29",
+      "name": "host returns host header when trust proxy does not trust remote address",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t30",
+      "name": "fresh returns false for non-GET and non-HEAD methods",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t31",
+      "name": "accepts passes multiple arguments directly to utils.accepts",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t32",
+      "name": "param returns value from body property when present",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t33",
+      "name": "req.is matches wildcard type where type[0] is asterisk",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t34",
+      "name": "protocol uses X-Forwarded-Proto when trust proxy trusts remote address",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t35",
+      "name": "ip returns remote address from socket when trust proxy is disabled",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "t36",
+      "name": "host trusts X-Forwarded-Host when trust proxy is enabled",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "t16",
+      "name": "req.param checks route placeholders and body params",
+      "role": "original",
+      "body": "var request = require('supertest'); var app = pkg(); app.use(connect.bodyParser()); app.use('/user/:id', function(req, res){ res.end(req.param('id') + '-' + req.param('name', 'default')); }); await request(app).post('/user/10').send({name: 'tobi'}).expect(200, '10-tobi');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t16",
+      "name": "req.param checks route placeholders and body params",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var app = pkg(); app.use(pkg.bodyParser()); app.use('/user/:id', function(req, res){ res.end(req.param('id') + '-' + req.param('name', 'default')); }); await request(app).post('/user/10').send({name: 'tobi'}).expect(200, '10-tobi');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t16",
+      "name": "req.param checks route placeholders and body params",
+      "role": "repair-2",
+      "body": "var request = require('supertest'); var app = pkg(); app.use(connect.bodyParser()); app.use('/user/:id', function(req, res){ res.end(req.param('id') + '-' + req.param('name', 'default')); }); await request(app).post('/user/10').send({name: 'tobi'}).expect(200, '10-tobi');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t18",
+      "name": "returns ips when trust proxy is enabled",
+      "role": "original",
+      "body": "var request = require('supertest'); app.set('trust proxy', true); var app = pkg(); app.use(function(req, res){ res.json(req.ips); }); await request(app).get('/').set('X-Forwarded-For', 'client, proxy1').expect(200);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t18",
+      "name": "returns ips when trust proxy is enabled",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var app = pkg(); app.set('trust proxy', true); app.use(function(req, res){ res.json(req.ips); }); await request(app).get('/').set('X-Forwarded-For', 'client, proxy1').expect(200);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t21",
+      "name": "returns default value when param is missing across all sources",
+      "role": "original",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.json(req.param('notfound', 'defaultval')); }); await request(app).get('/').expect(200, 'defaultval');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t21",
+      "name": "returns default value when param is missing across all sources",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.send(req.param('notfound', 'defaultval')); }); await request(app).get('/').expect(200, 'defaultval');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "t23",
+      "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
+      "role": "original",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.status(500); res.json(req.fresh); }); await request(app).get('/').expect(200, 'false');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t23",
+      "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.status(500); res.send(String(req.fresh)); }); await request(app).get('/').expect(200, 'false');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t23",
+      "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
+      "role": "repair-2",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.status(500); res.send(String(req.fresh)); }); await request(app).get('/').expect(500, 'false');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T08:47:51.567Z"
+}
