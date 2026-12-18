@@ -45,6 +45,8 @@ export interface GeneratedTest {
   name: string;
   kind: TestKind;
   code: string;
+  /** The functions or routes this test exercises (the UI groups results by them). */
+  targets?: string[];
 }
 
 export interface TestResult {
@@ -119,8 +121,12 @@ export interface RepairEvent extends EventBase {
   round: number;
   testId: string;
   attempt: 1 | 2;
-  /** possible-bug: still failing after the last repair, so the CODE is probably wrong; the test is kept and reported. */
-  outcome: "fixed" | "still-failing" | "possible-bug";
+  /**
+   * After the last repair, a test still failing is either
+   * possible-bug: it checked the code (or the code crashed), so the CODE is probably wrong; kept and reported
+   * broken-test:  it crashed by itself and never tested the code; removed
+   */
+  outcome: "fixed" | "still-failing" | "possible-bug" | "broken-test";
   /** The test code before and after this repair. */
   before?: string;
   after?: string;

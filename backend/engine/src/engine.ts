@@ -21,6 +21,7 @@ import { STEPS, type Coverage, type RunEvent, type RunInput, type RunSettings, t
 import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type ProjectContext, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
+import { failureKind } from "./failure-kind.ts";
 import { runGraph } from "./graph.ts";
 import { decideStop, DEFAULT_STOP_RULES } from "./stop-rules.ts";
 
@@ -181,7 +182,11 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       if (c.stack !== undefined) r.stack = c.stack;
       if (c.assertion !== undefined) r.assertion = c.assertion;
       if (t.lastOutcome === "failed") {
-        t.lastFailure = { message: c.message ?? "The test failed.", ...(c.assertion ? { expected: c.assertion.expected, actual: c.assertion.actual } : {}) };
+        t.lastFailure = {
+          message: c.message ?? "The test failed.",
+          ...(c.assertion ? { expected: c.assertion.expected, actual: c.assertion.actual } : {}),
+          kind: failureKind({ ...(c.message !== undefined ? { message: c.message } : {}), ...(c.stack !== undefined ? { stack: c.stack } : {}), hasAssertion: c.assertion !== undefined }),
+        };
       } else delete t.lastFailure;
       const lines = c.linesByFile?.[opts.targetFile];
       if (lines) r.coveredLines = lines;
@@ -209,7 +214,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
 
   /**
    * The Repairer: fix each failing test and re-run, up to MAX_REPAIRS tries per test. A test that
-   * still fails after its last try becomes a possible bug (kept, reported, not repaired again).
+   * still fails after its last try becomes a possible bug (kept, reported, not repaired again),
+   * unless it crashed by itself (failure-kind.ts): then it never tested the code and is removed.
    * Safe to repeat after a quota stop: repeated AI calls come from the cache.
    */
   const repairStep = async (round: number): Promise<void> => {
@@ -238,8 +244,13 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       await executeSuite(round);
       for (const { t, attempt, before } of attempts) {
         const fixed = t.lastOutcome === "passed";
-        const outcome = fixed ? "fixed" : attempt >= MAX_REPAIRS ? "possible-bug" : "still-failing";
+        const broken = t.lastFailure?.kind === "test-crash";
+        const outcome = fixed ? "fixed" : attempt < MAX_REPAIRS ? "still-failing" : broken ? "broken-test" : "possible-bug";
         if (outcome === "possible-bug") t.state = "possible-bug";
+        if (outcome === "broken-test") {
+          t.state = "dropped";
+          t.dropReason = "broken-test";
+        }
         emit({ type: "repair", round, testId: t.id, attempt, outcome, before, after: t.body });
       }
       save();
@@ -302,7 +313,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
               state: "active" as const,
             }));
           state.tests.push(...fresh);
-          emit({ type: "tests.generated", round, tests: fresh.map((t) => ({ id: t.id, name: t.name, kind: "unit" as const, code: t.body })) });
+          emit({ type: "tests.generated", round, tests: fresh.map((t) => ({ id: t.id, name: t.name, kind: "unit" as const, code: t.body, targets: t.targets })) });
           break;
         }
 

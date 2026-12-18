@@ -8,24 +8,25 @@ test.describe("Run results: the answer first, then every test", () => {
   });
 
   test("opens with the result sentence and the counts", async ({ page }) => {
-    await expect(page.getByTestId("result-sentence")).toContainText("1 possible bug found in your code.");
+    await expect(page.getByTestId("result-sentence")).toContainText("Your code works in 10 of 11 conditions tested. 1 possible bug.");
     const counts = page.getByTestId("summary-row");
-    await expect(counts).toContainText("Tests written11");
-    await expect(counts).toContainText("Passed10");
-    await expect(counts).toContainText("Failed1");
-    await expect(counts).toContainText("Possible bugs1");
+    await expect(counts).toContainText("Conditions tested11");
+    await expect(counts).toContainText("Works10");
+    await expect(counts).toContainText("Doesn't work1");
     await expect(page.getByTestId("coverage-summary")).toContainText("100% of lines");
   });
 
   test("the Test results table lists every test with a plain result, and filters work", async ({ page }) => {
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(11);
     await expect(page.getByTestId("test-t3")).toHaveAttribute("data-status", "possible-bug");
-    await expect(page.getByTestId("test-t3")).toContainText("Possible bug in your code");
-    await expect(page.getByTestId("test-t4")).toContainText("Passed after fixing the test");
-    await expect(page.getByTestId("test-t8")).toContainText("Passed after fixing the test");
-    await page.getByRole("button", { name: "Possible bugs 1" }).click();
+    await expect(page.getByTestId("test-t3")).toContainText("Doesn't work");
+    await expect(page.getByTestId("group-applyDiscount").getByTestId("group-summary")).toHaveText("works in 5 of 6 conditions");
+    await expect(page.getByTestId("group-cartTotal").getByTestId("group-summary")).toHaveText("works in all 3 conditions");
+    await expect(page.getByTestId("test-t4")).toContainText("Works (the test was fixed)");
+    await expect(page.getByTestId("test-t8")).toContainText("Works (the test was fixed)");
+    await page.getByRole("button", { name: "Doesn't work 1" }).click();
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(1);
-    await page.getByRole("button", { name: "Passed 10" }).click();
+    await page.getByRole("button", { name: "Works 10" }).click();
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(10);
   });
 

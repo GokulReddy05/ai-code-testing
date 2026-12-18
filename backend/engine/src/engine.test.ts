@@ -55,7 +55,7 @@ class FakeSession implements TestSession {
   disposed = 0;
   constructor(
     private readonly coverages: Coverage[],
-    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean; lines?: number[] } = {},
+    private readonly opts: { reportFound?: boolean[]; failPrepare?: boolean; lines?: number[]; crash?: boolean } = {},
   ) {}
   async prepare() {
     if (this.opts.failPrepare) throw new Error("npm install failed");
@@ -74,7 +74,11 @@ class FakeSession implements TestSession {
         outcome: fails ? "failed" : "passed",
         durationMs: 1,
         linesByFile: { "add.js": this.opts.lines ?? [3] },
-        ...(fails ? { message: "expected 1 to equal 2", assertion: { expected: "2", actual: "1" } } : {}),
+        ...(fails && this.opts.crash
+          ? { message: "helper is not defined", stack: "ReferenceError: helper is not defined\n    at context.<anonymous> (/work/tt-tests/generated.test.js:3:5)" }
+          : fails
+            ? { message: "expected 1 to equal 2", assertion: { expected: "2", actual: "1" } }
+            : {}),
       };
     });
     const coverage = this.coverages[Math.min(i, this.coverages.length - 1)]!;
@@ -358,6 +362,20 @@ describe("the repair step: repair failing tests, report the ones that stay faili
       [1, "still-failing"],
       [2, "possible-bug"],
     ]);
+  });
+
+  it("a test that still CRASHES BY ITSELF after 2 repairs is removed as broken, not reported", async () => {
+    const events: RunEvent[] = [];
+    const writer = new FakeWriter([[draft("fails: calls a missing helper")]], ["assert.ok(1);", "assert.ok(2);"]);
+    const final = await runEngine(engineOpts(writer, new FakeSession([full], { crash: true }), { events }));
+    expect(final.tests[0]).toMatchObject({ state: "dropped", dropReason: "broken-test", repairs: 2 });
+    expect(ofType(events, "repair").map((e) => e.outcome)).toEqual(["still-failing", "broken-test"]);
+  });
+
+  it("each new test carries the functions it targets", async () => {
+    const events: RunEvent[] = [];
+    await runEngine(engineOpts(new FakeWriter([[draft("adds")]]), new FakeSession([full]), { events }));
+    expect(ofType(events, "tests.generated")[0]!.tests[0]!.targets).toEqual(["add"]);
   });
 
   it("records the repair limit in the manifest", async () => {

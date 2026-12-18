@@ -34,7 +34,7 @@ export interface RoundState {
 }
 
 /** What a test is right now, from the user's point of view. */
-export type TestStatus = "waiting" | "passed" | "failed" | "repaired" | "possible-bug";
+export type TestStatus = "waiting" | "passed" | "failed" | "repaired" | "possible-bug" | "broken";
 
 export interface TestState extends GeneratedTest {
   round: number;
@@ -152,6 +152,7 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
           const base = { ...t, repairs: t.repairs + 1, repairHistory: [...t.repairHistory, e], ...(e.after !== undefined ? { code: e.after } : {}) };
           if (e.outcome === "fixed") return { ...base, status: "repaired" };
           if (e.outcome === "possible-bug") return { ...base, status: "possible-bug" };
+          if (e.outcome === "broken-test") return { ...base, status: "broken" };
           return base;
         }),
       };
@@ -207,31 +208,62 @@ export const STEP_LABEL: Record<StepName, string> = {
 /** Plain words for a test's state (docs/UI-DESIGN.md 3c). */
 export const STATUS_LABEL: Record<TestStatus, string> = {
   waiting: "Not run yet",
-  passed: "Passed",
-  failed: "Failed, fixing the test",
-  repaired: "Passed after fixing the test",
-  "possible-bug": "Possible bug in your code",
+  passed: "Works",
+  failed: "Checking…",
+  repaired: "Works (the test was fixed)",
+  "possible-bug": "Doesn't work",
+  broken: "Broken test, removed",
 };
 
-/** Which filter a status belongs to on the Test results tab. */
-export type ResultFilter = "all" | "passed" | "failed" | "bugs";
+/**
+ * Which filter a status belongs to on the Test results tab. Each test is one condition;
+ * a broken test (it crashed by itself and never tested the code) is not a condition.
+ */
+export type ResultFilter = "all" | "works" | "fails";
 export function inFilter(status: TestStatus, f: ResultFilter): boolean {
+  if (status === "broken") return false;
   if (f === "all") return true;
-  if (f === "passed") return status === "passed" || status === "repaired";
-  if (f === "bugs") return status === "possible-bug";
-  return status !== "passed" && status !== "repaired" && status !== "waiting";
+  if (f === "works") return status === "passed" || status === "repaired";
+  return status === "possible-bug";
 }
 
 export interface RunCounts {
-  total: number;
-  passed: number;
-  failed: number;
-  bugs: number;
+  /** Conditions tested (every test except broken ones). */
+  conditions: number;
+  works: number;
+  /** Conditions where the code doesn't work: the possible bugs. */
+  fails: number;
+  broken: number;
 }
 
 export function countTests(run: RunState): RunCounts {
   const n = (f: ResultFilter) => run.tests.filter((t) => inFilter(t.status, f)).length;
-  return { total: run.tests.length, passed: n("passed"), failed: n("failed"), bugs: n("bugs") };
+  return { conditions: n("all"), works: n("works"), fails: n("fails"), broken: run.tests.filter((t) => t.status === "broken").length };
+}
+
+/** One block of the results: a function (or route) and the conditions tested on it. */
+export interface FunctionGroup {
+  name: string;
+  tests: TestState[];
+  works: number;
+  /** Conditions with a final result (works or doesn't). */
+  decided: number;
+}
+
+/** Conditions grouped by the function each test targets, in order of first appearance. Broken tests are left out. */
+export function byFunction(tests: readonly TestState[]): FunctionGroup[] {
+  const groups = new Map<string, TestState[]>();
+  for (const t of tests) {
+    if (t.status === "broken") continue;
+    const name = t.targets?.[0] ?? "Other tests";
+    groups.set(name, [...(groups.get(name) ?? []), t]);
+  }
+  return [...groups].map(([name, ts]) => ({
+    name,
+    tests: ts,
+    works: ts.filter((t) => inFilter(t.status, "works")).length,
+    decided: ts.filter((t) => inFilter(t.status, "works") || inFilter(t.status, "fails")).length,
+  }));
 }
 
 /** The one sentence at the top of a run: the answer to "is my code OK?". */
@@ -243,8 +275,11 @@ export function resultSentence(run: RunState): { text: string; tone: "bug" | "ne
     const round = run.rounds.at(-1)?.round ?? 0;
     return { text: round > 0 ? `Running: round ${round} of up to ${run.started?.settings.maxRounds ?? 6}. Results appear as tests finish.` : "Starting: reading your code…", tone: "neutral" };
   }
-  if (c.bugs > 0) return { text: `${plural(c.bugs, "possible bug", "possible bugs")} found in your code.`, tone: "bug" };
-  return { text: `All ${plural(c.passed, "test", "tests")} passed. No bugs found.`, tone: "neutral" };
+  if (c.conditions === 0) return { text: "No conditions could be tested.", tone: "neutral" };
+  if (c.fails > 0) {
+    return { text: `Your code works in ${c.works} of ${plural(c.conditions, "condition", "conditions")} tested. ${plural(c.fails, "possible bug", "possible bugs")}.`, tone: "bug" };
+  }
+  return { text: `Your code works in all ${plural(c.conditions, "condition", "conditions")} tested.`, tone: "neutral" };
 }
 
 export const STOP_LABEL: Record<RunStoppedEvent["reason"], string> = {

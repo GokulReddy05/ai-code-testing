@@ -137,10 +137,9 @@ function Counts({ run }: { run: RunState }) {
   const c = countTests(run);
   const cov = run.coverage.at(-1);
   const fields: Array<{ label: string; value: string; hint?: string; testId?: string; className?: string }> = [
-    { label: "Tests written", value: String(c.total) },
-    { label: "Passed", value: String(c.passed) },
-    { label: "Failed", value: String(c.failed) },
-    { label: "Possible bugs", value: String(c.bugs), ...(c.bugs > 0 ? { className: "text-carmine" } : {}) },
+    { label: "Conditions tested", value: String(c.conditions) },
+    { label: "Works", value: String(c.works) },
+    { label: "Doesn't work", value: String(c.fails), ...(c.fails > 0 ? { className: "text-carmine" } : {}) },
     {
       label: "Code tested",
       value: cov ? `${formatPct(cov.line)} of lines` : "–",
@@ -149,7 +148,7 @@ function Counts({ run }: { run: RunState }) {
     },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-rule bg-rule sm:grid-cols-5 [&>div:last-child]:col-span-2 sm:[&>div:last-child]:col-span-1" data-testid="summary-row">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-rule bg-rule sm:grid-cols-4" data-testid="summary-row">
       {fields.map((f) => (
         <div key={f.label} className="flex flex-col gap-0.5 bg-surface px-4 py-3" data-testid={f.testId}>
           <dt className="text-caption text-ink-muted">{f.label}</dt>

@@ -1,6 +1,8 @@
 # TestingTool
 
-TestingTool writes tests for JavaScript and TypeScript code with an AI model and runs them in Docker. It keeps going round after round until most of the code is tested. The loop is a **LangGraph multi-agent graph**. When a test fails, a Repairer agent tries to fix the test, at most twice. A test that still fails after that is reported as a **possible bug in your code**.
+Paste any JavaScript or TypeScript file, or point TestingTool at a file in any GitHub repo. It tells you **whether your code works under different conditions**: normal inputs, edge cases, wrong types and errors, one test per condition, grouped by function ("`applyDiscount` works in 5 of 6 conditions").
+
+An AI model writes the tests, and they run in Docker. The tool keeps going round after round until most of the code is tested. The loop is a **LangGraph multi-agent graph**. When a test fails, a Repairer agent tries to fix the test, at most twice. A test that still fails after that is reported as **doesn't work: a possible bug in your code**.
 
 ![Run results: one sentence answer, the counts, and every test with its result](docs/screenshots/3-results.png)
 
@@ -25,7 +27,7 @@ graph LR
 | **analyzer** | Finds every function and HTTP route, and what its docs, names and types promise. |
 | **test_writer** | The AI (Gemini) writes unit tests for functions and API tests for routes. From round 2 on, it targets the code that is still untested. |
 | **runner** | Runs the tests in Docker: no network, no secrets, and limits on CPU, memory and time. Measures line and branch coverage. |
-| **repairer** | Fixes each failing test (at most 2 tries) and re-runs it. A test still failing after that is kept and reported as a possible bug. |
+| **repairer** | Fixes each failing test (at most 2 tries) and re-runs it. A test still failing after that is kept and reported as a possible bug, but only if it actually checked the code: a test that crashed by itself (for example by calling a function that doesn't exist) never tested anything, so it is removed as broken. This is a plain rule on the error's stack trace (`backend/engine/src/failure-kind.ts`), not an AI judgement. |
 | **measure** | Records the coverage and which documented promises have a test. |
 | **decide** | Stops when 90% of lines and branches are tested, when coverage gains under 1 point for 2 rounds, after 6 rounds, or when the call budget runs out. Otherwise it starts another round. |
 
@@ -35,7 +37,7 @@ The graph is built with LangGraph.js (`backend/engine/src/graph.ts`). The run st
 |---|---|---|
 | Rounds | one pass | an agent graph that loops until 90% coverage, a plateau, or 6 rounds |
 | Test kinds | unit | unit and API (HTTP routes) |
-| Failing tests | deleted | fixed up to 2 times; still failing → reported as a possible bug |
+| Failing tests | deleted | fixed up to 2 times; still failing → reported as a possible bug (broken tests removed) |
 | Running code | on the host | Docker only, no network, no secrets |
 | Interface | research script | web app: paste code or a GitHub link |
 
@@ -84,7 +86,7 @@ npm run eval:report                                                 # tables in 
 | Question | Measured as |
 |---|---|
 | RQ1 Coverage | line and branch coverage per bug, TestingTool vs TestPilot on the same bugs |
-| RQ2 Bugs found | bugs revealed (a test fails on buggy, passes on fixed) and reported as possible bugs; false reports |
+| RQ2 Bugs found | bugs revealed (a test fails on buggy, passes on fixed) and reported as possible bugs; false reports (possible bugs that are not the real bug) |
 | RQ3 Bugs hidden | bug-revealing tests that a repair turned into tests that pass on the buggy code |
 | RQ4 Cost | Gemini calls and tokens per bug, and why each run stopped |
 

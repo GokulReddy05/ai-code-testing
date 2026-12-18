@@ -1,10 +1,11 @@
 "use client";
 /**
- * The Test results tab: every test the AI wrote, whether it passed, and for a failure what the
- * test expected, what the code did, and how the test was fixed. Rows expand in place.
+ * The Test results tab: every condition tested (one test each), grouped by the function it
+ * tests, with whether the code works in it (docs/UI-DESIGN.md 3e). Rows expand in place to what
+ * the test expected, what the code did, and how the test was fixed.
  */
 import { useState } from "react";
-import { countTests, inFilter, STATUS_LABEL, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
+import { byFunction, countTests, inFilter, STATUS_LABEL, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
 /** Colour means blame: only a possible bug in the code gets a hue. A pass is ink with a check. */
 const MARK: Record<TestStatus, { mark: string; className: string }> = {
@@ -12,26 +13,29 @@ const MARK: Record<TestStatus, { mark: string; className: string }> = {
   passed: { mark: "✓", className: "text-ink" },
   repaired: { mark: "✓", className: "text-ink" },
   failed: { mark: "●", className: "text-ink" },
-  "possible-bug": { mark: "●", className: "text-carmine font-medium" },
+  "possible-bug": { mark: "✗", className: "text-carmine font-medium" },
+  broken: { mark: "–", className: "text-ink-muted" },
 };
 
 const FILTERS: Array<{ id: ResultFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "passed", label: "Passed" },
-  { id: "failed", label: "Failed" },
-  { id: "bugs", label: "Possible bugs" },
+  { id: "works", label: "Works" },
+  { id: "fails", label: "Doesn't work" },
 ];
 
 export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (testId: string) => void }) {
   const [filter, setFilter] = useState<ResultFilter>("all");
   const [open, setOpen] = useState<string | null>(null);
   const counts = countTests(run);
-  const count: Record<ResultFilter, number> = { all: counts.total, passed: counts.passed, failed: counts.failed, bugs: counts.bugs };
+  const count: Record<ResultFilter, number> = { all: counts.conditions, works: counts.works, fails: counts.fails };
 
   if (run.tests.length === 0) {
     return <p className="text-ink-muted">No tests yet. They appear here as soon as the first round writes them.</p>;
   }
   const shown = run.tests.filter((t) => inFilter(t.status, filter));
+  // Only groups with a test in the current filter are shown.
+  const groups = byFunction(run.tests).filter((g) => g.tests.some((t) => inFilter(t.status, filter)));
+  const broken = run.tests.filter((t) => t.status === "broken");
 
   return (
     <div className="flex flex-col gap-3">
@@ -57,7 +61,7 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
                 Result
               </th>
               <th scope="col" className="px-4 py-2 font-normal">
-                Test
+                Condition tested
               </th>
               <th scope="col" className="hidden w-16 px-4 py-2 font-normal sm:table-cell">
                 Type
@@ -67,19 +71,53 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
               </th>
             </tr>
           </thead>
-          <tbody>
-            {shown.length === 0 ? (
+          {shown.length === 0 ? (
+            <tbody>
               <tr>
                 <td colSpan={4} className="px-4 py-4 text-ink-muted">
-                  No tests in this group.
+                  No conditions in this group.
                 </td>
               </tr>
-            ) : (
-              shown.map((t) => <Row key={t.id} test={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onOpenBug={onOpenBug} />)
-            )}
-          </tbody>
+            </tbody>
+          ) : (
+            groups.map((g) => (
+              <tbody key={g.name} data-testid={`group-${g.name}`}>
+                <tr className="border-b border-rule bg-paper">
+                  <th scope="rowgroup" colSpan={4} className="px-4 py-2 text-left font-normal">
+                    <span className="font-mono font-medium">{g.name}</span>{" "}
+                    <span className={g.decided > g.works ? "text-carmine" : "text-ink-muted"} data-testid="group-summary">
+                      {g.decided === 0
+                        ? "not checked yet"
+                        : g.works === g.decided
+                          ? `works in all ${g.decided} ${g.decided === 1 ? "condition" : "conditions"}`
+                          : `works in ${g.works} of ${g.decided} conditions`}
+                    </span>
+                  </th>
+                </tr>
+                {g.tests
+                  .filter((t) => inFilter(t.status, filter))
+                  .map((t) => (
+                    <Row key={t.id} test={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onOpenBug={onOpenBug} />
+                  ))}
+              </tbody>
+            ))
+          )}
         </table>
       </div>
+
+      {broken.length > 0 && (
+        <details className="rounded-input border border-rule bg-surface" data-testid="broken-tests">
+          <summary className="cursor-pointer px-3 py-2 text-ink-muted">Removed broken tests ({broken.length})</summary>
+          <p className="px-3 text-ink-muted">These tests crashed by themselves, even after 2 fixes, so they never tested your code.</p>
+          <ul className="list-disc px-8 pb-3">
+            {broken.map((t) => (
+              <li key={t.id}>
+                {t.name}: <span className="font-mono text-[13px]">{(t.message ?? "").split("\n")[0]}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -147,7 +185,7 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
 
       {test.status === "possible-bug" && (
         <p>
-          <span className="font-medium text-carmine">Possible bug in your code: </span>
+          <span className="font-medium text-carmine">Doesn't work (possible bug): </span>
           the test still failed after {test.repairs} {test.repairs === 1 ? "fix" : "fixes"}.{" "}
           <button type="button" onClick={() => onOpenBug(test.id)} className="text-cobalt hover:underline">
             See it in Possible bugs

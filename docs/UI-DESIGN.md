@@ -226,6 +226,15 @@ The user removed the oracle on 2026-12-18; the loop is now a LangGraph agent gra
 - **Step names:** Read the code · Write tests · Run tests · Fix failing tests · Measure code tested · Stop or go on (one per LangGraph agent: analyzer, test_writer, runner, repairer, measure, decide).
 - **Colour:** carmine = possible bug in the code; ink = everything else. Cobalt stays the main-action colour; ochre is no longer used. The vote animation is gone, so the UI has no self-running motion.
 
+## 3e. Works / doesn't work, per function and condition (2026-12-18, refines 3d)
+
+The user's goal: paste or pull any code, and see **whether it works under different conditions**. Each test is one condition.
+
+- **Result sentence:** "Your code works in 10 of 11 conditions tested." plus, when some fail, "1 possible bug." (carmine). While running: "Running: round 2 of up to 6."
+- **Counts row:** Conditions tested · Works · Doesn't work (carmine when > 0) · Code tested.
+- **Test results tab, grouped by function:** one block per function or route (from the test's `targets`), headed "`applyDiscount` works in 3 of 4 conditions". Each row is one condition (the test name) with its result. Filters: All / Works / Doesn't work.
+- **Statuses:** Works · Works (the test was fixed) · Doesn't work (possible bug) · Checking… (failed, being fixed) · Not run yet. Broken tests (they crashed by themselves after 2 fixes and never tested the code) are not conditions: they are left out of the counts and listed in a collapsed "Removed broken tests (n)" note.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

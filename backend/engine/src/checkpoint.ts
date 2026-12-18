@@ -9,6 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeF
 import path from "node:path";
 import type { Coverage, IntentClause, RunEvent, RunInput, RunSettings, StepName, StopReason, Unit } from "@testingtool/core";
 import type { LineStatus } from "@testingtool/sandbox";
+import type { FailureKind } from "./failure-kind.ts";
 
 export interface EngineTest {
   id: string;
@@ -23,13 +24,13 @@ export interface EngineTest {
   /**
    * active       = in the suite
    * possible-bug = still failing after 2 repairs, so the CODE is probably wrong: kept in the suite and reported
-   * dropped      = removed (the test file would not load with it)
+   * dropped      = removed (the test file would not load with it, or it still crashed by itself after 2 repairs)
    */
   state: "active" | "possible-bug" | "dropped";
-  dropReason?: "did-not-load";
+  dropReason?: "did-not-load" | "broken-test";
   lastOutcome?: "passed" | "failed" | "error";
   /** How it failed in its latest run (input to the repair prompt). */
-  lastFailure?: { message: string; expected?: string; actual?: string };
+  lastFailure?: { message: string; expected?: string; actual?: string; kind?: FailureKind };
   /** Repairs tried so far (at most 2). */
   repairs?: number;
 }

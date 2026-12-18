@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_RUN } from "@/fixtures/sample-run";
 import { bugReportMarkdown } from "./bug-report";
-import { EMPTY_RUN, possibleBugs, reduce, reduceAll } from "./run-state";
+import { byFunction, countTests, EMPTY_RUN, possibleBugs, reduce, reduceAll, resultSentence } from "./run-state";
 
 describe("run state from the recorded sample run", () => {
   const run = reduceAll(SAMPLE_RUN);
@@ -25,6 +25,24 @@ describe("run state from the recorded sample run", () => {
   it("lists the possible bugs: tests still failing after 2 repairs", () => {
     expect(possibleBugs(run).map((t) => t.id)).toEqual(["t3"]);
     expect(run.tests.find((t) => t.id === "t3")!.repairHistory.map((r) => r.outcome)).toEqual(["still-failing", "possible-bug"]);
+  });
+
+  it("answers 'does it work?' per condition and per function", () => {
+    expect(countTests(run)).toEqual({ conditions: 11, works: 10, fails: 1, broken: 0 });
+    expect(resultSentence(run).text).toBe("Your code works in 10 of 11 conditions tested. 1 possible bug.");
+    expect(byFunction(run.tests).map((g) => [g.name, g.works, g.decided])).toEqual([
+      ["applyDiscount", 5, 6],
+      ["cartTotal", 3, 3],
+      ["formatPrice", 2, 2],
+    ]);
+  });
+
+  it("leaves a broken test out of the conditions", () => {
+    const last = SAMPLE_RUN.at(-1)!;
+    const broken = reduce(run, { type: "repair", runId: last.runId, seq: run.lastSeq + 1, at: last.at, round: 3, testId: "t11", attempt: 2, outcome: "broken-test" });
+    expect(broken.tests.find((t) => t.id === "t11")!.status).toBe("broken");
+    expect(countTests(broken)).toMatchObject({ conditions: 10, broken: 1 });
+    expect(byFunction(broken.tests).find((g) => g.name === "formatPrice")!.tests).toHaveLength(1);
   });
 
   it("ignores an event it has already applied (replayed stream)", () => {

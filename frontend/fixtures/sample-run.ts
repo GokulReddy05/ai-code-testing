@@ -57,7 +57,9 @@ function record(steps: Array<[delayMs: number, body: Body<RunEvent>]>): RunEvent
   });
 }
 
-const test = (id: string, name: string, code: string) => ({ id, name, kind: "unit" as const, code });
+/** The function each test exercises (what the engine sends as `targets`). */
+const TARGET: Record<string, string> = { t1: "applyDiscount", t2: "applyDiscount", t3: "applyDiscount", t4: "applyDiscount", t5: "cartTotal", t6: "formatPrice", t7: "cartTotal", t8: "cartTotal", t9: "applyDiscount", t10: "applyDiscount", t11: "formatPrice" };
+const test = (id: string, name: string, code: string) => ({ id, name, kind: "unit" as const, code, targets: [TARGET[id] ?? "pricing"] });
 const pass = (testId: string, coveredLines: number[]): TestResult => ({ testId, outcome: "passed", durationMs: 1, coveredLines });
 
 // Round 1 results, also the input to fault localization.
