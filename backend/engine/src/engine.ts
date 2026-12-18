@@ -5,6 +5,10 @@
  * call budget, daily quota). After every step the whole state is saved, so a run stopped by
  * the quota can resume tomorrow from exactly that step.
  *
+ * The steps are run as a LangGraph graph (graph.ts): each step is one agent node
+ * (analyzer, test_writer, runner, repairer, measure, decide), and after "decide" the graph
+ * loops back for another round or ends.
+ *
  * Every step sends the same events the UI already reads (backend/core/src/events.ts).
  *
  * The oracle step (M3) judges each newly failing test once (backend/oracle):
@@ -20,6 +24,7 @@ import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type G
 import type { Judgement, OracleCase } from "@testingtool/oracle";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
+import { runGraph } from "./graph.ts";
 import { decideStop, DEFAULT_STOP_RULES } from "./stop-rules.ts";
 
 /** What the engine needs from the generator (the real one, or a fake in tests). */
@@ -299,7 +304,9 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   }
 
   try {
-    while (state.next) {
+    /** One agent's turn: the graph (graph.ts) calls this for the node it has reached. */
+    const runStep = async (expected: StepName): Promise<void> => {
+      if (!state.next || state.next.step !== expected) throw new Error(`Graph reached "${expected}" but the run is at "${state.next?.step ?? "stopped"}".`);
       const { round, step } = state.next;
       const started = Date.now();
       emit({ type: "step.started", round, step });
@@ -406,11 +413,12 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
         if (reason) {
           state.next = null;
           stop(reason);
-          break;
+          return;
         }
       }
       save();
-    }
+    };
+    await runGraph({ next: () => state.next?.step ?? null, run: runStep });
   } catch (e) {
     // Quota and budget are planned stops: the state still points at the step that was cut off,
     // so `resume` re-runs it (cached answers make the repeat free).

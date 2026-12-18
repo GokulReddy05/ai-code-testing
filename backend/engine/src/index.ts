@@ -1,4 +1,5 @@
 export { initialState, MAX_REPAIRS, measureIntent, runEngine, type EngineOptions, type OracleMode, type TestJudge, type TestWriter } from "./engine.ts";
+export { AGENTS, buildEngineGraph, engineGraphMermaid, runGraph, type AgentName, type StepRunner } from "./graph.ts";
 export { RunStore, type EngineState, type EngineTest } from "./checkpoint.ts";
 export { DockerSession, type DockerSessionOptions, type RoundRun, type SessionSource, type TestSession } from "./session.ts";
 export { decideStop, DEFAULT_STOP_RULES, type StopRuleSettings } from "./stop-rules.ts";
