@@ -4,7 +4,7 @@
  *
  * We use `models.generateContent`, not the newer Interactions API: in the Interactions API
  * `temperature` is deprecated, and our method depends on it (0 for writing tests,
- * 0.7 for the oracle's independent votes). generateContent is fully supported and keeps
+ * 0.7 for independent samples). generateContent is fully supported and keeps
  * temperature and seed.
  */
 import { ApiError, GoogleGenAI } from "@google/genai";

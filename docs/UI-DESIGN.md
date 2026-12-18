@@ -215,6 +215,17 @@ The user found 3b still confusing: a newcomer must see what the app does and whe
 - **No settings on New test run** (user, 2026-12-13): the system decides. It writes unit tests for every function and API tests for every route it finds, and stops by the fixed research rules (90% of lines and decisions tested, no gain for 2 rounds, or 6 rounds). The page says this in a short "What the run will do" note instead of checkboxes and number fields.
 - The run page's code tab needs the code after a reload: the API saves it and serves `GET /api/runs/:id/source`.
 
+## 3d. No oracle: possible bugs (2026-12-18, replaces the verdict parts of 1–3c)
+
+The user removed the oracle on 2026-12-18; the loop is now a LangGraph agent graph. There are no verdicts, votes or "unsure" any more. Where this file says verdict, bug check, test bug or unsure elsewhere, this section wins.
+
+- **How a failure is handled:** the Repairer agent fixes a failing test, at most twice. A test that passes after a fix is "Passed after fixing the test". A test that still fails after the second fix is a **possible bug in your code** (carmine), kept and re-run every round.
+- **Statuses:** Not run yet · Passed · Failed, fixing the test · Passed after fixing the test · Possible bug in your code.
+- **Run page tabs:** Test results (default), **Possible bugs**, Your code, How the run went. The Possible bugs tab lists each one as a card: what the test expected, what your code gave, the two fixes that were tried (before and after), the test code and the failure output; then "Download bug report".
+- **Result sentence:** "2 possible bugs found in your code." (carmine) / "All 9 tests passed. No bugs found." / "Running: round 2 of up to 6."
+- **Step names:** Read the code · Write tests · Run tests · Fix failing tests · Measure code tested · Stop or go on (one per LangGraph agent: analyzer, test_writer, runner, repairer, measure, decide).
+- **Colour:** carmine = possible bug in the code; ink = everything else. Cobalt stays the main-action colour; ochre is no longer used. The vote animation is gone, so the UI has no self-running motion.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

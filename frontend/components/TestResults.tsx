@@ -1,28 +1,25 @@
 "use client";
 /**
  * The Test results tab: every test the AI wrote, whether it passed, and for a failure what the
- * test expected, what the code did, and what the bug check decided. Rows expand in place.
+ * test expected, what the code did, and how the test was fixed. Rows expand in place.
  */
 import { useState } from "react";
 import { countTests, inFilter, STATUS_LABEL, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
-/** Colour means blame: only bug-check outcomes get a hue. A pass is ink with a check. */
+/** Colour means blame: only a possible bug in the code gets a hue. A pass is ink with a check. */
 const MARK: Record<TestStatus, { mark: string; className: string }> = {
   waiting: { mark: "○", className: "text-ink-muted" },
   passed: { mark: "✓", className: "text-ink" },
   repaired: { mark: "✓", className: "text-ink" },
   failed: { mark: "●", className: "text-ink" },
-  "code-bug": { mark: "●", className: "text-carmine font-medium" },
-  "test-bug": { mark: "●", className: "text-cobalt" },
-  unsure: { mark: "◌", className: "text-ochre" },
-  dropped: { mark: "–", className: "text-ink-muted" },
+  "possible-bug": { mark: "●", className: "text-carmine font-medium" },
 };
 
 const FILTERS: Array<{ id: ResultFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "passed", label: "Passed" },
   { id: "failed", label: "Failed" },
-  { id: "bugs", label: "Bugs" },
+  { id: "bugs", label: "Possible bugs" },
 ];
 
 export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (testId: string) => void }) {
@@ -127,7 +124,6 @@ function Row({ test, open, onToggle, onOpenBug }: { test: TestState; open: boole
 }
 
 function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) => void }) {
-  const v = test.verdict;
   const repair = test.repairHistory.at(-1);
   return (
     <div className="flex flex-col gap-4 pl-5" data-testid="test-detail">
@@ -149,25 +145,19 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
         </p>
       )}
 
-      {v && (
-        <div className="flex flex-col gap-1">
-          <p>
-            <span className="font-medium">Bug check: </span>
-            <span className={v.verdict === "code-bug" ? "font-medium text-carmine" : v.verdict === "test-bug" ? "text-cobalt" : "text-ochre"}>
-              {v.verdict === "code-bug" ? "bug in your code" : v.verdict === "test-bug" ? "the test was wrong" : "not sure, please review"}
-            </span>{" "}
-            <span className="text-ink-muted">({v.votes.filter((x) => x.verdict === v.verdict).length} of 3 checks agreed)</span>
-          </p>
-          <p className="max-w-[80ch]">{v.evidence}</p>
-          <button type="button" onClick={() => onOpenBug(test.id)} className="w-fit text-cobalt hover:underline">
-            See the full bug check
+      {test.status === "possible-bug" && (
+        <p>
+          <span className="font-medium text-carmine">Possible bug in your code: </span>
+          the test still failed after {test.repairs} {test.repairs === 1 ? "fix" : "fixes"}.{" "}
+          <button type="button" onClick={() => onOpenBug(test.id)} className="text-cobalt hover:underline">
+            See it in Possible bugs
           </button>
-        </div>
+        </p>
       )}
 
       {repair?.before !== undefined && repair.after !== undefined && (
         <div className="flex flex-col gap-2" data-testid="repair-history">
-          <p className="font-medium">How the wrong test was {repair.outcome === "fixed" ? "fixed" : repair.outcome === "dropped" ? "removed" : "changed"}</p>
+          <p className="font-medium">How the test was {repair.outcome === "fixed" ? "fixed" : "changed"}</p>
           <pre className="overflow-x-auto rounded-input border border-rule bg-surface px-3 py-2 font-mono text-[13px] whitespace-pre-wrap break-all">
             <span className="mr-2 font-sans text-caption text-ink-muted">Before</span>
             {repair.before}

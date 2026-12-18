@@ -3,10 +3,10 @@
  * Used in mock mode (NEXT_PUBLIC_DATA=mock) and by the Playwright tests.
  *
  * Story: pricing.js, 3 rounds.
- * - "rejects a negative discount" finds a real code bug (no check for pct < 0)
- * - "rounds to 2 decimals" is a test bug: the test expected the wrong value, then it is repaired
- * - "cart with a non-number quantity" is unsure: the docs don't say what should happen
- * - fault localization (Ochiai) ranks the lines behind the code bug
+ * - "rejects a negative discount" still fails after 2 fixes: a possible bug (no check for pct < 0)
+ * - "rounds to 2 decimals" expected the wrong value: the Repairer fixes it on the first try
+ * - "cart with a non-number quantity" is fixed on the first try (the docs don't say it throws)
+ * - fault localization (Ochiai) ranks the lines behind the possible bug
  *
  * Coverage numbers are computed from the line sets below, not invented:
  * executable lines are 9, 10, 18, 23, 24; branches are the checks on lines 9 and 23.
@@ -86,11 +86,11 @@ const R1: TestResult[] = [
 ];
 
 /**
- * Ochiai over round 1: failing = the code-bug test (t3); passing = t1, t2, t5 and the
+ * Ochiai over round 1: failing = the possible-bug test (t3); passing = t1, t2, t5 and the
  * repaired t4. Computed by the same function the engine will use.
  */
 const LOCALIZATION = ochiai([
-  { failed: true, coveredLines: [9, 10] }, //  t3, code bug
+  { failed: true, coveredLines: [9, 10] }, //  t3, possible bug
   { failed: false, coveredLines: [9, 10] }, // t1
   { failed: false, coveredLines: [9] }, //     t2
   { failed: false, coveredLines: [9, 10] }, // t4 after its repair
@@ -119,41 +119,8 @@ export const SAMPLE_RUN: RunEvent[] = record([
   [100, { type: "step.started", round: 1, step: "execute" }],
   [1800, { type: "tests.executed", round: 1, results: R1 }],
   [50, { type: "step.finished", round: 1, step: "execute", durationMs: 1850 }],
-  [100, { type: "step.started", round: 1, step: "oracle" }],
-  [3200, {
-    type: "verdict",
-    round: 1,
-    testId: "t3",
-    verdict: "code-bug",
-    votes: [
-      { verdict: "code-bug", confidence: 0.9 },
-      { verdict: "code-bug", confidence: 0.74 },
-      { verdict: "test-bug", confidence: 0.55 },
-    ],
-    confidence: 0.82,
-    evidence: "The JSDoc says applyDiscount throws RangeError when pct is outside 0–100. The code only checks pct > 100, so a negative discount raises the price to 105.",
-    intent: { summary: "pct must be between 0 and 100; anything outside throws RangeError", sources: ["jsdoc", "signature"] },
-    testExpects: "throws RangeError",
-    expected: "throws RangeError",
-    actual: "returns 105",
-  }],
-  [2100, {
-    type: "verdict",
-    round: 1,
-    testId: "t4",
-    verdict: "test-bug",
-    votes: [
-      { verdict: "test-bug", confidence: 0.88 },
-      { verdict: "test-bug", confidence: 0.8 },
-      { verdict: "test-bug", confidence: 0.7 },
-    ],
-    confidence: 0.79,
-    evidence: "100 × (1 − 0.66666) = 33.334, which rounds to 33.33 at 2 decimals, as the JSDoc promises. The test expected 33.34.",
-    intent: { summary: "the result is rounded to 2 decimals", sources: ["jsdoc"] },
-    testExpects: "33.34",
-    expected: "33.33",
-    actual: "33.33",
-  }],
+  [100, { type: "step.started", round: 1, step: "repair" }],
+  // Pass 1: the Repairer fixes both failing tests, then the suite runs again.
   [1400, {
     type: "repair",
     round: 1,
@@ -163,8 +130,27 @@ export const SAMPLE_RUN: RunEvent[] = record([
     before: "expect(applyDiscount(100, 66.666)).toBe(33.34);",
     after: "expect(applyDiscount(100, 66.666)).toBe(33.33);",
   }],
+  [1300, {
+    type: "repair",
+    round: 1,
+    testId: "t3",
+    attempt: 1,
+    outcome: "still-failing",
+    before: "expect(() => applyDiscount(100, -5)).toThrow(RangeError);",
+    after: "expect(() => applyDiscount(100, -5)).toThrow(RangeError); // pct < 0 is documented to throw",
+  }],
+  // Pass 2: t3 still fails after its second fix, so the code is probably wrong.
+  [1500, {
+    type: "repair",
+    round: 1,
+    testId: "t3",
+    attempt: 2,
+    outcome: "possible-bug",
+    before: "expect(() => applyDiscount(100, -5)).toThrow(RangeError); // pct < 0 is documented to throw",
+    after: "expect(() => applyDiscount(100, -5)).toThrow(/between 0 and 100/);",
+  }],
   [300, { type: "localization", round: 1, testIds: ["t3"], method: "ochiai", suspicious: LOCALIZATION }],
-  [50, { type: "step.finished", round: 1, step: "oracle", durationMs: 7050 }],
+  [50, { type: "step.finished", round: 1, step: "repair", durationMs: 4550 }],
   [100, { type: "step.started", round: 1, step: "measure" }],
   // lines 9, 10, 18 of 5 ran (60%); branches: both sides of line 9 (2 of 4, 50%)
   [1200, { type: "coverage", round: 1, coverage: { line: 60, branch: 50 }, coveredLines: [9, 10, 18], partialLines: [], uncoveredLines: [23, 24] }],
@@ -206,25 +192,17 @@ export const SAMPLE_RUN: RunEvent[] = record([
     ],
   }],
   [50, { type: "step.finished", round: 2, step: "execute", durationMs: 1550 }],
-  [100, { type: "step.started", round: 2, step: "oracle" }],
-  [3000, {
-    type: "verdict",
+  [100, { type: "step.started", round: 2, step: "repair" }],
+  [1300, {
+    type: "repair",
     round: 2,
     testId: "t8",
-    verdict: "unsure",
-    votes: [
-      { verdict: "code-bug", confidence: 0.5 },
-      { verdict: "test-bug", confidence: 0.45 },
-      { verdict: "unsure", confidence: 0.6 },
-    ],
-    confidence: 0.52,
-    evidence: "The docs say qty is a number but not what happens when it isn't. Returning NaN and throwing TypeError are both defensible.",
-    intent: { summary: "items have numeric price and qty; behaviour for other types is not specified", sources: ["jsdoc"] },
-    testExpects: "throws TypeError",
-    expected: "not specified",
-    actual: "returns NaN",
+    attempt: 1,
+    outcome: "fixed",
+    before: 'expect(() => cartTotal([{ price: 10, qty: "two" }])).toThrow(TypeError);',
+    after: 'expect(cartTotal([{ price: 10, qty: "two" }])).toBeNaN();',
   }],
-  [50, { type: "step.finished", round: 2, step: "oracle", durationMs: 3050 }],
+  [50, { type: "step.finished", round: 2, step: "repair", durationMs: 1350 }],
   [100, { type: "step.started", round: 2, step: "measure" }],
   // all 5 lines ran (100%); line 23's negative branch still never did (3 of 4 branches, 75%)
   [1100, { type: "coverage", round: 2, coverage: { line: 100, branch: 75 }, coveredLines: [9, 10, 18, 24], partialLines: [23], uncoveredLines: [] }],
@@ -250,8 +228,8 @@ export const SAMPLE_RUN: RunEvent[] = record([
   [100, { type: "step.started", round: 3, step: "execute" }],
   [1400, { type: "tests.executed", round: 3, results: [pass("t9", [9, 10]), pass("t10", [9, 10]), pass("t11", [23])] }],
   [50, { type: "step.finished", round: 3, step: "execute", durationMs: 1450 }],
-  [100, { type: "step.started", round: 3, step: "oracle" }],
-  [100, { type: "step.finished", round: 3, step: "oracle", durationMs: 100 }],
+  [100, { type: "step.started", round: 3, step: "repair" }],
+  [100, { type: "step.finished", round: 3, step: "repair", durationMs: 100 }],
   [100, { type: "step.started", round: 3, step: "measure" }],
   [1000, { type: "coverage", round: 3, coverage: { line: 100, branch: 100 }, coveredLines: [9, 10, 18, 23, 24], partialLines: [], uncoveredLines: [] }],
   [50, { type: "step.finished", round: 3, step: "measure", durationMs: 1050 }],

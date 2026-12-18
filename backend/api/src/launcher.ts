@@ -13,7 +13,6 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { DockerSession, projectContext, RunStore, runEngine, toCommonJs, type SessionSource } from "@testingtool/engine";
 import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
-import { Oracle } from "@testingtool/oracle";
 import type { Launcher, StartRunRequest } from "./runs.ts";
 
 const run = promisify(execFile);
@@ -96,7 +95,6 @@ export function realLauncher(opts: { repoRoot: string; runsDir: string }): Launc
       settings: req.settings,
       maxTestsPerRound: MAX_TESTS_PER_ROUND,
       writer: generator,
-      judge: new Oracle(generator),
       session: new DockerSession({ source: sessionSource, targetFile, image: IMAGE, trust: "user" }),
       store,
       onEvent: emit,

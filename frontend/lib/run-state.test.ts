@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_RUN } from "@/fixtures/sample-run";
 import { bugReportMarkdown } from "./bug-report";
-import { codeBugs, EMPTY_RUN, judgedTests, reduce, reduceAll } from "./run-state";
+import { EMPTY_RUN, possibleBugs, reduce, reduceAll } from "./run-state";
 
 describe("run state from the recorded sample run", () => {
   const run = reduceAll(SAMPLE_RUN);
@@ -18,13 +18,13 @@ describe("run state from the recorded sample run", () => {
 
   it("gives every test its final status", () => {
     const status = Object.fromEntries(run.tests.map((t) => [t.id, t.status]));
-    expect(status).toMatchObject({ t1: "passed", t3: "code-bug", t4: "repaired", t8: "unsure", t11: "passed" });
+    expect(status).toMatchObject({ t1: "passed", t3: "possible-bug", t4: "repaired", t8: "repaired", t11: "passed" });
     expect(run.tests).toHaveLength(11);
   });
 
-  it("lists judged tests and code bugs", () => {
-    expect(judgedTests(run).map((t) => t.id)).toEqual(["t3", "t4", "t8"]);
-    expect(codeBugs(run).map((t) => t.id)).toEqual(["t3"]);
+  it("lists the possible bugs: tests still failing after 2 repairs", () => {
+    expect(possibleBugs(run).map((t) => t.id)).toEqual(["t3"]);
+    expect(run.tests.find((t) => t.id === "t3")!.repairHistory.map((r) => r.outcome)).toEqual(["still-failing", "possible-bug"]);
   });
 
   it("ignores an event it has already applied (replayed stream)", () => {
@@ -67,8 +67,8 @@ describe("run state from the recorded sample run", () => {
   });
 });
 
-describe("a reported code bug in later rounds", () => {
-  it("stays a code bug when the engine re-runs it and it fails again (the test is kept as proof)", () => {
+describe("a possible bug in later rounds", () => {
+  it("stays a possible bug when the engine re-runs it and it fails again (the test is kept as proof)", () => {
     const run = reduceAll(SAMPLE_RUN);
     const t3 = run.tests.find((t) => t.id === "t3")!;
     const last = SAMPLE_RUN.at(-1)!;
@@ -80,6 +80,6 @@ describe("a reported code bug in later rounds", () => {
       round: 4,
       results: [{ testId: t3.id, outcome: "failed", durationMs: 1, message: "still failing" }],
     });
-    expect(rerun.tests.find((t) => t.id === "t3")!.status).toBe("code-bug");
+    expect(rerun.tests.find((t) => t.id === "t3")!.status).toBe("possible-bug");
   });
 });

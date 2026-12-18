@@ -10,8 +10,8 @@
  * that ran it. Scores are 0–1. 1 means "run by every failing test, by no passing one".
  *
  * Which tests count is decided by the caller (TestingTool's rule):
- * failing = judged "code bug"; passing = passed, or repaired and then passed.
- * Test-bug and unsure failures are left out: they don't point at the code.
+ * failing = a possible bug (still failing after the repairs); passing = passed,
+ * or repaired and then passed.
  *
  * Known limitation: it ranks lines that RAN. A bug that is missing code
  * (a forgotten check) is pointed at by the lines around the gap.

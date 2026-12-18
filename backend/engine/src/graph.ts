@@ -16,7 +16,7 @@ export const AGENTS = {
   analyze: "analyzer",
   generate: "test_writer",
   execute: "runner",
-  oracle: "repairer", // judges first when the oracle is on, then repairs failing tests
+  repair: "repairer",
   measure: "measure",
   decide: "decide",
 } as const satisfies Record<StepName, string>;
@@ -51,14 +51,14 @@ export function buildEngineGraph(runner: StepRunner) {
     .addNode(AGENTS.analyze, node("analyze"))
     .addNode(AGENTS.generate, node("generate"))
     .addNode(AGENTS.execute, node("execute"))
-    .addNode(AGENTS.oracle, node("oracle"))
+    .addNode(AGENTS.repair, node("repair"))
     .addNode(AGENTS.measure, node("measure"))
     .addNode(AGENTS.decide, node("decide"))
     .addConditionalEdges(START, resumeAt, [...Object.values(AGENTS), END])
     .addEdge(AGENTS.analyze, AGENTS.generate)
     .addEdge(AGENTS.generate, AGENTS.execute)
-    .addEdge(AGENTS.execute, AGENTS.oracle)
-    .addEdge(AGENTS.oracle, AGENTS.measure)
+    .addEdge(AGENTS.execute, AGENTS.repair)
+    .addEdge(AGENTS.repair, AGENTS.measure)
     .addEdge(AGENTS.measure, AGENTS.decide)
     .addConditionalEdges(AGENTS.decide, afterDecide, [AGENTS.analyze, END])
     .compile();

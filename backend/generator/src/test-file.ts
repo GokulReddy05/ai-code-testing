@@ -22,7 +22,7 @@ export interface ProjectContext {
   tools: string[];
 }
 
-/** The rules a project-mode test follows, in plain words. Shared by the write, repair and oracle prompts. */
+/** The rules a project-mode test follows, in plain words. Shared by the write and repair prompts. */
 export function projectRules(p: ProjectContext): string {
   return [
     `This file is part of the package "${p.name}". A third name is defined in every test: \`pkg\`, the package itself (what users get from require("${p.name}")).`,

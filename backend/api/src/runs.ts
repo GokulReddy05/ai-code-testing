@@ -65,7 +65,6 @@ export function checkRequest(body: unknown): StartRunRequest {
     maxRounds: num(s.maxRounds, 6, 1, 6),
     testKinds: kinds.length > 0 ? kinds : ["unit", "api"],
     intentCoverage: s.intentCoverage !== false,
-    oracle: s.oracle !== false,
   };
   return { input: clean, ...(code !== undefined ? { code } : {}), settings };
 }
@@ -76,7 +75,7 @@ export interface RunSummary {
   fileName: string;
   startedAt: string;
   state: "running" | "finished" | "failed";
-  /** Distinct tests the oracle reported as code bugs. */
+  /** Distinct tests reported as possible bugs (still failing after 2 repairs). */
   bugs: number;
   coverage: { line: number; branch: number } | null;
 }
@@ -84,11 +83,11 @@ export interface RunSummary {
 export function summarize(runId: string, events: readonly RunEvent[], running: boolean): RunSummary | null {
   const started = events.find((e) => e.type === "run.started");
   if (!started || started.type !== "run.started") return null;
-  const verdicts = new Map<string, string>();
+  const possibleBugs = new Set<string>();
   let coverage: RunSummary["coverage"] = null;
   let state: RunSummary["state"] = running ? "running" : "finished";
   for (const e of events) {
-    if (e.type === "verdict") verdicts.set(e.testId, e.verdict);
+    if (e.type === "repair" && e.outcome === "possible-bug") possibleBugs.add(e.testId);
     if (e.type === "coverage") coverage = { line: e.coverage.line, branch: e.coverage.branch };
     if (e.type === "run.failed") state = "failed";
     if (e.type === "run.stopped") state = "finished";
@@ -100,7 +99,7 @@ export function summarize(runId: string, events: readonly RunEvent[], running: b
     fileName: started.input.kind === "paste" ? started.input.fileName : started.input.filePath,
     startedAt: started.at,
     state,
-    bugs: [...verdicts.values()].filter((v) => v === "code-bug").length,
+    bugs: possibleBugs.size,
     coverage,
   };
 }

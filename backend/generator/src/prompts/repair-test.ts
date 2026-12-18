@@ -1,6 +1,6 @@
 /**
- * Prompt: repair a test that the oracle judged to be WRONG (a test bug, not a code bug).
- * Only ever used after that verdict. Code bugs are reported, never "repaired away".
+ * Prompt for the Repairer agent: fix a failing test (at most 2 tries). A test that still fails
+ * after the last try is kept and reported as a possible bug in the code.
  */
 import { projectRules, type ProjectContext } from "../test-file.ts";
 
@@ -12,17 +12,15 @@ export interface RepairTestInput {
   testName: string;
   body: string;
   failure: { message: string; expected?: string; actual?: string };
-  /** Why the oracle decided the test (not the code) is wrong. */
-  verdictEvidence: string;
-  /** What the code is meant to do, as the oracle saw it. */
+  /** What the code is meant to do (its documented intent). */
   intentSummary: string;
   /** Project mode: the test may also use `pkg` and the listed dev tools. */
   project?: ProjectContext;
 }
 
-export const REPAIR_TEST_SYSTEM = `You fix a unit test that has a wrong expectation.
+export const REPAIR_TEST_SYSTEM = `You fix a unit test that failed.
 
-A separate judge has already decided that the TEST is wrong and the code behaves as documented. Your job is to correct the test so it checks the documented behaviour.
+AI-written tests often have a wrong expectation. Correct the test so it checks the documented behaviour.
 
 Rules:
 - Keep the test's purpose and name. Change only what is needed: usually the expected value or the kind of assertion.
@@ -41,7 +39,6 @@ export function repairTestPrompt(input: RepairTestInput): { system: string; inpu
       `File under test: ${input.fileName}`,
       `What the code is meant to do: ${input.intentSummary}`,
       ...(input.project ? [projectRules(input.project)] : []),
-      `The judge's reason the test is wrong: ${input.verdictEvidence}`,
       "",
       `Test "${input.testName}":`,
       input.body,

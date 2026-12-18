@@ -17,11 +17,11 @@ const NAV = [
   { href: "/runs", label: "All runs", icon: "≡" },
 ];
 
-/** The mark and one short fact for a run row. Colour means blame: only a code bug is carmine. */
+/** The mark and one short fact for a run row. Colour means blame: only a possible bug is carmine. */
 function describe(r: RunSummary): { mark: string; markClass: string; fact: string } {
   if (r.state === "running") return { mark: "◌", markClass: "text-sidebar-text", fact: "Running" };
   if (r.state === "failed") return { mark: "!", markClass: "text-sidebar-text", fact: "Failed to finish" };
-  if (r.bugs > 0) return { mark: "●", markClass: "text-[#f0738c]", fact: `${r.bugs} ${r.bugs === 1 ? "bug" : "bugs"} found` };
+  if (r.bugs > 0) return { mark: "●", markClass: "text-[#f0738c]", fact: `${r.bugs} possible ${r.bugs === 1 ? "bug" : "bugs"}` };
   return { mark: "✓", markClass: "text-sidebar-text", fact: "No bugs found" };
 }
 

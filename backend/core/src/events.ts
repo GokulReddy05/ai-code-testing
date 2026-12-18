@@ -13,13 +13,10 @@
 // ── Building blocks ────────────────────────────────────────────────
 
 /** The six steps of one round, in order. */
-export const STEPS = ["analyze", "generate", "execute", "oracle", "measure", "decide"] as const;
+export const STEPS = ["analyze", "generate", "execute", "repair", "measure", "decide"] as const;
 export type StepName = (typeof STEPS)[number];
 
 export type TestKind = "unit" | "api";
-
-/** What the oracle decided about one failing test. */
-export type VerdictKind = "code-bug" | "test-bug" | "unsure";
 
 /** Why the loop ended. Only fixed rules end it, never the AI's own judgement. */
 export type StopReason =
@@ -41,8 +38,6 @@ export interface RunSettings {
   testKinds: TestKind[];
   /** Keep going until every documented promise has a test (default true). False = code coverage only (the ablation). */
   intentCoverage?: boolean;
-  /** Judge each failing test with the intent-aware oracle (default true). False = repair every failure (the no-oracle baseline). */
-  oracle?: boolean;
 }
 
 export interface GeneratedTest {
@@ -69,12 +64,6 @@ export interface TestResult {
 export interface SuspiciousLine {
   line: number;
   score: number; // 0–1, higher = more suspicious
-}
-
-/** One of the oracle's three independent votes. */
-export interface Vote {
-  verdict: VerdictKind;
-  confidence: number; // 0–1
 }
 
 /** Where a piece of intent came from. The function body is never a source. */
@@ -125,26 +114,13 @@ export interface TestsExecutedEvent extends EventBase {
   results: TestResult[];
 }
 
-export interface VerdictEvent extends EventBase {
-  type: "verdict";
-  round: number;
-  testId: string;
-  verdict: VerdictKind; // majority of the votes; a 1-1-1 split is "unsure"
-  votes: [Vote, Vote, Vote];
-  confidence: number; //  0–1, average confidence of the winning votes
-  evidence: string; //    plain-language reason
-  intent: { summary: string; sources: IntentSource[] };
-  testExpects: string; // what the test asserted
-  expected: string; //    what the intent says should happen
-  actual: string; //      what the code really did
-}
-
 export interface RepairEvent extends EventBase {
   type: "repair";
   round: number;
   testId: string;
   attempt: 1 | 2;
-  outcome: "fixed" | "still-failing" | "dropped";
+  /** possible-bug: still failing after the last repair, so the CODE is probably wrong; the test is kept and reported. */
+  outcome: "fixed" | "still-failing" | "possible-bug";
   /** The test code before and after this repair. */
   before?: string;
   after?: string;
@@ -165,13 +141,13 @@ export interface CoverageEvent extends EventBase {
 
 /**
  * "Where did it go wrong": lines ranked by spectrum-based fault localization
- * over this run's tests (failing = judged code bug, passing = passed or repaired).
- * Sent after the verdicts of a round that found code bugs.
+ * over this run's tests (failing = possible bug, passing = passed or repaired).
+ * Sent after a round that found possible bugs.
  */
 export interface LocalizationEvent extends EventBase {
   type: "localization";
   round: number;
-  /** The code-bug tests this ranking explains. */
+  /** The possible-bug tests this ranking explains. */
   testIds: string[];
   method: "ochiai";
   /** Most suspicious first, at most 5. */
@@ -205,7 +181,6 @@ export type RunEvent =
   | StepFinishedEvent
   | TestsGeneratedEvent
   | TestsExecutedEvent
-  | VerdictEvent
   | RepairEvent
   | CoverageEvent
   | LocalizationEvent
@@ -221,7 +196,6 @@ export const EVENT_TYPES = [
   "step.finished",
   "tests.generated",
   "tests.executed",
-  "verdict",
   "repair",
   "coverage",
   "localization",

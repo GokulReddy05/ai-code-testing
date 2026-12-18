@@ -15,7 +15,6 @@ import {
   type RunStartedEvent,
   type RunStoppedEvent,
   type StepName,
-  type VerdictEvent,
 } from "@testingtool/core";
 
 export type StepStatus = "pending" | "running" | "done";
@@ -35,7 +34,7 @@ export interface RoundState {
 }
 
 /** What a test is right now, from the user's point of view. */
-export type TestStatus = "waiting" | "passed" | "failed" | "code-bug" | "test-bug" | "repaired" | "unsure" | "dropped";
+export type TestStatus = "waiting" | "passed" | "failed" | "repaired" | "possible-bug";
 
 export interface TestState extends GeneratedTest {
   round: number;
@@ -45,7 +44,6 @@ export interface TestState extends GeneratedTest {
   assertion?: { expected: string; actual: string };
   /** Target-file lines this test ran (latest run). */
   coveredLines?: number[];
-  verdict?: VerdictEvent;
   repairs: number;
   /** Every repair attempt, with the code before and after. */
   repairHistory: RepairEvent[];
@@ -132,8 +130,8 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       for (const r of e.results) {
         tests = tests.map((t) => {
           if (t.id !== r.testId) return t;
-          // A reported code bug is kept and re-run every round as proof; failing again does not reopen it.
-          const failedStatus = t.verdict?.verdict === "code-bug" ? "code-bug" : "failed";
+          // A possible bug is kept and re-run every round as proof; failing again does not reopen it.
+          const failedStatus = t.status === "possible-bug" ? "possible-bug" : "failed";
           const next: TestState = { ...t, status: r.outcome === "passed" ? (t.repairs > 0 ? "repaired" : "passed") : failedStatus };
           if (r.coveredLines !== undefined) next.coveredLines = r.coveredLines;
           if (r.outcome !== "passed") {
@@ -147,19 +145,13 @@ export function reduce(state: RunState, e: RunEvent, now: number = Date.now()): 
       return { ...next, tests };
     }
 
-    case "verdict":
-      return {
-        ...next,
-        tests: withTest(state, e.testId, (t) => ({ ...t, verdict: e, status: e.verdict })),
-      };
-
     case "repair":
       return {
         ...next,
         tests: withTest(state, e.testId, (t) => {
           const base = { ...t, repairs: t.repairs + 1, repairHistory: [...t.repairHistory, e], ...(e.after !== undefined ? { code: e.after } : {}) };
           if (e.outcome === "fixed") return { ...base, status: "repaired" };
-          if (e.outcome === "dropped") return { ...base, status: "dropped" };
+          if (e.outcome === "possible-bug") return { ...base, status: "possible-bug" };
           return base;
         }),
       };
@@ -198,20 +190,16 @@ export function reduceAll(events: readonly RunEvent[], now?: number): RunState {
   return events.reduce((s, e) => reduce(s, e, now), EMPTY_RUN);
 }
 
-/** Verdict-bearing tests (failed at least once and judged), oldest first. */
-export function judgedTests(state: RunState): TestState[] {
-  return state.tests.filter((t) => t.verdict !== undefined);
-}
-
-export function codeBugs(state: RunState): TestState[] {
-  return state.tests.filter((t) => t.verdict?.verdict === "code-bug");
+/** Tests still failing after 2 repairs: probably a bug in the code. Oldest first. */
+export function possibleBugs(state: RunState): TestState[] {
+  return state.tests.filter((t) => t.status === "possible-bug");
 }
 
 export const STEP_LABEL: Record<StepName, string> = {
   analyze: "Read the code",
   generate: "Write tests",
   execute: "Run tests",
-  oracle: "Check failures",
+  repair: "Fix failing tests",
   measure: "Measure code tested",
   decide: "Stop or go on",
 };
@@ -220,12 +208,9 @@ export const STEP_LABEL: Record<StepName, string> = {
 export const STATUS_LABEL: Record<TestStatus, string> = {
   waiting: "Not run yet",
   passed: "Passed",
-  failed: "Failed, checking",
-  "code-bug": "Bug in your code",
-  "test-bug": "Wrong test, fixing",
-  repaired: "Passed after fixing a wrong test",
-  unsure: "Needs your review",
-  dropped: "Wrong test, removed",
+  failed: "Failed, fixing the test",
+  repaired: "Passed after fixing the test",
+  "possible-bug": "Possible bug in your code",
 };
 
 /** Which filter a status belongs to on the Test results tab. */
@@ -233,7 +218,7 @@ export type ResultFilter = "all" | "passed" | "failed" | "bugs";
 export function inFilter(status: TestStatus, f: ResultFilter): boolean {
   if (f === "all") return true;
   if (f === "passed") return status === "passed" || status === "repaired";
-  if (f === "bugs") return status === "code-bug";
+  if (f === "bugs") return status === "possible-bug";
   return status !== "passed" && status !== "repaired" && status !== "waiting";
 }
 
@@ -242,12 +227,11 @@ export interface RunCounts {
   passed: number;
   failed: number;
   bugs: number;
-  review: number;
 }
 
 export function countTests(run: RunState): RunCounts {
   const n = (f: ResultFilter) => run.tests.filter((t) => inFilter(t.status, f)).length;
-  return { total: run.tests.length, passed: n("passed"), failed: n("failed"), bugs: n("bugs"), review: run.tests.filter((t) => t.status === "unsure").length };
+  return { total: run.tests.length, passed: n("passed"), failed: n("failed"), bugs: n("bugs") };
 }
 
 /** The one sentence at the top of a run: the answer to "is my code OK?". */
@@ -259,8 +243,7 @@ export function resultSentence(run: RunState): { text: string; tone: "bug" | "ne
     const round = run.rounds.at(-1)?.round ?? 0;
     return { text: round > 0 ? `Running: round ${round} of up to ${run.started?.settings.maxRounds ?? 6}. Results appear as tests finish.` : "Starting: reading your code…", tone: "neutral" };
   }
-  if (c.bugs > 0) return { text: `${plural(c.bugs, "bug", "bugs")} found in your code.`, tone: "bug" };
-  if (c.review > 0) return { text: `No bugs found. ${plural(c.review, "result needs", "results need")} your review.`, tone: "neutral" };
+  if (c.bugs > 0) return { text: `${plural(c.bugs, "possible bug", "possible bugs")} found in your code.`, tone: "bug" };
   return { text: `All ${plural(c.passed, "test", "tests")} passed. No bugs found.`, tone: "neutral" };
 }
 

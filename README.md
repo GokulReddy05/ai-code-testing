@@ -1,26 +1,41 @@
 # TestingTool
 
-TestingTool writes tests for JavaScript and TypeScript code with an AI model, runs them safely in Docker, and keeps going in rounds until most of the code is tested. When a test fails, it decides whether the **code has a bug** or the **AI wrote a wrong test**: real bugs are reported, wrong tests are fixed.
+TestingTool writes tests for JavaScript and TypeScript code with an AI model and runs them in Docker. It keeps going round after round until most of the code is tested. The loop is a **LangGraph multi-agent graph**. When a test fails, a Repairer agent tries to fix the test, at most twice. A test that still fails after that is reported as a **possible bug in your code**.
 
 ![Run results: one sentence answer, the counts, and every test with its result](docs/screenshots/3-results.png)
 
 ## Why
 
-AI models can write unit tests, but many of their tests are wrong: they guess the wrong expected value. Existing tools such as TestPilot (Schäfer et al., IEEE TSE 2024) handle that by **deleting every failing test**, which also deletes the tests that found real bugs. TestPilot's authors name the missing piece in their future work: telling useful failing tests apart from useless ones. TestingTool adds that step.
+AI models can write unit tests, but they write them once and many are wrong. Tools such as TestPilot (Schäfer et al., IEEE TSE 2024) make one pass and **delete every failing test**. TestingTool adds two things:
+- **Rounds:** it keeps testing, aiming each new round at the lines and branches that are still untested.
+- **A repair step:** failing tests are fixed instead of thrown away, and the ones that can't be fixed are reported as possible bugs.
 
-## How it works
+## How it works: the agent graph
 
-1. **Read the code.** Find every function and HTTP route, and what its docs, names and types promise.
-2. **Write tests.** The AI writes unit tests for functions and API tests for routes.
-3. **Run them in a sandbox.** Code runs only inside a Docker container with no network, no secrets, and CPU, memory and time limits.
-4. **Check every failure (the bug check).** From the documentation alone, never the function's code, the AI predicts the right outcome, then three independent checks vote: *bug in your code*, *wrong test*, or *not sure*. A bug is reported and its test kept as proof; a wrong test is repaired (at most twice); a three-way split goes to a person.
-5. **Measure and decide.** Stop when 90% of lines and branches are tested, when new tests stop adding coverage for 2 rounds, or after 6 rounds; otherwise write more tests for what is still untested.
+```mermaid
+graph LR
+  START((start)) --> analyzer
+  analyzer --> test_writer --> runner --> repairer --> measure --> decide
+  decide -- "keep going" --> analyzer
+  decide -- "a stop rule holds" --> END((end))
+```
+
+| Agent | What it does |
+|---|---|
+| **analyzer** | Finds every function and HTTP route, and what its docs, names and types promise. |
+| **test_writer** | The AI (Gemini) writes unit tests for functions and API tests for routes. From round 2 on, it targets the code that is still untested. |
+| **runner** | Runs the tests in Docker: no network, no secrets, and limits on CPU, memory and time. Measures line and branch coverage. |
+| **repairer** | Fixes each failing test (at most 2 tries) and re-runs it. A test still failing after that is kept and reported as a possible bug. |
+| **measure** | Records the coverage and which documented promises have a test. |
+| **decide** | Stops when 90% of lines and branches are tested, when coverage gains under 1 point for 2 rounds, after 6 rounds, or when the call budget runs out. Otherwise it starts another round. |
+
+The graph is built with LangGraph.js (`backend/engine/src/graph.ts`). The run state is saved after every step, so a run stopped by the daily AI quota resumes the next day at the agent it stopped in.
 
 | | TestPilot (baseline) | TestingTool |
 |---|---|---|
-| Rounds | one pass | rounds until 90% coverage, a plateau, or 6 rounds |
+| Rounds | one pass | an agent graph that loops until 90% coverage, a plateau, or 6 rounds |
 | Test kinds | unit | unit and API (HTTP routes) |
-| Failing tests | deleted | judged: bug reported, wrong test fixed, unsure set aside |
+| Failing tests | deleted | fixed up to 2 times; still failing → reported as a possible bug |
 | Running code | on the host | Docker only, no network, no secrets |
 | Interface | research script | web app: paste code or a GitHub link |
 
@@ -30,9 +45,9 @@ AI models can write unit tests, but many of their tests are wrong: they guess th
 |---|---|
 | ![Home](docs/screenshots/1-home.png) | ![New test run](docs/screenshots/2-new-run.png) |
 
-| A test expanded | Bug checks |
+| A test expanded | Possible bugs |
 |---|---|
-| ![A test expanded](docs/screenshots/4-test-expanded.png) | ![Bug checks](docs/screenshots/5-bug-checks.png) |
+| ![A test expanded](docs/screenshots/4-test-expanded.png) | ![Possible bugs](docs/screenshots/5-bug-checks.png) |
 
 ## Run it
 
@@ -54,21 +69,26 @@ npm run tt -- examples/pricing.js             # test one file
 npm run tt -- --dir path/to/project --file lib/index.js
 ```
 
-Every AI answer is cached in `.cache/llm`, so running the same thing again costs no calls. The free tier allows about 400 calls a day; the tool stops before that and a run can be resumed.
+Every AI answer is cached in `.cache/llm`, so running the same thing again costs no calls. The free tier allows about 400 calls a day. The tool stops before that, and the run can be resumed.
 
 ## Evaluation
 
-TestingTool is evaluated on **BugsJS**, a benchmark of real bugs from JavaScript projects, using 13 of the 27 bugs of the Express web framework (a subset limited by the free AI quota). For each bug, the buggy version is tested; a test truly catches the bug if it fails on the buggy version and passes on the developers' fixed version (each checked 3 times to rule out flaky tests).
+TestingTool is evaluated on **BugsJS**, a benchmark of real bugs from JavaScript projects. It uses 13 of the 27 bugs of the Express web framework, a subset limited by the free AI quota. For each bug, the tool tests the buggy version. A test truly catches the bug if it fails on the buggy version and passes on the developers' fixed version. Each version is run 3 times to rule out flaky tests.
 
 ```sh
-npm run eval -- --project express --bugs 1-13              # full tool
-npm run eval -- --project express --bugs 1-13 --config testpilot
-npm run eval:report                                         # tables in backend/eval/results/report/
+npm run eval -- --project express --bugs 1-13 --config langgraph   # TestingTool
+npm run eval -- --project express --bugs 1-13 --config testpilot   # the baseline, same model and call budget
+npm run eval:report                                                 # tables in backend/eval/results/report/
 ```
 
-Metrics: line and branch coverage, bugs detected, false alarms, bugs hidden by repairs, and the bug check's precision, recall and MCC against the answer key.
+| Question | Measured as |
+|---|---|
+| RQ1 Coverage | line and branch coverage per bug, TestingTool vs TestPilot on the same bugs |
+| RQ2 Bugs found | bugs revealed (a test fails on buggy, passes on fixed) and reported as possible bugs; false reports |
+| RQ3 Bugs hidden | bug-revealing tests that a repair turned into tests that pass on the buggy code |
+| RQ4 Cost | Gemini calls and tokens per bug, and why each run stopped |
 
-**Results** (13 Express bugs, full tool): 91.6% of lines and 79.3% of branches tested on average, but none of the 13 real bugs was triggered. These bugs need very specific inputs (an IP address as host name, a Windows path, two routes on one URL); coverage shows the lines ran, not that they ran with the input that breaks them. Of 92 failing tests, the bug check wrongly blamed the code 16 times. The TestPilot comparison on the same bugs is in progress.
+**Results so far (Express bugs 1–13):** TestPilot tested 66.9% of lines and 48.1% of branches on average, and revealed none of the 13 bugs. The TestingTool (LangGraph) runs are in progress. The tables in `backend/eval/results/report/` are generated from the result files.
 
 ## Project layout
 
@@ -78,8 +98,7 @@ backend/core       shared types and the event contract
 backend/analyzer   finds functions, routes and what their docs promise
 backend/generator  the Gemini client, prompts and answer cache
 backend/sandbox    the Docker runner and coverage
-backend/oracle     the bug check
-backend/engine     the loop, with checkpoints
+backend/engine     the LangGraph agent graph, with checkpoints
 backend/api        the HTTP API for the web app
 backend/eval       the BugsJS harness, the TestPilot baseline, metrics
 ```

@@ -5,7 +5,7 @@
  * - `source`: the full code. Only the TEST WRITER sees it.
  * - `intent`: what the code is MEANT to do, built only from names, signature,
  *   JSDoc, leading comments, README and route docs. Never the body.
- *   The ORACLE sees only this, so it can't simply trust what the code does now.
+ *   It drives intent coverage: the checklist of documented promises to test.
  */
 import type { IntentSource } from "./events.ts";
 

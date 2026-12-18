@@ -1,7 +1,7 @@
 /**
  * Run the BugsJS evaluation from the terminal.
  *
- *   npm run eval -- --project express --bugs 1-5 [--config full|no-oracle]
+ *   npm run eval -- --project express --bugs 1-5 [--config langgraph|testpilot]
  *
  * Re-running the same command continues: finished bugs are skipped, and a bug paused by the
  * daily quota resumes from its checkpoint (cached AI answers make the repeat free).
@@ -36,7 +36,7 @@ async function main() {
     options: {
       project: { type: "string", default: "express" },
       bugs: { type: "string" },
-      config: { type: "string", default: "full" },
+      config: { type: "string", default: "langgraph" },
       repo: { type: "string" },
       dataset: { type: "string" },
     },
@@ -44,7 +44,7 @@ async function main() {
   const project = values.project!.toLowerCase();
   const config = values.config as Config;
   if (!CONFIGS.includes(config)) throw new Error(`--config must be one of: ${CONFIGS.join(", ")}`);
-  if (!values.bugs) throw new Error("Usage: npm run eval -- --project express --bugs 1-5 [--config full|no-oracle]");
+  if (!values.bugs) throw new Error("Usage: npm run eval -- --project express --bugs 1-5 [--config langgraph|testpilot]");
   const repo = path.resolve(values.repo ?? path.join(EVAL, "subjects", project));
   const dataset = path.resolve(values.dataset ?? path.join(REPO, "..", "bug-dataset"));
   if (!existsSync(path.join(repo, ".git"))) throw new Error(`No ${project} git clone at ${repo} (clone github.com/BugsJS/${project} there, with tags)`);

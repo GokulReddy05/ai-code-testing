@@ -33,7 +33,7 @@ test.describe("Accessibility and layout", () => {
     await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
     await expectNoSeriousAxeIssues(page);
     await expectNoSidewaysScroll(page);
-    for (const tab of [/^Bug checks/, /^Your code/, /^How the run went/]) {
+    for (const tab of [/^Possible bugs/, /^Your code/, /^How the run went/]) {
       await openTab(page, tab);
       await expectNoSeriousAxeIssues(page);
       await expectNoSidewaysScroll(page);
@@ -52,7 +52,7 @@ test.describe("Accessibility and layout", () => {
     await expect(page).toHaveURL(/\/runs\/sample$/);
     await page.getByRole("tab", { name: /^Test results/ }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { name: /^Bug checks/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: /^Possible bugs/ })).toHaveAttribute("aria-selected", "true");
   });
 
   test("on desktop the code and the settings sit side by side", async ({ page }, info) => {
@@ -79,7 +79,7 @@ test("screenshots of each page for design review", async ({ page }, info) => {
   await page.screenshot({ path: `${dir}/3-results.png`, fullPage: true });
   await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
   await page.screenshot({ path: `${dir}/4-test-expanded.png`, fullPage: true });
-  await openTab(page, /^Bug checks/);
+  await openTab(page, /^Possible bugs/);
   await page.waitForTimeout(800); // let the vote marks finish their entrance
   await page.screenshot({ path: `${dir}/5-bug-checks.png`, fullPage: true });
 });

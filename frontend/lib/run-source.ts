@@ -46,7 +46,7 @@ export const mockSource: RunSource = {
   },
   async list() {
     const stopped = SAMPLE_RUN.find((e) => e.type === "run.stopped");
-    const bugs = new Set(SAMPLE_RUN.flatMap((e) => (e.type === "verdict" && e.verdict === "code-bug" ? [e.testId] : []))).size;
+    const bugs = new Set(SAMPLE_RUN.flatMap((e) => (e.type === "repair" && e.outcome === "possible-bug" ? [e.testId] : []))).size;
     return [
       {
         runId: "sample",

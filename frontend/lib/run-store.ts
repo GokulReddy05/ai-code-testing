@@ -1,6 +1,6 @@
 "use client";
 /**
- * Keeps one live RunState per run id, shared by the live view and the verdicts page,
+ * Keeps one live RunState per run id, shared by the live view and the possible-bugs tab,
  * so moving between them does not restart the run. Components read it with useRun().
  */
 import { useEffect, useState, useSyncExternalStore } from "react";

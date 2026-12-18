@@ -1,7 +1,7 @@
 "use client";
 /**
  * Run results: the answer first (one sentence), the counts, then the tabs:
- * Test results (default) | Bug checks | Your code | How the run went.
+ * Test results (default) | Possible bugs | Your code | How the run went.
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -13,7 +13,7 @@ import { ProgressPanel } from "@/components/ProgressPanel";
 import { TestResults } from "@/components/TestResults";
 import { formatPct } from "@/lib/format";
 import { runSource } from "@/lib/run-source";
-import { countTests, judgedTests, resultSentence, STOP_LABEL, type RunState } from "@/lib/run-state";
+import { countTests, possibleBugs, resultSentence, STOP_LABEL, type RunState } from "@/lib/run-state";
 import { useRun } from "@/lib/run-store";
 
 const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((m) => m.CodeEditor), {
@@ -36,7 +36,7 @@ export default function RunPage() {
 
   function openBug(testId: string) {
     setTab("checks");
-    requestAnimationFrame(() => document.getElementById(`verdict-${testId}`)?.scrollIntoView({ block: "start" }));
+    requestAnimationFrame(() => document.getElementById(`bug-${testId}`)?.scrollIntoView({ block: "start" }));
   }
 
   return (
@@ -117,7 +117,7 @@ export default function RunPage() {
   );
 }
 
-const TAB_LABEL: Record<Tab, string> = { results: "Test results", checks: "Bug checks", code: "Your code", activity: "How the run went" };
+const TAB_LABEL: Record<Tab, string> = { results: "Test results", checks: "Possible bugs", code: "Your code", activity: "How the run went" };
 
 function StatusPill({ phase }: { phase: "running" | "finished" | "failed" }) {
   const s = {
@@ -140,7 +140,7 @@ function Counts({ run }: { run: RunState }) {
     { label: "Tests written", value: String(c.total) },
     { label: "Passed", value: String(c.passed) },
     { label: "Failed", value: String(c.failed) },
-    { label: "Bugs in your code", value: String(c.bugs), ...(c.bugs > 0 ? { className: "text-carmine" } : {}) },
+    { label: "Possible bugs", value: String(c.bugs), ...(c.bugs > 0 ? { className: "text-carmine" } : {}) },
     {
       label: "Code tested",
       value: cov ? `${formatPct(cov.line)} of lines` : "–",
@@ -167,7 +167,7 @@ function Tabs({ run, tab, setTab }: { run: RunState; tab: Tab; setTab: (t: Tab) 
   const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const label: Record<Tab, string> = {
     results: `Test results (${run.tests.length})`,
-    checks: `Bug checks (${judgedTests(run).length})`,
+    checks: `Possible bugs (${possibleBugs(run).length})`,
     code: "Your code",
     activity: "How the run went",
   };

@@ -8,8 +8,8 @@ const STEPS = [
   { title: "AI writes tests", text: "It reads your code and its comments and writes unit and API tests for every function." },
   { title: "Tests run in a sandbox", text: "Your code runs only inside a locked Docker container, with no network and no secrets." },
   {
-    title: "Every failure is checked",
-    text: "When a test fails, a bug check decides: is it a bug in your code, or did the AI write a wrong test? Wrong tests are fixed; real bugs are reported.",
+    title: "Failing tests are fixed, or reported",
+    text: "When a test fails, the AI tries to fix the test, at most twice. A test that still fails after that is reported as a possible bug in your code.",
   },
 ];
 
@@ -19,7 +19,7 @@ export default function Home() {
     <>
       <PageHeader
         title="Test your code"
-        lead="TestingTool writes tests for your JavaScript or TypeScript, runs them safely, and tells you which failures are real bugs in your code."
+        lead="TestingTool writes tests for your JavaScript or TypeScript, runs them safely round after round, and tells you which failures are possible bugs in your code."
         action={
           <Link href="/new" className="rounded-input bg-cobalt px-5 py-2 font-medium text-white hover:bg-[#2148a9]">
             New test run

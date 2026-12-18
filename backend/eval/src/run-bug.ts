@@ -1,32 +1,28 @@
 /**
- * One bug, one configuration: run TestingTool on the buggy version, then label every verdict
+ * One bug, one configuration: run a tool on the buggy version, then label every test that failed
  * against the real fix, and write one result file (the paper's raw data).
  *
  * Configurations:
- *   full       the whole tool: intent coverage + the intent-aware oracle
- *   no-oracle  every failing test is repaired (RQ3 baseline: how many real bugs get "repaired away")
- *   testpilot  the TestPilot baseline (Schäfer et al., TSE 2024): no loop, no oracle, passing tests kept
+ *   langgraph  TestingTool: the LangGraph agents loop round after round; failing tests are repaired
+ *              (at most 2 tries) and tests still failing after that are reported as possible bugs
+ *   testpilot  the TestPilot baseline (Schäfer et al., TSE 2024): one pass, passing tests kept
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { RunEvent, StopReason, VerdictKind, Vote } from "@testingtool/core";
+import type { RunEvent, StopReason } from "@testingtool/core";
 import { DockerSession, projectContext, RunStore, runEngine, type EngineState, type TestSession } from "@testingtool/engine";
 import { QuotaError, type Generator } from "@testingtool/generator";
-import { Oracle } from "@testingtool/oracle";
 import { labelVersions, versionsToLabel, type LabelledVersion, type TestVersion } from "./label.ts";
 import { runTestPilot } from "./testpilot.ts";
 import type { Subject } from "./subjects.ts";
 
-export const CONFIGS = ["full", "no-oracle", "testpilot"] as const;
+export const CONFIGS = ["langgraph", "testpilot"] as const;
 export type Config = (typeof CONFIGS)[number];
 
 export interface TestRecord {
   testId: string;
   name: string;
   state: EngineState["tests"][number]["state"];
-  verdict: VerdictKind | null;
-  votes: Vote[] | null;
-  confidence: number | null;
   repairs: number;
   dropReason: string | null;
 }
@@ -34,9 +30,9 @@ export interface TestRecord {
 export interface BugSummary {
   /** Some generated test (as first written) fails on buggy and passes on fixed. */
   revealed: boolean;
-  /** RQ2: a bug-revealing test was REPORTED as a code bug. */
+  /** A bug-revealing test was REPORTED as a possible bug (it stayed failing after the repairs). */
   detected: boolean;
-  /** Code-bug reports whose test does not reveal the real bug (flaky ones excluded). */
+  /** Possible-bug reports whose test does not reveal the real bug (flaky ones excluded). */
   falseAlarms: number;
   /** RQ3: bug-revealing tests that a repair turned into tests that pass on the buggy code. */
   hidden: number;
@@ -70,7 +66,7 @@ export interface BugResult {
 export function summarize(tests: readonly TestRecord[], labelled: readonly LabelledVersion[]): BugSummary {
   const original = new Map(labelled.filter((v) => v.role === "original").map((v) => [v.testId, v]));
   const revealing = new Set([...original.values()].filter((v) => v.truth === "code-bug").map((v) => v.testId));
-  const reported = tests.filter((t) => t.verdict === "code-bug");
+  const reported = tests.filter((t) => t.state === "possible-bug");
   const hidden = [...revealing].filter((id) => {
     const t = tests.find((x) => x.testId === id);
     const last = labelled.filter((v) => v.testId === id).at(-1);
@@ -154,7 +150,7 @@ export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
     }
     const tests: TestRecord[] = tp.tests.map((t) => {
       const kept = t.outcome === "passed" || t.retry?.outcome === "passed";
-      return { testId: t.id, name: `${t.fn} (${t.variant})`, state: kept ? "active" : "dropped", verdict: null, votes: null, confidence: null, repairs: t.retry ? 1 : 0, dropReason: kept ? null : "discarded-failing" };
+      return { testId: t.id, name: `${t.fn} (${t.variant})`, state: kept ? "active" : "dropped", repairs: t.retry ? 1 : 0, dropReason: kept ? null : "discarded-failing" };
     });
     // Label every test that failed at first: as generated, and its RetryWithError version.
     const versions: TestVersion[] = tp.tests
@@ -190,9 +186,8 @@ export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
       targetFile: target,
       ...(readmePath ? { readme: readFileSync(readmePath, "utf8") } : {}),
       project,
-      settings: { coverageTarget: 90, maxRounds: 6, testKinds: ["unit"], intentCoverage: true, oracle: config !== "no-oracle" },
+      settings: { coverageTarget: 90, maxRounds: 6, testKinds: ["unit"], intentCoverage: true },
       writer: generator,
-      ...(config === "no-oracle" ? {} : { judge: new Oracle(generator) }),
       session: session(subject.buggyDir),
       store,
       ...(opts.onEvent ? { onEvent: opts.onEvent } : {}),
@@ -213,9 +208,6 @@ export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
     testId: t.id,
     name: t.name,
     state: t.state,
-    verdict: t.verdict ?? null,
-    votes: t.judgement?.votes ?? null,
-    confidence: t.judgement?.confidence ?? null,
     repairs: t.repairs ?? 0,
     dropReason: t.dropReason ?? null,
   }));

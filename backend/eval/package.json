@@ -2,7 +2,7 @@
   "name": "@testingtool/eval",
   "version": "0.1.0",
   "private": true,
-  "description": "BugsJS evaluation harness: prepare buggy and fixed subjects, run TestingTool, label every verdict against the real fix",
+  "description": "BugsJS evaluation harness: prepare buggy and fixed subjects, run TestingTool and TestPilot, label every failing test against the real fix",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -15,7 +15,6 @@
     "@testingtool/analyzer": "*",
     "@testingtool/core": "*",
     "@testingtool/engine": "*",
-    "@testingtool/generator": "*",
-    "@testingtool/oracle": "*"
+    "@testingtool/generator": "*"
   }
 }

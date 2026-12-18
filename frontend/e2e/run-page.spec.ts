@@ -8,44 +8,44 @@ test.describe("Run results: the answer first, then every test", () => {
   });
 
   test("opens with the result sentence and the counts", async ({ page }) => {
-    await expect(page.getByTestId("result-sentence")).toContainText("1 bug found in your code.");
+    await expect(page.getByTestId("result-sentence")).toContainText("1 possible bug found in your code.");
     const counts = page.getByTestId("summary-row");
     await expect(counts).toContainText("Tests written11");
-    await expect(counts).toContainText("Passed9");
-    await expect(counts).toContainText("Failed2");
-    await expect(counts).toContainText("Bugs in your code1");
+    await expect(counts).toContainText("Passed10");
+    await expect(counts).toContainText("Failed1");
+    await expect(counts).toContainText("Possible bugs1");
     await expect(page.getByTestId("coverage-summary")).toContainText("100% of lines");
   });
 
   test("the Test results table lists every test with a plain result, and filters work", async ({ page }) => {
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(11);
-    await expect(page.getByTestId("test-t3")).toHaveAttribute("data-status", "code-bug");
-    await expect(page.getByTestId("test-t3")).toContainText("Bug in your code");
-    await expect(page.getByTestId("test-t4")).toContainText("Passed after fixing a wrong test");
-    await expect(page.getByTestId("test-t8")).toContainText("Needs your review");
-    await page.getByRole("button", { name: "Bugs 1" }).click();
+    await expect(page.getByTestId("test-t3")).toHaveAttribute("data-status", "possible-bug");
+    await expect(page.getByTestId("test-t3")).toContainText("Possible bug in your code");
+    await expect(page.getByTestId("test-t4")).toContainText("Passed after fixing the test");
+    await expect(page.getByTestId("test-t8")).toContainText("Passed after fixing the test");
+    await page.getByRole("button", { name: "Possible bugs 1" }).click();
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(1);
-    await page.getByRole("button", { name: "Passed 9" }).click();
-    await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(9);
+    await page.getByRole("button", { name: "Passed 10" }).click();
+    await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(10);
   });
 
-  test("a row expands to expected vs. got, the bug check, the fix, and the stack", async ({ page }) => {
+  test("a row expands to expected vs. got, the fix, and the stack", async ({ page }) => {
     await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
     const detail = page.getByTestId("test-detail");
     await expect(detail.getByTestId("assertion")).toContainText("33.34");
     await expect(detail.getByTestId("assertion")).toContainText("33.33");
-    await expect(detail).toContainText("the test was wrong");
+    await expect(detail).toContainText("How the test was fixed");
     await expect(detail.getByTestId("repair-history")).toContainText("toBe(33.34)");
     await expect(detail.getByTestId("repair-history")).toContainText("toBe(33.33)");
     await detail.getByText("Stack trace").click();
     await expect(detail).toContainText("pricing.test.js:15");
   });
 
-  test("See the full bug check jumps to that test on the Bug checks tab", async ({ page }) => {
+  test("See it in Possible bugs jumps to that test on the Possible bugs tab", async ({ page }) => {
     await page.getByRole("button", { name: /rejects a negative discount/ }).click();
-    await page.getByRole("button", { name: "See the full bug check" }).click();
-    await expect(page.getByRole("tab", { name: /^Bug checks/ })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("verdict-t3")).toBeInViewport();
+    await page.getByRole("button", { name: "See it in Possible bugs" }).click();
+    await expect(page.getByRole("tab", { name: /^Possible bugs/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByTestId("bug-t3")).toBeInViewport();
   });
 
   test("Your code shows the code with the lines the tests ran", async ({ page }) => {

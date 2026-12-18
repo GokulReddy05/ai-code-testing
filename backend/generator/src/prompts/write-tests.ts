@@ -41,7 +41,7 @@ Rules:
 - Do not require or import anything else. No network, no file system, no timers longer than 100 ms, no randomness.
 - Give each test a short, specific name that says what it checks, like "rejects a negative discount".`;
 
-/** One unit's intent as text (never its body). Shared with the oracle's prompts. */
+/** One unit's intent as text (never its body). Shared with the repair prompt. */
 export function describeIntent(name: string, i: IntentSpec): string {
   const parts = [`- ${name}: ${i.signature}`];
   if (i.summary) parts.push(`  summary: ${i.summary}`);

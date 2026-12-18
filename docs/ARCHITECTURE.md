@@ -1,5 +1,7 @@
 # TestingTool — Architecture
 
+> **Revision 2026-12-18: the oracle was removed.** The loop is now a LangGraph agent graph (`backend/engine/src/graph.ts`): analyzer → test_writer → runner → repairer → measure → decide. A failing test is repaired at most twice; a test still failing after that is reported as a **possible bug** (`RepairEvent.outcome = "possible-bug"`). There are no verdicts, votes, `backend/oracle` package or `full`/`no-oracle` eval configs any more: the eval compares `langgraph` with `testpilot`. Sections below that describe the oracle are kept as history only.
+
 ## 1. The big picture
 
 A developer gives TestingTool code (pasted, or a Git URL). TestingTool loops:

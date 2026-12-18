@@ -31,7 +31,7 @@ export function RunStatus({ run }: { run: RunSummary }) {
   if (run.bugs > 0)
     return (
       <span className="font-medium text-carmine">
-        ● {run.bugs} {run.bugs === 1 ? "bug" : "bugs"} found
+        ● {run.bugs} possible {run.bugs === 1 ? "bug" : "bugs"}
       </span>
     );
   return <span>✓ No bugs found</span>;

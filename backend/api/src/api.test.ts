@@ -64,7 +64,7 @@ async function readEvents(url: string, count: number): Promise<RunEvent[]> {
 describe("request checks", () => {
   it("accepts a paste and clamps settings", () => {
     const r = checkRequest({ ...PASTE, settings: { coverageTarget: 500, maxRounds: 99, testKinds: ["api", "bogus"] } });
-    expect(r.settings).toEqual({ coverageTarget: 100, maxRounds: 6, testKinds: ["api"], intentCoverage: true, oracle: true });
+    expect(r.settings).toEqual({ coverageTarget: 100, maxRounds: 6, testKinds: ["api"], intentCoverage: true });
   });
 
   it.each([
@@ -145,7 +145,7 @@ describe("HTTP API", () => {
       writeFileSync(path.join(runsDir, id, "events.jsonl"), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
     };
     const started = (id: string) => ev(id, 1, "run.started", { input: PASTE.input, settings: PASTE.settings, model: "m" });
-    write("run-20261201-000000-aaaa", [started("run-20261201-000000-aaaa"), ev("run-20261201-000000-aaaa", 2, "verdict", { round: 1, testId: "t1", verdict: "code-bug" }), ev("run-20261201-000000-aaaa", 3, "run.stopped", { reason: "plateau", rounds: 2, finalCoverage: { line: 80, branch: 70 } })]);
+    write("run-20261201-000000-aaaa", [started("run-20261201-000000-aaaa"), ev("run-20261201-000000-aaaa", 2, "repair", { round: 1, testId: "t1", attempt: 2, outcome: "possible-bug" }), ev("run-20261201-000000-aaaa", 3, "run.stopped", { reason: "plateau", rounds: 2, finalCoverage: { line: 80, branch: 70 } })]);
     write("run-20261202-000000-bbbb", [started("run-20261202-000000-bbbb")]); // interrupted
     write("eval-express-full-bug1-x", [started("eval-express-full-bug1-x")]);
     const { runs } = (await (await fetch(`${base}/api/runs`)).json()) as { runs: Array<{ runId: string; state: string; bugs: number; fileName: string }> };

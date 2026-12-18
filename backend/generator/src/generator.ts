@@ -28,9 +28,6 @@ import {
 export const SETTINGS = {
   "write-tests": { temperature: 0, maxOutputTokens: 8192, seed: 7 },
   "repair-test": { temperature: 0, maxOutputTokens: 2048, seed: 7 },
-  // The oracle (backend/oracle): a blind expected-value prediction, then 3 independent votes.
-  "predict-expected": { temperature: 0, maxOutputTokens: 1024, seed: 7 },
-  "oracle-vote": { temperature: 0.7, maxOutputTokens: 1024, seed: 7 },
   // The TestPilot baseline (backend/eval/src/testpilot.ts): temperature 0, as in Schäfer et al.
   testpilot: { temperature: 0, maxOutputTokens: 2048, seed: 7 },
 } as const;
@@ -79,7 +76,7 @@ export interface AskRequest<T> {
   prompt: { system: string; input: string };
   schema: unknown;
   parse: (raw: unknown) => T;
-  /** Distinguishes independent samples of the same question (the oracle's votes). */
+  /** Distinguishes independent samples of the same question. */
   sample?: number;
 }
 
@@ -115,7 +112,7 @@ export const PROMPT_HASHES: Record<string, string> = {
   [REPAIR_TEST_ID]: promptFileHash("./prompts/repair-test.ts"),
 };
 
-/** Prompts that live in other packages (e.g. the oracle's) register their file here, so the manifest records them too. */
+/** Prompts that live in other packages (e.g. the TestPilot baseline's) register their file here, so the manifest records them too. */
 export function registerPromptFile(id: string, file: URL): void {
   PROMPT_HASHES[id] = promptFileHash(file.href);
 }
@@ -198,8 +195,8 @@ export class Generator {
   }
 
   /**
-   * `sample` shifts the seed: independent samples of one question (the oracle's votes) must not
-   * share a seed, or at temperature 0.7 they could come back identical and the vote means nothing.
+   * `sample` shifts the seed: independent samples of one question must not share a seed,
+   * or they could come back identical.
    */
   private async liveCall(prompt: { system: string; input: string }, schema: unknown, settings: (typeof SETTINGS)[keyof typeof SETTINGS], sample: number) {
     if (this.opts.maxCallsPerRun !== undefined && this.usage.calls >= this.opts.maxCallsPerRun) {

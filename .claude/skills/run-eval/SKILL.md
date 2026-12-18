@@ -14,7 +14,7 @@ description: Run or resume the TestingTool BugsJS evaluation (full tool, baselin
 
 ## Run
 - One project: `npm run eval -- --project express`
-- One configuration: `npm run eval -- --project express --config full|no-oracle|testpilot|ablation-<name>`
+- One configuration: `npm run eval -- --project express --config langgraph|testpilot`
 - Trial run: `npm run eval -- --project express --limit 5`
 
 ## When the daily quota runs out

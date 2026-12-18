@@ -7,7 +7,7 @@ test.describe("Home and All runs: what the app is and where things are", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Test your code" })).toBeVisible();
     await expect(page.getByTestId("how-it-works").getByRole("listitem")).toHaveCount(3);
     await expect(page.getByTestId("runs-table")).toContainText("pricing.js");
-    await expect(page.getByTestId("runs-table")).toContainText("1 bug found");
+    await expect(page.getByTestId("runs-table")).toContainText("1 possible bug");
     const menu = page.getByRole("button", { name: "Menu" });
     if (await menu.isVisible()) await menu.click(); // on a phone the navigation sits behind Menu
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");

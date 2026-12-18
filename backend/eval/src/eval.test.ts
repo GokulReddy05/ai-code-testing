@@ -38,7 +38,7 @@ const repair = (testId: string, attempt: 1 | 2, before: string, after: string): 
   round: 1,
   testId,
   attempt,
-  outcome: attempt === 2 ? "dropped" : "still-failing",
+  outcome: attempt === 2 ? "possible-bug" : "still-failing",
   before,
   after,
 });
@@ -48,8 +48,8 @@ describe("which test versions get labelled", () => {
     const state = {
       tests: [
         test("t1", { lastOutcome: "passed" }), // always passed: cannot reveal the bug
-        test("t2", { state: "reported", verdict: "code-bug", lastOutcome: "failed" }),
-        test("t3", { verdict: "test-bug", repairs: 2, state: "dropped", dropReason: "repair-failed", body: "v3" }),
+        test("t2", { state: "possible-bug", lastOutcome: "failed" }),
+        test("t3", { repairs: 2, state: "possible-bug", body: "v3" }),
         test("t4", { state: "dropped", dropReason: "did-not-load", lastOutcome: "error" }),
       ],
     };
@@ -111,30 +111,30 @@ describe("labelling in the sandbox", () => {
   });
 });
 
-const rec = (testId: string, extra: Partial<TestRecord>): TestRecord => ({ testId, name: testId, state: "active", verdict: null, votes: null, confidence: null, repairs: 0, dropReason: null, ...extra });
+const rec = (testId: string, extra: Partial<TestRecord>): TestRecord => ({ testId, name: testId, state: "active", repairs: 0, dropReason: null, ...extra });
 const lab = (testId: string, role: LabelledVersion["role"], truth: LabelledVersion["truth"]): LabelledVersion => ({ testId, name: testId, role, body: "", buggy: [], fixed: [], truth });
 
 describe("per-bug summary (the paper's raw numbers)", () => {
-  it("full tool: a bug-revealing test reported as a code bug is a detection; a wrong report is a false alarm", () => {
+  it("a bug-revealing test reported as a possible bug is a detection; a wrong report is a false alarm", () => {
     const s = summarize(
-      [rec("t1", { state: "reported", verdict: "code-bug" }), rec("t2", { state: "reported", verdict: "code-bug" }), rec("t3", { verdict: "test-bug", repairs: 1 })],
+      [rec("t1", { state: "possible-bug", repairs: 2 }), rec("t2", { state: "possible-bug", repairs: 2 }), rec("t3", { repairs: 1 })],
       [lab("t1", "original", "code-bug"), lab("t2", "original", "test-bug"), lab("t3", "original", "test-bug"), lab("t3", "repair-1", "passes-on-buggy")],
     );
     expect(s).toEqual({ revealed: true, detected: true, falseAlarms: 1, hidden: 0 });
   });
 
-  it("revealed but not reported: the oracle missed it", () => {
-    const s = summarize([rec("t1", { state: "set-aside", verdict: "unsure" })], [lab("t1", "original", "code-bug")]);
+  it("revealed but not reported: the test was dropped (TestPilot discards failing tests)", () => {
+    const s = summarize([rec("t1", { state: "dropped", dropReason: "discarded-failing" })], [lab("t1", "original", "code-bug")]);
     expect(s).toEqual({ revealed: true, detected: false, falseAlarms: 0, hidden: 0 });
   });
 
-  it("no-oracle baseline: a bug-revealing test repaired until it passes on the buggy code is a HIDDEN bug", () => {
+  it("a bug-revealing test repaired until it passes on the buggy code is a HIDDEN bug", () => {
     const s = summarize([rec("t1", { repairs: 1 })], [lab("t1", "original", "code-bug"), lab("t1", "repair-1", "passes-on-buggy")]);
     expect(s).toEqual({ revealed: true, detected: false, falseAlarms: 0, hidden: 1 });
   });
 
   it("a flaky report is not counted as a false alarm", () => {
-    const s = summarize([rec("t1", { state: "reported", verdict: "code-bug" })], [lab("t1", "original", "flaky")]);
+    const s = summarize([rec("t1", { state: "possible-bug", repairs: 2 })], [lab("t1", "original", "flaky")]);
     expect(s.falseAlarms).toBe(0);
   });
 });

@@ -7,7 +7,7 @@
  *   passes on buggy every time                            → "passes-on-buggy" (e.g. a repaired version)
  *   different results across repeats                      → "flaky"    (left out of the scores)
  *
- * "Versions" matter for RQ3 (bug hiding): the no-oracle loop may repair a bug-revealing test
+ * "Versions" matter for RQ3 (bug hiding): the repair agent may repair a bug-revealing test
  * until it passes on the buggy code. Its original is then "code-bug", its repair "passes-on-buggy".
  */
 import type { RunEvent } from "@testingtool/core";
@@ -20,7 +20,7 @@ export type Outcome = "passed" | "failed" | "error";
 export interface TestVersion {
   testId: string;
   name: string;
-  /** "original" = as first generated (what the oracle judged); then each repair. */
+  /** "original" = as first generated; then each repair. */
   role: "original" | "repair-1" | "repair-2";
   body: string;
 }
@@ -47,7 +47,7 @@ export function truthOf(buggy: readonly Outcome[], fixed: readonly Outcome[]): T
 export function versionsToLabel(state: Pick<EngineState, "tests">, events: readonly RunEvent[]): TestVersion[] {
   const out: TestVersion[] = [];
   for (const t of state.tests) {
-    const everFailed = t.verdict !== undefined || (t.repairs ?? 0) > 0 || t.lastOutcome === "failed";
+    const everFailed = (t.repairs ?? 0) > 0 || t.lastOutcome === "failed";
     if (!everFailed || t.dropReason === "did-not-load") continue;
     const repairs = events
       .filter((e): e is Extract<RunEvent, { type: "repair" }> => e.type === "repair" && e.testId === t.id)

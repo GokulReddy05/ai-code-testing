@@ -1,6 +1,6 @@
 /**
  * The recursive loop. One round = six steps:
- *   analyze → generate → execute → oracle → measure → decide
+ *   analyze → generate → execute → repair → measure → decide
  * and rounds repeat until a FIXED stop rule holds (coverage target, plateau, round limit,
  * call budget, daily quota). After every step the whole state is saved, so a run stopped by
  * the quota can resume tomorrow from exactly that step.
@@ -11,17 +11,14 @@
  *
  * Every step sends the same events the UI already reads (backend/core/src/events.ts).
  *
- * The oracle step (M3) judges each newly failing test once (backend/oracle):
- *   code bug → "reported": kept as the bug report, never repaired
- *   test bug → repaired (at most 2 tries, re-run in the same round), dropped if still failing
- *   unsure   → "set-aside": no longer run, but listed
- * With settings.oracle === false (the no-oracle baseline) every failure is repaired instead.
+ * The repair step (the Repairer agent) asks the AI to fix each failing test, at most twice,
+ * re-running the suite after each try. A test that still fails after its last try is probably
+ * right and the CODE wrong: it is kept in the suite as a "possible-bug", never repaired again.
  */
 import { Script } from "node:vm";
 import { analyzeFile, intentClauses } from "@testingtool/analyzer";
 import { STEPS, type Coverage, type RunEvent, type RunInput, type RunSettings, type StepName, type StopReason, type TestResult } from "@testingtool/core";
 import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type ProjectContext, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
-import type { Judgement, OracleCase } from "@testingtool/oracle";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
 import { runGraph } from "./graph.ts";
@@ -37,21 +34,8 @@ export interface TestWriter {
   manifest(): unknown;
 }
 
-/** What the engine needs from the oracle (the real one, or a fake in tests). */
-export interface TestJudge {
-  judge(c: OracleCase): Promise<Judgement>;
-}
-
 /** At most this many repairs per test. */
 export const MAX_REPAIRS = 2;
-
-/**
- * How failing tests are handled:
- * - judge:      the intent-aware oracle decides (the full tool)
- * - repair-all: every failure is repaired (settings.oracle === false, the no-oracle baseline)
- * - record:     failures are only recorded (no judge was given; the M2 behaviour)
- */
-export type OracleMode = "judge" | "repair-all" | "record";
 
 export interface EngineOptions {
   runId: string;
@@ -65,8 +49,6 @@ export interface EngineOptions {
   settings: RunSettings;
   maxTestsPerRound?: number;
   writer: TestWriter;
-  /** The oracle. Required for the full tool; without it (and with settings.oracle not false) failures are only recorded. */
-  judge?: TestJudge;
   session: TestSession;
   store?: RunStore;
   onEvent?: (e: RunEvent) => void;
@@ -103,7 +85,7 @@ export function measureIntent(state: EngineState): { covered: number; total: num
     const range = ranges.get(clause.unit);
     const checked = state.tests.some(
       (t) =>
-        (t.state === "active" || t.state === "reported") &&
+        (t.state === "active" || t.state === "possible-bug") &&
         (t.lastOutcome === "passed" || t.lastOutcome === "failed") &&
         t.checks.includes(clause.id) &&
         range !== undefined &&
@@ -145,8 +127,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   const maxTests = opts.maxTestsPerRound ?? 6;
   const useIntent = opts.settings.intentCoverage !== false;
   const knownClauses = () => new Set(state.clauses.map((c) => c.id));
-  const oracleMode: OracleMode = opts.settings.oracle === false ? "repair-all" : opts.judge ? "judge" : "record";
-  // Set by executeSuite (also from inside the oracle step), read by the measure step.
+  // Set by executeSuite (also from inside the repair step), read by the measure step.
   let lastRun = null as RoundRun | null;
 
   const emit = (body: Body<RunEvent>) => {
@@ -173,7 +154,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       settings: opts.settings,
       stopRules: { ...DEFAULT_STOP_RULES, requireIntent: opts.settings.intentCoverage !== false, coverageTarget: opts.settings.coverageTarget, maxRounds: opts.settings.maxRounds },
       maxTestsPerRound: maxTests,
-      oracle: { mode: oracleMode, maxRepairs: MAX_REPAIRS },
+      repair: { maxRepairs: MAX_REPAIRS },
       generator: opts.writer.manifest(),
       ...opts.manifestExtras,
     });
@@ -181,9 +162,9 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
     save();
   }
 
-  /** Run every test still in the suite (active and reported) once, and record each outcome. */
+  /** Run every test still in the suite (active and possible bugs) once, and record each outcome. */
   const executeSuite = async (round: number): Promise<void> => {
-    const inSuite = state.tests.filter((t) => t.state === "active" || t.state === "reported");
+    const inSuite = state.tests.filter((t) => t.state === "active" || t.state === "possible-bug");
     const file = assembleTestFile(opts.targetFile, inSuite.map((t) => ({ name: t.name, body: t.body })), opts.project);
     lastRun = await opts.session.run(file);
     const run = lastRun;
@@ -219,59 +200,32 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
     emit({ type: "tests.executed", round, results });
   };
 
-  /** Everything the oracle may know about one failing test: intent of the units it targets, never their source. */
-  const caseFor = (t: EngineTest): OracleCase => {
+  /** The units a test targets (all callable units when it names none): their intent goes into the repair prompt. */
+  const unitsFor = (t: EngineTest) => {
     const callable = state.units.filter((u) => u.kind !== "route");
     const targeted = callable.filter((u) => t.targets.includes(u.name));
-    const units = targeted.length > 0 ? targeted : callable;
-    const names = new Set(units.map((u) => u.name));
-    return {
-      fileName: opts.targetFile,
-      units,
-      exportedNames: callable.filter((u) => u.exported && !u.name.includes(".")).map((u) => u.name),
-      clauses: state.clauses.filter((c) => names.has(c.unit)),
-      test: { name: t.name, body: t.body },
-      failure: t.lastFailure ?? { message: "The test failed." },
-      ...(opts.project ? { project: opts.project } : {}),
-    };
+    return targeted.length > 0 ? targeted : callable;
   };
 
   /**
-   * Judge each newly failing test, then repair the test bugs and re-run, up to MAX_REPAIRS times.
-   * Safe to repeat after a quota stop: a test is judged only once (its verdict is saved), and
-   * repeated AI calls come from the cache.
+   * The Repairer: fix each failing test and re-run, up to MAX_REPAIRS tries per test. A test that
+   * still fails after its last try becomes a possible bug (kept, reported, not repaired again).
+   * Safe to repeat after a quota stop: repeated AI calls come from the cache.
    */
-  const oracleStep = async (round: number): Promise<void> => {
-    if (oracleMode === "record") return;
+  const repairStep = async (round: number): Promise<void> => {
     for (let pass = 0; pass < MAX_REPAIRS; pass++) {
-      const toRepair: EngineTest[] = [];
-      for (const t of state.tests.filter((x) => x.state === "active" && x.lastOutcome === "failed")) {
-        if (oracleMode === "judge" && t.verdict === undefined) {
-          const j = await opts.judge!.judge(caseFor(t));
-          t.verdict = j.verdict;
-          t.judgement = j;
-          const { prediction: _p, reasons: _r, ...shown } = j;
-          emit({ type: "verdict", round, testId: t.id, ...shown });
-          if (j.verdict === "code-bug") t.state = "reported";
-          if (j.verdict === "unsure") t.state = "set-aside";
-          save();
-        }
-        if (t.state === "active" && (t.repairs ?? 0) < MAX_REPAIRS) toRepair.push(t);
-      }
+      const toRepair = state.tests.filter((t) => t.state === "active" && t.lastOutcome === "failed" && (t.repairs ?? 0) < MAX_REPAIRS);
       if (toRepair.length === 0) return;
 
       const attempts: Array<{ t: EngineTest; attempt: 1 | 2; before: string }> = [];
       for (const t of toRepair) {
-        const units = caseFor(t).units;
         const fix = await opts.writer.repairTest({
           fileName: opts.targetFile,
           source: opts.source,
           testName: t.name,
           body: t.body,
           failure: t.lastFailure ?? { message: "The test failed." },
-          verdictEvidence:
-            oracleMode === "judge" ? (t.judgement?.evidence ?? "") : "No judge in this run: every failing test is treated as wrong and repaired.",
-          intentSummary: units.map((u) => u.intent.summary ?? u.intent.signature).join(" / "),
+          intentSummary: unitsFor(t).map((u) => u.intent.summary ?? u.intent.signature).join(" / "),
           ...(opts.project ? { project: opts.project } : {}),
         });
         const attempt = ((t.repairs ?? 0) + 1) as 1 | 2;
@@ -284,11 +238,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
       await executeSuite(round);
       for (const { t, attempt, before } of attempts) {
         const fixed = t.lastOutcome === "passed";
-        const outcome = fixed ? "fixed" : attempt >= MAX_REPAIRS ? "dropped" : "still-failing";
-        if (outcome === "dropped") {
-          t.state = "dropped";
-          t.dropReason = "repair-failed";
-        }
+        const outcome = fixed ? "fixed" : attempt >= MAX_REPAIRS ? "possible-bug" : "still-failing";
+        if (outcome === "possible-bug") t.state = "possible-bug";
         emit({ type: "repair", round, testId: t.id, attempt, outcome, before, after: t.body });
       }
       save();
@@ -360,8 +311,8 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           break;
         }
 
-        case "oracle": {
-          await oracleStep(round);
+        case "repair": {
+          await repairStep(round);
           break;
         }
 

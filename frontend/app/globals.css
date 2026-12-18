@@ -6,9 +6,9 @@
   --color-ink: #18222d;
   --color-ink-muted: #4d5a67; /* secondary text, 6.9:1 on paper */
   --color-rule: #d3dae0;
-  --color-cobalt: #2853c2; /* the test side, test bugs, main action, coverage: lines */
-  --color-carmine: #b0203f; /* the code side, code bugs */
-  --color-ochre: #8f6400; /* unsure */
+  --color-cobalt: #2853c2; /* main action, links, coverage: lines */
+  --color-carmine: #b0203f; /* possible bugs in the code (the only blame colour) */
+  --color-ochre: #8f6400; /* notes (the privacy note) */
   --color-teal: #00897b; /* chart only: coverage: branches (dataviz-validated pair with cobalt) */
   --color-white: #ffffff;
   --color-surface: #ffffff; /* panels, tables, the editor */
@@ -27,25 +27,11 @@
   --text-section--line-height: 22px;
   --text-page: 20px;
   --text-page--line-height: 26px;
-  --text-verdict: 24px;
-  --text-verdict--line-height: 30px;
   --text-figure: 28px;
   --text-figure--line-height: 34px;
 
   --radius-input: 2px;
   --radius-panel: 6px;
-
-  --animate-vote-in: vote-in 280ms ease-out both;
-  @keyframes vote-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 }
 
 @layer base {
