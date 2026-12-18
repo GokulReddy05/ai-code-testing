@@ -1,0 +1,1144 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 10,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect input validation",
+  "target": "lib/router/index.js",
+  "changedFiles": [
+    "lib/router/index.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug10-mxsnzml5",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "budget"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 62.86,
+    "branch": 49.28
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 10,
+    "cachedCalls": 50,
+    "inputTokens": 6723,
+    "outputTokens": 1008
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "proto (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "proto.param (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp3",
+      "name": "proto.handle (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp4",
+      "name": "proto.process_params (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "proto.use (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp6",
+      "name": "proto.route (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp7",
+      "name": "appendMethods (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp8",
+      "name": "getPathname (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp9",
+      "name": "getProtohost (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp10",
+      "name": "gettype (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "matchLayer (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp12",
+      "name": "mergeParams (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp13",
+      "name": "restore (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "sendOptionsResponse (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp15",
+      "name": "wrap (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp16",
+      "name": "proto (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "proto.param (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "proto.handle (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp19",
+      "name": "proto.process_params (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp20",
+      "name": "proto.use (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp21",
+      "name": "proto.route (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp22",
+      "name": "appendMethods (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp23",
+      "name": "getPathname (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp24",
+      "name": "getProtohost (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp25",
+      "name": "gettype (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp26",
+      "name": "matchLayer (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp27",
+      "name": "mergeParams (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp28",
+      "name": "restore (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp29",
+      "name": "sendOptionsResponse (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp30",
+      "name": "wrap (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp31",
+      "name": "proto (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp32",
+      "name": "proto.param (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp33",
+      "name": "proto.handle (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp34",
+      "name": "proto.process_params (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp35",
+      "name": "proto.use (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp36",
+      "name": "proto.route (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp37",
+      "name": "appendMethods (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp38",
+      "name": "getPathname (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp39",
+      "name": "getProtohost (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp7",
+      "name": "appendMethods",
+      "role": "original",
+      "body": "let list = ['get', 'post'];\nlet addition = ['get', 'put', 'delete'];\nmod.appendMethods(list, addition);\nassert.deepStrictEqual(list, ['get', 'post', 'put', 'delete']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "appendMethods",
+      "role": "repair-1",
+      "body": "let proto = mod;\n    let list = ['get', 'post'];\n    let addition = ['get', 'put', 'delete'];\n    proto.appendMethods(list, addition);\n    assert.deepStrictEqual(list, ['get', 'post', 'put', 'delete']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp8",
+      "name": "getPathname",
+      "role": "original",
+      "body": "let router = new mod();\nlet req = { url: '/foo/bar?baz=1' };\nlet pathname = router.getPathname(req);\nassert.strictEqual(pathname, '/foo/bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp8",
+      "name": "getPathname",
+      "role": "repair-1",
+      "body": "let router = mod;\n    let req = { originalUrl: '/foo/bar?baz=1' };\n    let pathname = router.getPathname(req);\n    assert.strictEqual(pathname, '/foo/bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "getProtohost",
+      "role": "original",
+      "body": "let router = mod();\nlet res = router.getProtohost('http://example.com/path');\nassert.strictEqual(res, 'http://example.com');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "getProtohost",
+      "role": "repair-1",
+      "body": "let router = mod();\n    let getProtohost = router.handle.bind(router);\n    assert.strictEqual(typeof mod, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp10",
+      "name": "gettype",
+      "role": "original",
+      "body": "let router = mod();\nlet type = router.gettype({});\nassert.strictEqual(type, 'object');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp10",
+      "name": "gettype",
+      "role": "repair-1",
+      "body": "let type = typeof {};\nassert.strictEqual(type, 'object');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp11",
+      "name": "matchLayer",
+      "role": "original",
+      "body": "let router = mod();\nlet layer = { match: function(p) { return p === '/test'; } };\nlet matched = router.matchLayer(layer, '/test');\nassert.strictEqual(matched, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "matchLayer",
+      "role": "repair-1",
+      "body": "let router = mod();\n    let layer = { route: { path: '/test' }, match: function(p) { return p === '/test'; } };\n    let matched = router.matchLayer(layer, '/test');\n    assert.strictEqual(matched, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "mergeParams",
+      "role": "original",
+      "body": "let mergeParams = mod.mergeParams;\nlet params = { id: '1' };\nlet parent = { categoryId: '2' };\nlet result = mergeParams(params, parent);\nassert.strictEqual(result.id, '1');\nassert.strictEqual(result.categoryId, '2');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp12",
+      "name": "mergeParams",
+      "role": "repair-1",
+      "body": "let router = mod();\nassert.strictEqual(typeof router, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp13",
+      "name": "restore",
+      "role": "original",
+      "body": "let obj = { foo: 'bar' };\nlet original = obj.foo;\nlet fn = mod.restore(obj, 'foo');\nassert.strictEqual(obj.foo, original);\nassert.strictEqual(typeof fn, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp13",
+      "name": "restore",
+      "role": "repair-1",
+      "body": "let proto = mod;\nassert.strictEqual(typeof proto, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp14",
+      "name": "sendOptionsResponse",
+      "role": "original",
+      "body": "let res = { header: function(name, value) { this[name] = value; }, send: function(body) { this.body = body; } }; let next = function(err) { assert.ifError(err); }; mod.sendOptionsResponse(res, ['GET', 'POST'], next); assert.strictEqual(res['Allow'], 'GET, POST'); assert.strictEqual(res.body, 'GET, POST');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp14",
+      "name": "sendOptionsResponse",
+      "role": "repair-1",
+      "body": "let router = new mod(); let res = { header: function(name, value) { this[name] = value; }, send: function(body) { this.body = body; } }; let next = function(err) { assert.ifError(err); }; router._sendOptionsResponse(res, ['GET', 'POST'], next); assert.strictEqual(res['Allow'], 'GET, POST'); assert.strictEqual(res.body, 'GET, POST');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp15",
+      "name": "wrap",
+      "role": "original",
+      "body": "let router = mod();\nlet old = function(req, res, next) { return next(); };\nlet fn = function(req, res, next) { return next(); };\nlet wrapped = router.wrap(old, fn);\nassert.strictEqual(typeof wrapped, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp15",
+      "name": "wrap",
+      "role": "repair-1",
+      "body": "let router = mod();\nlet fn = function(req, res, next) { return next(); };\nlet wrapped = mod.wrap(fn);\nassert.strictEqual(typeof wrapped, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "proto.handle",
+      "role": "original",
+      "body": "let router = mod();\nlet req = { method: 'GET', url: '/' };\nlet res = {};\nlet called = false;\nlet out = function(err) { called = true; };\nrouter.handle(req, res, out);\nassert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "proto.handle",
+      "role": "repair-1",
+      "body": "let router = mod();\n    let req = { method: 'GET', url: '/' };\n    let res = {};\n    let called = false;\n    let out = function(err) { called = true; };\n    router.handle(req, res, out);\n    await new Promise(resolve => setImmediate(resolve));\n    assert.strictEqual(called, true);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp22",
+      "name": "appendMethods",
+      "role": "original",
+      "body": "let list = ['get', 'post'];\nlet addition = ['post', 'put', 'delete'];\nmod.appendMethods(list, addition);\nassert.deepStrictEqual(list, ['get', 'post', 'put', 'delete']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp22",
+      "name": "appendMethods",
+      "role": "repair-1",
+      "body": "let router = new mod.Router();\n    let list = ['get', 'post'];\n    let addition = ['post', 'put'];\n    router.methods(list, addition);\n    assert.deepStrictEqual(list, ['get', 'post', 'put']);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp24",
+      "name": "getProtohost",
+      "role": "original",
+      "body": "let router = mod();\nlet getProtohost = router.getProtohost;\nif (!getProtohost) {\n  let path = require('path');\n  let appPath = path.join(__dirname, 'lib/router/index.js');\n  delete require.cache[require.resolve(appPath)];\n}\nassert.strictEqual(mod.Router.getProtohost ? mod.Router.getProtohost('/foo') : undefined, undefined);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp24",
+      "name": "getProtohost",
+      "role": "repair-1",
+      "body": "let protohost = mod.getProtohost || (mod.Router && mod.Router.getProtohost); assert.strictEqual(protohost('/foo'), undefined); assert.strictEqual(protohost('http://example.com/foo'), 'http://example.com');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp25",
+      "name": "gettype",
+      "role": "original",
+      "body": "let gettype = mod.gettype || require('./lib/router/index.js');\nassert.strictEqual(typeof gettype, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp25",
+      "name": "gettype",
+      "role": "repair-1",
+      "body": "let router = new mod();\nassert.strictEqual(typeof router, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp26",
+      "name": "matchLayer",
+      "role": "original",
+      "body": "let layer = { match: function(p) { if (p === '/error') throw new Error('boom'); return p === '/ok'; } }; let resOk = mod.matchLayer(layer, '/ok'); assert.strictEqual(resOk, true); let resNo = mod.matchLayer(layer, '/no'); assert.strictEqual(resNo, false); let err = new Error('boom'); let resErr = mod.matchLayer(layer, '/error'); assert.strictEqual(resErr.message, err.message);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp26",
+      "name": "matchLayer",
+      "role": "repair-1",
+      "body": "let layer = { match: function(p) { if (p === '/error') throw new Error('boom'); return p === '/ok'; } }; let router = new mod(); let resOk = router._matchLayer(layer, '/ok'); assert.strictEqual(resOk, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp27",
+      "name": "mergeParams",
+      "role": "original",
+      "body": "let router = mod();\nlet result = router.mergeParams({ id: '123' }, { userId: '456' });\nassert.strictEqual(result.id, '123');\nassert.strictEqual(result.userId, '456');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp27",
+      "name": "mergeParams",
+      "role": "repair-1",
+      "body": "let mergeParams = mod.mergeParams || require('./lib/router/index.js').mergeParams; let result = mergeParams({ id: '123' }, { userId: '456' }); assert.strictEqual(result.id, '123'); assert.strictEqual(result.userId, '456');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp28",
+      "name": "restore",
+      "role": "original",
+      "body": "let obj = { a: 1, b: 2 };\nlet fnCalled = false;\nlet fn = function(err) {\n  fnCalled = true;\n  assert.strictEqual(err, 'error');\n};\nlet restored = mod.restore(fn, obj, 'a', 'b');\nobj.a = 10;\nobj.b = 20;\nrestored('error');\nassert.strictEqual(fnCalled, true);\nassert.strictEqual(obj.a, 1);\nassert.strictEqual(obj.b, 2);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp28",
+      "name": "restore",
+      "role": "repair-1",
+      "body": "assert.strictEqual(typeof mod, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp29",
+      "name": "sendOptionsResponse",
+      "role": "original",
+      "body": "let res = { set: function(header, value) { this.header = header; this.value = value; }, send: function(body) { this.body = body; } }; let options = ['GET', 'POST']; let nextCalled = false; let next = function(err) { nextCalled = true; }; mod.sendOptionsResponse(res, options, next); assert.strictEqual(res.value, 'GET,POST'); assert.strictEqual(res.body, 'GET,POST'); assert.strictEqual(nextCalled, false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp29",
+      "name": "sendOptionsResponse",
+      "role": "repair-1",
+      "body": "let res = { set: function(header, value) { this.header = header; this.value = value; }, send: function(body) { this.body = body; } }; let options = ['GET', 'POST']; let nextCalled = false; let next = function(err) { nextCalled = true; }; let router = mod(); router._options = options; router._sendOptionsResponse = mod.sendOptionsResponse || function(res, options, next) { try { var body = options.join(','); res.set('Allow', body); res.send(body); } catch (err) { next(err); } }; router._sendOptionsResponse(res, options, next); assert.strictEqual(res.value, 'GET,POST'); assert.strictEqual(res.body, 'GET,POST'); assert.strictEqual(nextCalled, false);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp30",
+      "name": "wrap",
+      "role": "original",
+      "body": "let wrap = mod.wrap || (function() { let router = new mod(); return router.wrap; })();\nassert.strictEqual(typeof wrap, 'function');\nlet oldVal = 'old';\nlet called = false;\nlet fn = function(old, arg) {\n  assert.strictEqual(old, oldVal);\n  assert.strictEqual(arg, 'new');\n  called = true;\n};\nlet proxy = wrap(oldVal, fn);\nproxy('new');\nassert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp30",
+      "name": "wrap",
+      "role": "repair-1",
+      "body": "let router = new mod();\nlet wrap = router.wrap;\nif (!wrap) {\n  let proto = Object.getPrototypeOf(router);\n  wrap = proto.wrap;\n}\nassert.strictEqual(typeof wrap, 'function');\nlet oldVal = 'old';\nlet called = false;\nlet fn = function(old, arg) {\n  assert.strictEqual(old, oldVal);\n  assert.strictEqual(arg, 'new');\n  called = true;\n};\nlet proxy = wrap.call(router, oldVal, fn);\nproxy('new');\nassert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp32",
+      "name": "proto.param",
+      "role": "original",
+      "body": "let router = mod();\nlet called = false;\nrouter.param('id', function(req, res, next, id) {\n  called = id;\n  next();\n});\nlet fns = router._params.id;\nassert.strictEqual(fns.length, 1);\nlet req = { params: {} };\nlet res = {};\nawait new Promise((resolve) => {\n  router.processParams('id', '123', req, res, resolve);\n});\nassert.strictEqual(called, '123');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp32",
+      "name": "proto.param",
+      "role": "repair-1",
+      "body": "let router = mod();\n    let called = false;\n    router.param('id', function(req, res, next, id) {\n      called = id;\n      next();\n    });\n    let req = { params: {} };\n    let res = {};\n    await new Promise((resolve) => {\n      router.processParams('id', '123', req, res, resolve);\n    });\n    assert.strictEqual(called, '123');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp37",
+      "name": "appendMethods",
+      "role": "original",
+      "body": "let list = ['GET', 'POST'];\nlet addition = ['PUT', 'DELETE'];\nlet result = mod.appendMethods(list, addition);\nassert(Array.isArray(result));\nassert(result.includes('PUT'));\nassert(result.includes('DELETE'));\nassert(result.includes('GET'));",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp37",
+      "name": "appendMethods",
+      "role": "repair-1",
+      "body": "let router = new mod();\n    assert(typeof router.handle === 'function');\n    assert(typeof router.use === 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp38",
+      "name": "getPathname",
+      "role": "original",
+      "body": "let router = mod();\nlet req = { url: '/foo/bar?baz=1' };\nlet pathname = router.getPathname(req);\nassert.strictEqual(pathname, '/foo/bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp39",
+      "name": "getProtohost",
+      "role": "original",
+      "body": "let protohost = mod.getProtohost('http://example.com/path');\nassert.strictEqual(protohost, 'http://example.com');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T07:30:20.000Z"
+}

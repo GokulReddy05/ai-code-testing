@@ -1,0 +1,1263 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 6,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/application.js",
+  "changedFiles": [
+    "lib/application.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug6-mxsnj710",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "budget"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 64.52,
+    "branch": 34.85
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 23,
+    "cachedCalls": 37,
+    "inputTokens": 7914,
+    "outputTokens": 1938
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "app.listen (snippets+doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "app.init (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp3",
+      "name": "app.defaultConfiguration (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp4",
+      "name": "app.lazyrouter (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "app.handle (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp6",
+      "name": "app.use (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp7",
+      "name": "app.route (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp8",
+      "name": "app.engine (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp9",
+      "name": "app.param (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp10",
+      "name": "app.set (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "app.path (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp12",
+      "name": "app.enabled (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp13",
+      "name": "app.disabled (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "app.enable (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp15",
+      "name": "app.disable (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp16",
+      "name": "app.all (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "app.render (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp18",
+      "name": "app.listen (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp19",
+      "name": "app.init (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp20",
+      "name": "app.defaultConfiguration (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp21",
+      "name": "app.lazyrouter (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp22",
+      "name": "app.handle (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp23",
+      "name": "app.use (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp24",
+      "name": "app.route (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp25",
+      "name": "app.engine (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp26",
+      "name": "app.param (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp27",
+      "name": "app.set (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp28",
+      "name": "app.path (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp29",
+      "name": "app.enabled (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp30",
+      "name": "app.disabled (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp31",
+      "name": "app.enable (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp32",
+      "name": "app.disable (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp33",
+      "name": "app.all (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp34",
+      "name": "app.render (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp35",
+      "name": "app.init (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp36",
+      "name": "app.defaultConfiguration (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp37",
+      "name": "app.lazyrouter (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp38",
+      "name": "app.handle (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp39",
+      "name": "app.use (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp2",
+      "name": "app.init",
+      "role": "original",
+      "body": "let app = mod;\napp.init();\nassert.strictEqual(app.cache, undefined);\nassert.strictEqual(typeof app.engines, 'object');\nassert.strictEqual(typeof app.settings, 'object');\nassert.strictEqual(app.settings['env'], process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp2",
+      "name": "app.init",
+      "role": "repair-1",
+      "body": "let app = pkg();\nassert.strictEqual(app.cache, undefined);\nassert.strictEqual(typeof app.engines, 'object');\nassert.strictEqual(typeof app.settings, 'object');\nassert.strictEqual(app.settings['env'], process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp3",
+      "name": "app.defaultConfiguration",
+      "role": "original",
+      "body": "let app = mod;\napp.defaultConfiguration();\nassert.strictEqual(app.enabled('view cache'), process.env.NODE_ENV === 'production');\nassert.strictEqual(app.get('env'), process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp3",
+      "name": "app.defaultConfiguration",
+      "role": "repair-1",
+      "body": "let app = Object.create(mod);\napp.defaultConfiguration();\nassert.strictEqual(app.enabled('view cache'), process.env.NODE_ENV === 'production');\nassert.strictEqual(app.get('env'), process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp4",
+      "name": "app.lazyrouter",
+      "role": "original",
+      "body": "let app = mod();\nassert.strictEqual(app._router, undefined);\napp.lazyrouter();\nassert.notStrictEqual(app._router, undefined);\nlet firstRouter = app._router;\napp.lazyrouter();\nassert.strictEqual(app._router, firstRouter);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp4",
+      "name": "app.lazyrouter",
+      "role": "repair-1",
+      "body": "let app = pkg();\nassert.strictEqual(app._router, undefined);\napp.lazyrouter();\nassert.notStrictEqual(app._router, undefined);\nlet firstRouter = app._router;\napp.lazyrouter();\nassert.strictEqual(app._router, firstRouter);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp5",
+      "name": "app.handle",
+      "role": "original",
+      "body": "let app = mod();\nlet req = { method: 'GET', url: '/' };\nlet res = { statusCode: 200, end: function() {} };\napp.use(function(req, res, next) {\n  res.statusCode = 404;\n  next();\n});\nawait new Promise((resolve) => {\n  app.handle(req, res, function() {\n    resolve();\n  });\n});\nassert.strictEqual(res.statusCode, 404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "app.handle",
+      "role": "repair-1",
+      "body": "let app = pkg();\nlet req = { method: 'GET', url: '/' };\nlet res = { statusCode: 200, end: function() {} };\napp.use(function(req, res, next) {\n  res.statusCode = 404;\n  next();\n});\nawait new Promise((resolve) => {\n  app.handle(req, res, function() {\n    resolve();\n  });\n});\nassert.strictEqual(res.statusCode, 404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "app.use",
+      "role": "original",
+      "body": "let app = mod();\nlet called = false;\napp.use(function(req, res, next) {\n  called = true;\n  next();\n});\nassert.strictEqual(typeof app.use, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp6",
+      "name": "app.use",
+      "role": "repair-1",
+      "body": "let app = mod();\n    let called = false;\n    app.use(function(req, res, next) {\n      called = true;\n      next();\n    });\n    let req = {};\n    let res = {};\n    app.handle(req, res, function() {});\n    assert.strictEqual(called, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "app.route",
+      "role": "original",
+      "body": "let app = mod();\nlet route = app.route('/path');\nassert.strictEqual(typeof route, 'object');\nassert.strictEqual(typeof route.get, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp7",
+      "name": "app.route",
+      "role": "repair-1",
+      "body": "let app = pkg();\nlet route = app.route('/path');\nassert.strictEqual(typeof route, 'object');\nassert.strictEqual(typeof route.get, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp8",
+      "name": "app.engine",
+      "role": "original",
+      "body": "let app = mod();\nlet fn = function() {};\nlet res = app.engine('.html', fn);\nassert.strictEqual(res, app);\nassert.strictEqual(app.engines['.html'], fn);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp8",
+      "name": "app.engine",
+      "role": "repair-1",
+      "body": "let app = pkg();\nlet fn = function() {};\nlet res = app.engine('.html', fn);\nassert.strictEqual(res, app);\nassert.strictEqual(app.engines['.html'], fn);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp9",
+      "name": "app.param",
+      "role": "original",
+      "body": "let app = mod();\nlet cb = function(){};\napp.param('id', cb);\nassert.equal(app.param('id'), cb);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "app.param",
+      "role": "repair-1",
+      "body": "let app = mod();\n    let cb = function(){};\n    app.param('id', cb);\n    let params = app._router.params['id'];\n    assert.equal(params[0], cb);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp10",
+      "name": "app.set",
+      "role": "original",
+      "body": "let app = mod();\nlet res = app.set('foo', 'bar');\nassert.strictEqual(res, app);\nassert.strictEqual(app.get('foo'), 'bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp10",
+      "name": "app.set",
+      "role": "repair-1",
+      "body": "let app = pkg();\nlet res = app.set('foo', 'bar');\nassert.strictEqual(res, app);\nassert.strictEqual(app.get('foo'), 'bar');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp12",
+      "name": "app.enabled",
+      "role": "original",
+      "body": "let app = mod();\napp.set('foo', true);\napp.set('bar', false);\nassert.strictEqual(app.enabled('foo'), true);\nassert.strictEqual(app.enabled('bar'), false);\nassert.strictEqual(app.enabled('baz'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp13",
+      "name": "app.disabled",
+      "role": "original",
+      "body": "let app = mod();\nassert.strictEqual(app.disabled('trust proxy'), true);\napp.enable('trust proxy');\nassert.strictEqual(app.disabled('trust proxy'), false);\napp.disable('trust proxy');\nassert.strictEqual(app.disabled('trust proxy'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp13",
+      "name": "app.disabled",
+      "role": "repair-1",
+      "body": "let app = pkg();\nassert.strictEqual(app.disabled('trust proxy'), true);\napp.enable('trust proxy');\nassert.strictEqual(app.disabled('trust proxy'), false);\napp.disable('trust proxy');\nassert.strictEqual(app.disabled('trust proxy'), true);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp14",
+      "name": "app.enable",
+      "role": "original",
+      "body": "let app = mod();\napp.enable('trust proxy');\nassert.strictEqual(app.get('trust proxy'), true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp14",
+      "name": "app.enable",
+      "role": "repair-1",
+      "body": "let app = pkg();\napp.enable('trust proxy');\nassert.strictEqual(app.get('trust proxy'), true);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp15",
+      "name": "app.disable",
+      "role": "original",
+      "body": "let app = mod();\napp.disable('trust proxy');\nassert.strictEqual(app.get('trust proxy'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp15",
+      "name": "app.disable",
+      "role": "repair-1",
+      "body": "let app = pkg();\napp.disable('trust proxy');\nassert.strictEqual(app.get('trust proxy'), false);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp16",
+      "name": "app.all",
+      "role": "original",
+      "body": "let app = mod();\nlet ret = app.all('/path', function() {});\nassert.strictEqual(ret, app);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp16",
+      "name": "app.all",
+      "role": "repair-1",
+      "body": "let app = pkg();\n    let ret = app.all('/path', function() {});\n    assert.strictEqual(ret, app);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp17",
+      "name": "app.render",
+      "role": "original",
+      "body": "let app = mod();\napp.engine('html', function(path, options, callback) {\n  callback(null, 'rendered: ' + path);\n});\napp.set('views', '.');\napp.set('view engine', 'html');\nawait new Promise((resolve, reject) => {\n  app.render('test', function(err, html) {\n    if (err) return reject(err);\n    assert.strictEqual(typeof html, 'string');\n    resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp17",
+      "name": "app.render",
+      "role": "repair-1",
+      "body": "let app = pkg();\napp.engine('html', function(path, options, callback) {\n  callback(null, 'rendered: ' + path);\n});\napp.set('views', '.');\napp.set('view engine', 'html');\nawait new Promise((resolve, reject) => {\n  app.render('test', function(err, html) {\n    if (err) return reject(err);\n    assert.strictEqual(typeof html, 'string');\n    resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "app.listen",
+      "role": "original",
+      "body": "let app = mod();\nlet server = app.listen(0);\nassert(server);\nserver.close();",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp18",
+      "name": "app.listen",
+      "role": "repair-1",
+      "body": "let app = mod();\n    let server = await new Promise((resolve) => {\n      let srv = app.listen(0, () => resolve(srv));\n    });\n    assert(server);\n    await new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve()));",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp19",
+      "name": "app.init",
+      "role": "original",
+      "body": "let app = mod();\napp.init();\nassert.ok(app.cache);\nassert.ok(app.settings);\nassert.ok(app.engines);\nassert.strictEqual(app.get('env'), process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp19",
+      "name": "app.init",
+      "role": "repair-1",
+      "body": "let app = mod();\nassert.ok(app.cache);\nassert.ok(app.settings);\nassert.ok(app.engines);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp20",
+      "name": "app.defaultConfiguration",
+      "role": "original",
+      "body": "var app = mod;\napp.defaultConfiguration();\nassert.strictEqual(app.get('x-powered-by'), true);\nassert.strictEqual(app.get('etag'), true);\nassert.strictEqual(app.get('subdomain offset'), 2);\nassert.strictEqual(app.mountpath, '/');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp20",
+      "name": "app.defaultConfiguration",
+      "role": "repair-1",
+      "body": "let app = pkg();\nassert.strictEqual(app.get('x-powered-by'), true);\nassert.strictEqual(app.get('etag'), true);\nassert.strictEqual(app.get('subdomain offset'), 2);\nassert.strictEqual(app.mountpath, '/');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp22",
+      "name": "app.handle",
+      "role": "original",
+      "body": "let app = mod();\nlet req = { method: 'GET', originalUrl: '/' };\nlet res = {\n  statusCode: 200,\n  headersSent: false,\n  setHeader: function() {},\n  end: function() {}\n};\napp.handle(req, res);\nassert.strictEqual(res.statusCode, 404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp22",
+      "name": "app.handle",
+      "role": "repair-1",
+      "body": "let app = mod();\n    let req = { method: 'GET', originalUrl: '/' };\n    let res = {\n      statusCode: 200,\n      headersSent: false,\n      setHeader: function() {},\n      end: function() {}\n    };\n    app.init();\n    app.handle(req, res);\n    assert.strictEqual(res.statusCode, 404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp25",
+      "name": "app.engine",
+      "role": "original",
+      "body": "let app = mod();\nlet fn = function(){};\napp.engine('.html', fn);\nassert.strictEqual(app.engines['.html'], fn);\napp.engine('ejs', fn);\nassert.strictEqual(app.engines['.ejs'], fn);\nassert.throws(function() { app.engine('.html', 'not a func'); }, /callback function required/);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp25",
+      "name": "app.engine",
+      "role": "repair-1",
+      "body": "let app = pkg();\nlet fn = function(){};\napp.engine('.html', fn);\nassert.strictEqual(app.engines['.html'], fn);\napp.engine('ejs', fn);\nassert.strictEqual(app.engines['.ejs'], fn);\nassert.throws(function() { app.engine('.html', 'not a func'); }, /callback function required/);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp28",
+      "name": "app.path",
+      "role": "original",
+      "body": "let app = mod();\nlet subApp = mod();\nlet adminApp = mod();\napp.mountpath = '/blog';\nsubApp.mountpath = '/admin';\napp.parent = null;\nsubApp.parent = app;\nadminApp.parent = subApp;\nadminApp.mountpath = '/users';\nassert.strictEqual(app.path(), '/blog');\nassert.strictEqual(subApp.path(), '/blog/admin');\nassert.strictEqual(adminApp.path(), '/blog/admin/users');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp29",
+      "name": "app.enabled",
+      "role": "original",
+      "body": "let app = mod;\nassert.strictEqual(app.enabled('foo'), false);\napp.enable('foo');\nassert.strictEqual(app.enabled('foo'), true);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp30",
+      "name": "app.disabled",
+      "role": "original",
+      "body": "let app = mod;\nassert.strictEqual(app.disabled('foo'), true);\napp.enable('foo');\nassert.strictEqual(app.disabled('foo'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp33",
+      "name": "app.all",
+      "role": "original",
+      "body": "let app = mod();\napp.all('/path', function(req, res) {});\nassert.strictEqual(typeof app._router, 'function');\nlet route = app._router.stack.find(r => r.path === '/path');\nassert.notStrictEqual(route, undefined);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp34",
+      "name": "app.render",
+      "role": "original",
+      "body": "let app = pkg();\napp.set('views', __dirname);\napp.engine('.html', function(path, options, fn) {\n  fn(null, 'hello ' + options.name);\n});\nawait new Promise((resolve, reject) => {\n  app.render('email', { name: 'Tobi' }, function(err, html) {\n    if (err) return reject(err);\n    assert.strictEqual(html, 'hello Tobi');\n    resolve();\n  });\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp35",
+      "name": "app.init",
+      "role": "original",
+      "body": "let app = mod;\napp.init();\nassert.strictEqual(app.enabled('x-powered-by'), true);\nassert.strictEqual(app.get('env'), process.env.NODE_ENV || 'development');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp36",
+      "name": "app.defaultConfiguration",
+      "role": "original",
+      "body": "let app = mod;\napp.defaultConfiguration();\nassert.strictEqual(app.get('env'), process.env.NODE_ENV || 'development');\nassert.strictEqual(app.enabled('view cache'), process.env.NODE_ENV === 'production');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp37",
+      "name": "app.lazyrouter",
+      "role": "original",
+      "body": "let app = mod;\nassert.strictEqual(app._router, undefined);\napp.lazyrouter();\nassert.notStrictEqual(app._router, undefined);\nlet router = app._router;\napp.lazyrouter();\nassert.strictEqual(app._router, router);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp38",
+      "name": "app.handle",
+      "role": "original",
+      "body": "let app = mod();\napp.use(function (req, res) {\n  res.end('hello');\n});\nlet req = { method: 'GET', url: '/' };\nlet res = {\n  end: function (msg) {\n    assert.strictEqual(msg, 'hello');\n  }\n};\napp.handle(req, res);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp39",
+      "name": "app.use",
+      "role": "original",
+      "body": "let app = mod();\nlet subApp = mod();\nsubApp.get('/test', function(req, res) { res.send('hello'); });\napp.use('/sub', subApp);\nassert.equal(app.lazyrouter.length > 0, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T07:19:05.046Z"
+}

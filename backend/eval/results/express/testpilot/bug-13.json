@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 13,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/index.js",
+  "changedFiles": [
+    "lib/router/index.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug13-mxsobmdw",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "finished"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 82.46,
+    "branch": 66.67
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 4,
+    "cachedCalls": 23,
+    "inputTokens": 5468,
+    "outputTokens": 585
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "proto (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "proto.param (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp3",
+      "name": "proto.handle (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp4",
+      "name": "proto.process_params (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "proto.use (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp6",
+      "name": "proto.route (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp7",
+      "name": "proto (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp8",
+      "name": "proto.param (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp9",
+      "name": "proto.handle (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp10",
+      "name": "proto.process_params (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "proto.use (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp12",
+      "name": "proto.route (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp13",
+      "name": "proto.param (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp14",
+      "name": "proto.handle (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp15",
+      "name": "proto.process_params (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp16",
+      "name": "proto.use (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "proto.route (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "proto (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp19",
+      "name": "proto.param (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp20",
+      "name": "proto.handle (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp21",
+      "name": "proto.use (doc+body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp22",
+      "name": "proto.route (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp11",
+      "name": "proto.use",
+      "role": "original",
+      "body": "var router = new mod();\nvar fn = function(){};\nrouter.use('/foo/', fn);\nassert.equal(router.stack.length, 1);\nassert.equal(router.stack[0].path, '/foo');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "proto.use",
+      "role": "repair-1",
+      "body": "var router = new mod();\n    var fn = function(){};\n    router.use('/foo/', fn);\n    assert.strictEqual(router.stack.length, 1);\n    assert.strictEqual(router.stack[0].route, undefined);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp13",
+      "name": "proto.param",
+      "role": "original",
+      "body": "let router = mod();\nlet called = false;\nrouter.param('id', function(req, res, next, id) {\n  called = id;\n  next();\n});\nlet fn = router.params.id;\nassert.strictEqual(typeof fn, 'function');\nlet nextCalled = false;\nawait new Promise((resolve) => {\n  fn({}, {}, function() {\n    nextCalled = true;\n    resolve();\n  }, '123');\n});\nassert.strictEqual(called, '123');\nassert.strictEqual(nextCalled, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp13",
+      "name": "proto.param",
+      "role": "repair-1",
+      "body": "let router = mod();\n    let called = false;\n    router.param('id', function(req, res, next, id) {\n      called = id;\n      next();\n    });\n    let fns = router._params;\n    assert.strictEqual(Array.isArray(fns), true);\n    assert.strictEqual(router.params.length, 1);\n    let nextCalled = false;\n    let req = { params: {} };\n    await new Promise((resolve) => {\n      router.handle(req, {}, function() {\n        nextCalled = true;\n        resolve();\n      });\n    });\n    assert.strictEqual(nextCalled, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp21",
+      "name": "proto.use",
+      "role": "original",
+      "body": "let router = new mod();\nlet fn = function(req, res, next) {};\nlet res = router.use('/foo/', fn);\nassert.strictEqual(res, router);\nassert.strictEqual(router.stack.length, 1);\nassert.strictEqual(router.stack[0].path, '/foo');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp21",
+      "name": "proto.use",
+      "role": "repair-1",
+      "body": "let router = new mod();\nlet fn = function(req, res, next) {};\nlet res = router.use('/foo/', fn);\nassert.strictEqual(res, router);\nassert.strictEqual(router.stack.length, 1);\nassert.strictEqual(router.stack[0].route, '/foo');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T07:38:32.574Z"
+}

@@ -1,0 +1,390 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 5,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect filepath",
+  "target": "lib/utils.js",
+  "changedFiles": [
+    "lib/utils.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug5-mxsn7e8n",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "finished"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 82.72,
+    "branch": 81.82
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 57,
+    "cachedCalls": 0,
+    "inputTokens": 15641,
+    "outputTokens": 3449
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "etag (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp2",
+      "name": "wetag (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp3",
+      "name": "isAbsolute (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp4",
+      "name": "normalizeType (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp5",
+      "name": "normalizeTypes (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp6",
+      "name": "acceptParams (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp7",
+      "name": "compileETag (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp8",
+      "name": "compileQueryParser (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp9",
+      "name": "compileTrust (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp10",
+      "name": "setCharset (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "parseExtendedQueryString (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp12",
+      "name": "newObject (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp13",
+      "name": "etag (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "wetag (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp15",
+      "name": "isAbsolute (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp16",
+      "name": "normalizeType (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "normalizeTypes (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "acceptParams (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp19",
+      "name": "compileETag (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp20",
+      "name": "compileQueryParser (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp21",
+      "name": "compileTrust (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp22",
+      "name": "setCharset (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp23",
+      "name": "parseExtendedQueryString (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp24",
+      "name": "newObject (body)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp25",
+      "name": "etag (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp26",
+      "name": "wetag (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp27",
+      "name": "isAbsolute (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp28",
+      "name": "normalizeType (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp29",
+      "name": "acceptParams (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp30",
+      "name": "compileETag (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp31",
+      "name": "compileQueryParser (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp32",
+      "name": "compileTrust (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp33",
+      "name": "setCharset (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp34",
+      "name": "newObject (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp35",
+      "name": "normalizeType (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    }
+  ],
+  "labelled": [],
+  "labelProblem": "The labelling file did not load on the buggy version:\n/work/tt-tests/generated.test.js:49\n        assert.ok(etag.startsWith('W/\\\"\"));\n                                  ^^^^^^^^^\n\nSyntaxError: Invalid or unexpected token\n    at createScript (vm.js:80:10)\n    at Object.runInThisContext (vm.js:139:10)\n    at Module._compile (module.js:617:28)\n    at Module.replacementCompile (/work/node_modules/append-transform/index.js:60:13)\n    at Module._extensions..js (module.js:664:10)\n    at Object.<anonymous> (/work/node_modules/append-transform/index.js:64:4)\n    at Module.load (module.js:566:32)\n    at tryModuleLoad (module.js:506:12)\n    at Function.Module._load (module.js:498:3)\n    at Module.require (module.js:597:17)\n    at require (internal/module.js:11:18)\n    at /work/node_modules/mocha/lib/mocha.js:220:27\n    at Array.forEach (<anonymous>)\n    at Mocha.loadFiles (/work/node_modules/mocha/lib/mocha.js:217:14)\n    at Mocha.run (/work/node_modules/mocha/lib/mocha.js:469:10)\n    at Object.<anonymous> (/work/node_modules/mocha/bin/_mocha:404:18)\n    at Module._compile (module.js:653:30)\n    at Module.replacementCompile (/work/node_modules/append-transform/index.js:60:13)\n    at Module._extensions..js (module.js:664:10)\n    at Object.<anonymous> (/work/node_modules/append-transform/index.js:64:4)\n    at Module.load (module.js:566:32)\n    at tryModuleLoad (module.js:506:12)\n    at Function.Module._load (module.js:498:3)\n    at Function.Module.runMain (module.js:694:10)\n    at startup (bootstrap_node.js:204:16)\n    at bootstrap_node.js:625:3\n",
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T07:13:26.848Z"
+}

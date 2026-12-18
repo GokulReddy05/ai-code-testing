@@ -1,0 +1,468 @@
+{
+  "schema": 1,
+  "project": "express",
+  "bug": 12,
+  "config": "testpilot",
+  "category": "incorrect feature implementation --> incorrect data processing",
+  "target": "lib/router/layer.js",
+  "changedFiles": [
+    "lib/router/layer.js"
+  ],
+  "image": "node:8",
+  "runId": "eval-express-testpilot-bug12-mxso4wru",
+  "model": "gemini-3.5-flash-lite",
+  "stop": {
+    "reason": "finished"
+  },
+  "rounds": 1,
+  "coverage": {
+    "line": 69.35,
+    "branch": 57.14
+  },
+  "intentCoverage": null,
+  "usage": {
+    "calls": 21,
+    "cachedCalls": 6,
+    "inputTokens": 7788,
+    "outputTokens": 1638
+  },
+  "tests": [
+    {
+      "testId": "tp1",
+      "name": "Layer (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp2",
+      "name": "Layer.prototype.handle_error (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp3",
+      "name": "Layer.prototype.handle_request (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp4",
+      "name": "Layer.prototype.match (base)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp5",
+      "name": "decode_param (base)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp6",
+      "name": "Layer (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp7",
+      "name": "Layer.prototype.handle_error (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp8",
+      "name": "Layer.prototype.handle_request (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp9",
+      "name": "Layer.prototype.match (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp10",
+      "name": "decode_param (body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
+      "testId": "tp11",
+      "name": "Layer (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp12",
+      "name": "Layer.prototype.handle_error (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp13",
+      "name": "Layer.prototype.handle_request (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp14",
+      "name": "Layer.prototype.match (doc)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp15",
+      "name": "decode_param (doc)",
+      "state": "dropped",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": "discarded-failing"
+    },
+    {
+      "testId": "tp16",
+      "name": "Layer (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp17",
+      "name": "Layer.prototype.handle_request (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp18",
+      "name": "Layer.prototype.match (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 0,
+      "dropReason": null
+    },
+    {
+      "testId": "tp19",
+      "name": "decode_param (doc+body)",
+      "state": "active",
+      "verdict": null,
+      "votes": null,
+      "confidence": null,
+      "repairs": 1,
+      "dropReason": null
+    }
+  ],
+  "labelled": [
+    {
+      "testId": "tp1",
+      "name": "Layer",
+      "role": "original",
+      "body": "let fn = function() {};\nlet layer = new mod('/foo', {}, fn);\nassert.strictEqual(layer.path, '/foo');\nassert.strictEqual(layer.handle, fn);\nassert.strictEqual(layer.match('/foo'), true);\nassert.strictEqual(layer.match('/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp1",
+      "name": "Layer",
+      "role": "repair-1",
+      "body": "let fn = function() {};\n    let layer = new mod('/foo', {}, fn);\n    assert.strictEqual(layer.name, '<anonymous>');\n    assert.strictEqual(layer.handle, fn);\n    assert.strictEqual(layer.match('/foo'), true);\n    assert.strictEqual(layer.match('/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "decode_param",
+      "role": "original",
+      "body": "let decode = mod.decode_param;\nassert.strictEqual(decode('%2F'), '/');\nassert.strictEqual(decode('hello%20world'), 'hello world');\nassert.strictEqual(decode('invalid%val'), 'invalid%val');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp5",
+      "name": "decode_param",
+      "role": "repair-1",
+      "body": "let layer = new mod('/', {}, function(){});\nassert.strictEqual(layer.decode_param('%2F'), '/');\nassert.strictEqual(layer.decode_param('hello%20world'), 'hello world');\nassert.strictEqual(layer.decode_param('invalid%val'), 'invalid%val');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "Layer.prototype.match",
+      "role": "original",
+      "body": "let layer = new mod('/', {sensitive: false, strict: false}, function() {});\nassert.strictEqual(layer.match('/foo'), true);\nassert.strictEqual(layer.match(null), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp9",
+      "name": "Layer.prototype.match",
+      "role": "repair-1",
+      "body": "let layer = new mod('/', {sensitive: false, strict: false}, function() {});\n    assert.strictEqual(layer.match('/'), true);\n    assert.strictEqual(layer.match(null), false);",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp10",
+      "name": "decode_param",
+      "role": "original",
+      "body": "let layer = new mod('/', {}, function(){});\nassert.strictEqual(layer.handle.name, 'anonymous');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp10",
+      "name": "decode_param",
+      "role": "repair-1",
+      "body": "let layer = new mod('/', {}, function foo(){});\n    assert.strictEqual(layer.handle.name, 'foo');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    },
+    {
+      "testId": "tp11",
+      "name": "Layer",
+      "role": "original",
+      "body": "let layer = new mod('/foo', {}, function() {});\nassert.strictEqual(layer.path, '/foo');\nassert.strictEqual(typeof layer.handle, 'function');\nassert.strictEqual(layer.match('/foo'), true);\nassert.strictEqual(layer.match('/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp11",
+      "name": "Layer",
+      "role": "repair-1",
+      "body": "let layer = new mod('/foo', {}, function() {});\n    assert.strictEqual(layer.regexp.fastpath, '/foo');\n    assert.strictEqual(typeof layer.handle, 'function');\n    assert.strictEqual(layer.match('/foo'), true);\n    assert.strictEqual(layer.match('/bar'), false);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp15",
+      "name": "decode_param",
+      "role": "original",
+      "body": "let layer = new mod('/', {}, function(){});\nlet decoded = layer.decode_param('Hello%20World%21');\nassert.strictEqual(decoded, 'Hello World!');\nlet malformed = layer.decode_param('%E0%A4%A');\nassert.strictEqual(malformed, '%E0%A4%A');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp15",
+      "name": "decode_param",
+      "role": "repair-1",
+      "body": "let layer = new mod('/', {}, function(){});\n    let decoded = mod.decode_param('Hello%20World%21');\n    assert.strictEqual(decoded, 'Hello World!');\n    let malformed = mod.decode_param('%E0%A4%A');\n    assert.strictEqual(malformed, '%E0%A4%A');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp19",
+      "name": "decode_param",
+      "role": "original",
+      "body": "let layer = new mod('/', {}, function(){});\nassert.strictEqual(layer.handle.name, 'anonymous');\nassert.strictEqual(typeof mod, 'function');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "tp19",
+      "name": "decode_param",
+      "role": "repair-1",
+      "body": "let layer = new mod('/', {}, function foo(){});\n    assert.strictEqual(layer.handle.name, 'foo');\n    assert.strictEqual(typeof mod, 'function');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
+    }
+  ],
+  "summary": {
+    "revealed": false,
+    "detected": false,
+    "falseAlarms": 0,
+    "hidden": 0
+  },
+  "finishedAt": "2026-12-18T07:35:33.131Z"
+}
