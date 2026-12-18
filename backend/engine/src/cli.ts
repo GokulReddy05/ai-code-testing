@@ -18,7 +18,7 @@ import { GeminiClient, Generator, pickFlashLite, type ProjectContext } from "@te
 import type { Trust } from "@testingtool/sandbox";
 import { RunStore } from "./checkpoint.ts";
 import { runEngine } from "./engine.ts";
-import { projectContext } from "./project.ts";
+import { fakeableImports, projectContext } from "./project.ts";
 import { DockerSession, type SessionSource } from "./session.ts";
 import { toCommonJs } from "./to-commonjs.ts";
 
@@ -92,7 +92,8 @@ function specFromArgs(): RunSpec | { resume: string } {
       image: values.image ?? "node:22-slim",
       trust: (values.trust as Trust | undefined) ?? "user",
       ...(readmePath ? { readme: readFileSync(readmePath, "utf8") } : {}),
-      project: projectContext(dir),
+      // BugsJS subjects (--trust benchmark) keep their old setup: Node 8 has no module hooks.
+      project: { ...projectContext(dir), ...(values.trust === "benchmark" ? {} : { fakes: fakeableImports(readFileSync(path.join(dir, targetFile), "utf8")) }) },
     };
   }
   const file = positionals[0];

@@ -137,9 +137,9 @@ function Counts({ run }: { run: RunState }) {
   const c = countTests(run);
   const cov = run.coverage.at(-1);
   const fields: Array<{ label: string; value: string; hint?: string; testId?: string; className?: string }> = [
-    { label: "Conditions tested", value: String(c.conditions) },
-    { label: "Works", value: String(c.works) },
-    { label: "Doesn't work", value: String(c.fails), ...(c.fails > 0 ? { className: "text-carmine" } : {}) },
+    { label: "Tests run", value: String(c.conditions) },
+    { label: "Passed", value: String(c.works) },
+    { label: "Failed", value: String(c.fails), ...(c.fails > 0 ? { className: "text-carmine" } : {}) },
     {
       label: "Code tested",
       value: cov ? `${formatPct(cov.line)} of lines` : "–",

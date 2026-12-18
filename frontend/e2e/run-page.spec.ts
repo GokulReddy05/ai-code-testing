@@ -10,26 +10,33 @@ test.describe("Run results: the answer first, then every test", () => {
   test("opens with the result sentence and the counts", async ({ page }) => {
     await expect(page.getByTestId("result-sentence")).toContainText("Your code works in 10 of 11 conditions tested. 1 possible bug.");
     const counts = page.getByTestId("summary-row");
-    await expect(counts).toContainText("Conditions tested11");
-    await expect(counts).toContainText("Works10");
-    await expect(counts).toContainText("Doesn't work1");
+    await expect(counts).toContainText("Tests run11");
+    await expect(counts).toContainText("Passed10");
+    await expect(counts).toContainText("Failed1");
     await expect(page.getByTestId("coverage-summary")).toContainText("100% of lines");
   });
 
-  test("the Test results table lists every test with a plain result, and filters work", async ({ page }) => {
+  test("the Test results table is a test report: test, input, expected, actual output, PASS/FAIL", async ({ page }) => {
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(11);
-    await expect(page.getByTestId("test-t3")).toHaveAttribute("data-status", "possible-bug");
-    await expect(page.getByTestId("test-t3")).toContainText("Doesn't work");
-    await expect(page.getByTestId("group-applyDiscount").getByTestId("group-summary")).toHaveText("works in 5 of 6 conditions");
-    await expect(page.getByTestId("group-cartTotal").getByTestId("group-summary")).toHaveText("works in all 3 conditions");
-    // Every row says what it checked: the input and the expected result.
-    await expect(page.getByTestId("test-t3").getByTestId("checks")).toContainText("applyDiscount(100, -5) → throws /between 0 and 100/ · got returns 105");
-    await expect(page.getByTestId("test-t7").getByTestId("checks")).toContainText("cartTotal([]) → 0");
-    await expect(page.getByTestId("test-t4")).toContainText("Works (the test was fixed)");
-    await expect(page.getByTestId("test-t8")).toContainText("Works (the test was fixed)");
-    await page.getByRole("button", { name: "Doesn't work 1" }).click();
+    await expect(page.getByTestId("report-summary")).toHaveText("11 tests · ✓ 10 passed · ✗ 1 failed");
+    // A failure: the input, what the test expected, what the code actually gave, and FAIL.
+    const t3 = page.getByTestId("test-t3");
+    await expect(t3).toHaveAttribute("data-status", "possible-bug");
+    await expect(t3.getByTestId("check-input")).toHaveText("applyDiscount(100, -5)");
+    await expect(t3.getByTestId("check-expected")).toHaveText("throws /between 0 and 100/");
+    await expect(t3.getByTestId("check-actual")).toHaveText("returns 105");
+    await expect(t3.getByTestId("result-badge")).toHaveText("✗FAIL");
+    // A pass: the actual output is the expected value (the passing check proves it).
+    const t7 = page.getByTestId("test-t7");
+    await expect(t7.getByTestId("check-input")).toHaveText("cartTotal([])");
+    await expect(t7.getByTestId("check-actual")).toHaveText("✓ 0");
+    await expect(t7.getByTestId("result-badge")).toHaveText("✓PASS");
+    await expect(page.getByTestId("test-t4")).toContainText("test fixed once");
+    await expect(page.getByTestId("group-applyDiscount").getByTestId("group-summary")).toHaveText("5 of 6 passed");
+    await expect(page.getByTestId("group-cartTotal").getByTestId("group-summary")).toHaveText("3 of 3 passed");
+    await page.getByRole("button", { name: "Failed 1" }).click();
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(1);
-    await page.getByRole("button", { name: "Works 10" }).click();
+    await page.getByRole("button", { name: "Passed 10" }).click();
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(10);
   });
 

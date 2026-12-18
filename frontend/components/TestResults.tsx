@@ -1,29 +1,39 @@
 "use client";
 /**
- * The Test results tab: every condition tested (one test each), grouped by the function it
- * tests, with whether the code works in it (docs/UI-DESIGN.md 3e). Rows expand in place to what
- * the test expected, what the code did, and how the test was fixed.
+ * The Test results tab, as a test report (docs/UI-DESIGN.md 3f): every test the AI wrote, grouped by
+ * the function it tests, with its input, the expected output, the actual output and PASS / FAIL.
+ * Click a test to open its full code, how it was fixed, and the stack trace.
  */
 import { useState } from "react";
-import { checksIn } from "@/lib/checks";
-import { byFunction, countTests, inFilter, STATUS_LABEL, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
+import { actualsFor, checksIn, type Actual, type Check } from "@/lib/checks";
+import { byFunction, countTests, inFilter, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
-/** Colour means blame: only a possible bug in the code gets a hue. A pass is ink with a check. */
-const MARK: Record<TestStatus, { mark: string; className: string }> = {
-  waiting: { mark: "○", className: "text-ink-muted" },
-  passed: { mark: "✓", className: "text-ink" },
-  repaired: { mark: "✓", className: "text-ink" },
-  failed: { mark: "●", className: "text-ink" },
-  "possible-bug": { mark: "✗", className: "text-carmine font-medium" },
-  broken: { mark: "–", className: "text-ink-muted" },
-  "not-run": { mark: "!", className: "text-ink-muted" },
+/** The Result badge. Colour means blame: only a failure (a possible bug in the code) is carmine. */
+const BADGE: Record<TestStatus, { text: string; mark: string; className: string }> = {
+  passed: { text: "PASS", mark: "✓", className: "border-ink text-ink" },
+  repaired: { text: "PASS", mark: "✓", className: "border-ink text-ink" },
+  "possible-bug": { text: "FAIL", mark: "✗", className: "border-carmine bg-carmine text-white" },
+  failed: { text: "CHECKING", mark: "◌", className: "border-rule text-ink-muted" },
+  "not-run": { text: "NOT RUN", mark: "!", className: "border-rule text-ink-muted" },
+  waiting: { text: "WAITING", mark: "○", className: "border-rule text-ink-muted" },
+  broken: { text: "REMOVED", mark: "–", className: "border-rule text-ink-muted" },
 };
 
 const FILTERS: Array<{ id: ResultFilter; label: string }> = [
   { id: "all", label: "All" },
-  { id: "works", label: "Works" },
-  { id: "fails", label: "Doesn't work" },
+  { id: "works", label: "Passed" },
+  { id: "fails", label: "Failed" },
 ];
+
+/** The test's checks, or one placeholder line when its code uses a style we cannot read. */
+function linesOf(test: TestState): Array<{ check: Check; actual: Actual }> {
+  const target = test.targets?.[0];
+  const found = checksIn(test.code, target && !target.includes(".") ? target : undefined);
+  const checks: Check[] = found.length > 0 ? found : [{ input: "see the test code", expected: "see the test code", kind: "other" }];
+  const status = test.status === "passed" || test.status === "repaired" ? "passed" : test.status === "possible-bug" || test.status === "failed" ? "failed" : test.status === "not-run" ? "not-run" : "waiting";
+  const actuals = actualsFor(checks, { status, ...(test.assertion ? { assertion: test.assertion } : {}), ...(test.message !== undefined ? { message: test.message } : {}) });
+  return checks.map((check, i) => ({ check, actual: actuals[i]! }));
+}
 
 export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (testId: string) => void }) {
   const [filter, setFilter] = useState<ResultFilter>("all");
@@ -38,46 +48,50 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
   // Only groups with a test in the current filter are shown.
   const groups = byFunction(run.tests).filter((g) => g.tests.some((t) => inFilter(t.status, filter)));
   const broken = run.tests.filter((t) => t.status === "broken");
+  // Numbered down the page, in the order the groups show them.
+  const number = new Map(byFunction(run.tests).flatMap((g) => g.tests).map((t, i) => [t.id, i + 1]));
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Show tests" className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className="rounded-full border border-rule bg-surface px-3 py-1 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-          >
-            {f.label} {count[f.id]}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p data-testid="report-summary">
+          <span className="font-semibold">{counts.conditions} tests</span>
+          <span className="text-ink-muted"> · </span>✓ {counts.works} passed<span className="text-ink-muted"> · </span>
+          <span className={counts.fails > 0 ? "font-medium text-carmine" : ""}>✗ {counts.fails} failed</span>
+          {counts.notRun > 0 && <span className="text-ink-muted"> · ! {counts.notRun} could not run</span>}
+        </p>
+        <div role="group" aria-label="Show tests" className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className="rounded-full border border-rule bg-surface px-3 py-1 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            >
+              {f.label} {count[f.id]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-panel border border-rule bg-surface">
-        <table className="w-full border-collapse text-left sm:table-fixed" data-testid="test-results">
+        <table className="w-full min-w-[760px] border-collapse text-left" data-testid="test-results">
           <thead>
             <tr className="border-b border-rule bg-paper text-caption text-ink-muted">
-              <th scope="col" className="hidden w-56 px-4 py-2 font-normal sm:table-cell">
-                Result
-              </th>
-              <th scope="col" className="px-4 py-2 font-normal">
-                Condition tested
-              </th>
-              <th scope="col" className="hidden w-16 px-4 py-2 font-normal sm:table-cell">
-                Type
-              </th>
-              <th scope="col" className="hidden w-20 px-4 py-2 font-normal sm:table-cell">
-                Round
-              </th>
+              <th scope="col" className="w-10 px-3 py-2 font-normal">#</th>
+              <th scope="col" className="w-[26%] px-3 py-2 font-normal">Test</th>
+              <th scope="col" className="px-3 py-2 font-normal">Input</th>
+              <th scope="col" className="w-[16%] px-3 py-2 font-normal">Expected</th>
+              <th scope="col" className="w-[16%] px-3 py-2 font-normal">Actual output</th>
+              <th scope="col" className="w-24 px-3 py-2 font-normal">Result</th>
             </tr>
           </thead>
           {shown.length === 0 ? (
             <tbody>
               <tr>
-                <td colSpan={4} className="px-4 py-4 text-ink-muted">
-                  No conditions in this group.
+                <td colSpan={6} className="px-3 py-4 text-ink-muted">
+                  No tests in this group.
                 </td>
               </tr>
             </tbody>
@@ -85,21 +99,17 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
             groups.map((g) => (
               <tbody key={g.name} data-testid={`group-${g.name}`}>
                 <tr className="border-b border-rule bg-paper">
-                  <th scope="rowgroup" colSpan={4} className="px-4 py-2 text-left font-normal">
+                  <th scope="rowgroup" colSpan={6} className="px-3 py-2 text-left font-normal">
                     <span className="font-mono font-medium">{g.name}</span>{" "}
                     <span className={g.decided > g.works ? "text-carmine" : "text-ink-muted"} data-testid="group-summary">
-                      {g.decided === 0
-                        ? "not checked yet"
-                        : g.works === g.decided
-                          ? `works in all ${g.decided} ${g.decided === 1 ? "condition" : "conditions"}`
-                          : `works in ${g.works} of ${g.decided} conditions`}
+                      {g.decided === 0 ? "not run yet" : `${g.works} of ${g.decided} passed`}
                     </span>
                   </th>
                 </tr>
                 {g.tests
                   .filter((t) => inFilter(t.status, filter))
                   .map((t) => (
-                    <Row key={t.id} test={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onOpenBug={onOpenBug} />
+                    <Row key={t.id} n={number.get(t.id) ?? 0} test={t} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onOpenBug={onOpenBug} />
                   ))}
               </tbody>
             ))
@@ -124,38 +134,73 @@ export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (tes
   );
 }
 
-function Row({ test, open, onToggle, onOpenBug }: { test: TestState; open: boolean; onToggle: () => void; onOpenBug: (id: string) => void }) {
-  const m = MARK[test.status];
+const ACTUAL_CLASS: Record<Actual["state"], string> = { pass: "text-ink", fail: "font-medium text-carmine", unknown: "text-ink-muted" };
+
+function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestState; open: boolean; onToggle: () => void; onOpenBug: (id: string) => void }) {
+  const b = BADGE[test.status];
+  const lines = linesOf(test);
+  const span = lines.length;
+  const edge = (i: number) => (i === span - 1 ? "border-b border-rule" : "");
+  // Every check comes from the same call (e.g. authMiddleware(req, res, next)): show the input once.
+  const oneInput = lines.every((l) => l.check.input === lines[0]!.check.input);
+  const label = (check: Check, text: string) => (check.subject ? `${check.subject}: ${text}` : text);
   return (
     <>
-      <tr data-testid={`test-${test.id}`} data-status={test.status} className={`border-b border-rule align-top ${open ? "bg-paper" : "hover:bg-paper"}`}>
-        <td className={`hidden px-4 py-2.5 sm:table-cell ${m.className}`}>
-          <span aria-hidden className="mr-2 inline-block w-3">
-            {m.mark}
-          </span>
-          {STATUS_LABEL[test.status]}
-        </td>
-        <td className="px-4 py-2.5">
-          <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`detail-${test.id}`} className="text-left break-words hover:underline">
-            <span aria-hidden className="mr-1.5 inline-block w-3 text-ink-muted">
-              {open ? "▾" : "▸"}
-            </span>
-            {test.name}
-          </button>
-          <Checks test={test} />
-          <span className={`mt-1 block pl-[1.125rem] text-caption sm:hidden ${m.className}`}>
-            <span aria-hidden className="mr-1.5">
-              {m.mark}
-            </span>
-            {STATUS_LABEL[test.status]}, round {test.round}
-          </span>
-        </td>
-        <td className="hidden px-4 py-2.5 text-ink-muted sm:table-cell">{test.kind === "api" ? "API" : "Unit"}</td>
-        <td className="hidden px-4 py-2.5 text-ink-muted sm:table-cell">{test.round}</td>
-      </tr>
+      {lines.map(({ check, actual }, i) => (
+        <tr
+          key={i}
+          {...(i === 0 ? { "data-testid": `test-${test.id}`, "data-status": test.status } : {})}
+          className={`align-top ${edge(i)} ${open ? "bg-paper" : ""}`}
+        >
+          {i === 0 && (
+            <>
+              <td rowSpan={span} className="border-b border-rule px-3 py-2.5 text-ink-muted">
+                {n}
+              </td>
+              <td rowSpan={span} className="border-b border-rule px-3 py-2.5">
+                <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`detail-${test.id}`} className="text-left break-words hover:underline">
+                  <span aria-hidden className="mr-1 inline-block w-3 text-ink-muted">
+                    {open ? "▾" : "▸"}
+                  </span>
+                  {test.name}
+                </button>
+                <span className="mt-0.5 block pl-4 text-caption text-ink-muted">
+                  {test.kind === "api" ? "API" : "Unit"} test · round {test.round}
+                  {test.repairs > 0 && test.status !== "possible-bug" && ` · test fixed ${test.repairs === 1 ? "once" : `${test.repairs} times`}`}
+                </span>
+              </td>
+            </>
+          )}
+          {(i === 0 || !oneInput) && (
+            <td rowSpan={oneInput ? span : 1} className={`px-3 py-2.5 font-mono text-[13px] break-words ${oneInput ? "border-b border-rule" : ""}`} data-testid="check-input">
+              {check.input}
+              {check.setup?.map((line) => (
+                <span key={line} className="mt-0.5 block text-ink-muted">
+                  {line}
+                </span>
+              ))}
+            </td>
+          )}
+          <td className="px-3 py-2.5 font-mono text-[13px] break-words" data-testid="check-expected">
+            {label(check, check.expected)}
+          </td>
+          <td className={`px-3 py-2.5 font-mono text-[13px] break-words ${ACTUAL_CLASS[actual.state]}`} data-testid="check-actual">
+            {actual.state === "pass" && actual.text !== "as expected" && <span aria-hidden>✓ </span>}
+            {actual.state === "unknown" ? actual.text : label(check, actual.text)}
+          </td>
+          {i === 0 && (
+            <td rowSpan={span} className="border-b border-rule px-3 py-2.5">
+              <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-caption font-semibold tracking-wide ${b.className}`} data-testid="result-badge">
+                <span aria-hidden>{b.mark}</span>
+                {b.text}
+              </span>
+            </td>
+          )}
+        </tr>
+      ))}
       {open && (
         <tr id={`detail-${test.id}`} className="border-b border-rule bg-paper">
-          <td colSpan={4} className="px-4 pt-1 pb-4">
+          <td colSpan={6} className="px-4 pt-1 pb-4">
             <Detail test={test} onOpenBug={onOpenBug} />
           </td>
         </tr>
@@ -210,7 +255,7 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
         </div>
       )}
 
-      <details className="rounded-input border border-rule bg-surface">
+      <details open className="rounded-input border border-rule bg-surface">
         <summary className="cursor-pointer px-3 py-2">Test code</summary>
         <pre tabIndex={0} aria-label="Test code" className="overflow-x-auto px-3 pb-3 font-mono text-[13px] whitespace-pre-wrap break-words">
           {test.code}
@@ -225,28 +270,5 @@ function Detail({ test, onOpenBug }: { test: TestState; onOpenBug: (id: string) 
         </details>
       )}
     </div>
-  );
-}
-
-/** "input → expected" for each check the test makes, read from its code; for a failure, what the code gave. */
-function Checks({ test }: { test: TestState }) {
-  const target = test.targets?.[0];
-  const checks = checksIn(test.code, target && !target.includes(".") ? target : undefined);
-  if (checks.length === 0) return null;
-  const failed = test.status === "possible-bug" || test.status === "failed";
-  return (
-    <ul className="mt-1 flex flex-col gap-0.5 pl-[1.125rem] font-mono text-[13px] text-ink-muted" data-testid="checks">
-      {checks.map((c, i) => (
-        <li key={i} className="break-words">
-          <span className="text-ink">{c.input}</span> <span aria-label="should give">→</span> {c.expected}
-          {failed && i === 0 && test.assertion && (
-            <span className="text-carmine">
-              {" "}
-              · got {test.assertion.actual}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }

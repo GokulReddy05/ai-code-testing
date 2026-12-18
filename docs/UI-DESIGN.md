@@ -238,6 +238,18 @@ The user's goal: paste or pull any code, and see **whether it works under differ
 
 - **Could not run:** when the test file cannot load the code (a missing module, a database client that needs setup), its tests show "! Could not run" with the error, are not counted as conditions, and the result reads "Nothing was tested: the tests could not load your code." (never "works" or "no bugs"). Two such rounds in a row end the run with the reason. In the run lists such a run reads "! Nothing tested".
 
+## 3f. Test report table (2026-12-18, replaces the row layout of 3e)
+
+The user's words: "after testing it should clearly show what test it generated and what output it got and whether it is success or failure." The Test results tab is a test report, like Jest or JUnit output:
+
+- **Toolbar:** "16 tests · 16 passed · 0 failed" filters: All / Passed / Failed.
+- **Columns:** # · Test (name; "test fixed once" note when repaired) · Input · Expected · Actual output · Result.
+- **One line per check:** a test with 2 assertions shows 2 aligned lines in Input / Expected / Actual.
+- **Actual output:** for a failure, what the code gave (from the runner); for a passing equality check, the same value as expected (a pass proves it), marked ✓; for a check whose exact value is unknown ("not X", "truthy"), "as expected". A test that never ran shows its error.
+- **Result badge:** PASS (ink outline, ✓) · FAIL (carmine fill, ✗, these are the possible bugs) · CHECKING (failed, being fixed) · NOT RUN (muted) · WAITING.
+- Grouped by function with a group header ("format(): 7 passed of 7"). Click a row to open the full test code, the repair history and the stack trace.
+- Phone: each row stacks as name, badge, then Input / Expected / Actual as labelled lines.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

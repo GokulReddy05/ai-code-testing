@@ -11,7 +11,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { DockerSession, projectContext, RunStore, runEngine, toCommonJs, type SessionSource } from "@testingtool/engine";
+import { DockerSession, fakeableImports, projectContext, RunStore, runEngine, toCommonJs, type SessionSource } from "@testingtool/engine";
 import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
 import type { Launcher, StartRunRequest } from "./runs.ts";
 
@@ -72,7 +72,7 @@ export function realLauncher(opts: { repoRoot: string; runsDir: string }): Launc
         }
       }
       sessionSource = { kind: "dir", dir };
-      project = existsSync(path.join(dir, "package.json")) ? projectContext(dir) : undefined;
+      project = existsSync(path.join(dir, "package.json")) ? { ...projectContext(dir), fakes: fakeableImports(source) } : undefined;
     }
     // The UI shows the code under test on the run page, also after a reload.
     writeFileSync(path.join(store.dir, "source.json"), JSON.stringify({ fileName: targetFile, code: source }));

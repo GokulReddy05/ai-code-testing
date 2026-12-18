@@ -9,6 +9,18 @@ export interface Check {
   input: string;
   /** What the test expects back, e.g. `'1KB'`, `null`, `throws RangeError`, `200`. */
   expected: string;
+  /**
+   * equal: the output must equal `expected`, so a pass proves the output was exactly that.
+   * throws: the code must throw. other: a weaker check ("not X", "truthy", an HTTP header).
+   */
+  kind: "equal" | "throws" | "other";
+  /**
+   * When the check looks at a variable or field rather than a call's result (`code`, `nextCalled`,
+   * `req.user.id`): its name. `input` is then the call the test made to the code, and `setup` the
+   * plain values it passed, e.g. `req = { headers: {} }`.
+   */
+  subject?: string;
+  setup?: string[];
 }
 
 /** The arguments of the call whose "(" is at `open`, split at top-level commas, and the index after ")". */
@@ -71,9 +83,23 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
     return s;
   };
 
+  // The call the test makes to the code under test, and the plain values it passes in.
+  const objects = new Map<string, string>();
+  for (const m of code.matchAll(/\b(?:var|let|const)\s+(\w+)\s*=\s*(\{[^;\n]*\}|\[[^;\n]*\]|'[^']*'|"[^"]*"|-?\d[\d.]*)\s*;/g)) {
+    if (!/=>|function/.test(m[2]!)) objects.set(m[1]!, squash(m[2]!));
+  }
+  const callAt = /\bmod(?:\.\w+)?\s*\(/.exec(code);
+  const callArgsFound = callAt ? callArgs(code, callAt.index + callAt[0].length - 1) : null;
+  const call = callAt && callArgsFound ? `${callAt[0].replace(/\s*\($/, "")}(${callArgsFound.args.join(", ")})` : null;
+  const setup = callArgsFound ? callArgsFound.args.filter((a) => objects.has(a)).map((a) => `${a} = ${objects.get(a)}`) : [];
+
   const out: Check[] = [];
-  const add = (input: string, expected: string) => {
-    if (input && expected && out.length < 6) out.push({ input: show(input), expected: squash(expected) });
+  const add = (input: string, expected: string, kind: Check["kind"] = "other") => {
+    if (!input || !expected || out.length >= 6) return;
+    const shown = show(input);
+    // A variable or field (no call in it), and the test does call the code: show that call as the input.
+    if (call && !/\(/.test(shown)) out.push({ input: show(call), subject: shown, expected: squash(expected), kind, ...(setup.length ? { setup } : {}) });
+    else out.push({ input: shown, expected: squash(expected), kind });
   };
 
   // node:assert
@@ -82,10 +108,10 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
     if (!call) continue;
     const [a, b] = call.args;
     const kind = m[1] ?? "ok";
-    if (/^(strictEqual|equal|deepStrictEqual|deepEqual)$/.test(kind)) add(a!, b ?? "");
+    if (/^(strictEqual|equal|deepStrictEqual|deepEqual)$/.test(kind)) add(a!, b ?? "", "equal");
     else if (/^(notStrictEqual|notEqual|notDeepStrictEqual)$/.test(kind)) add(a!, `not ${b}`);
     else if (kind === "ok") add(a!, "true");
-    else if (kind === "throws" || kind === "rejects") add(body(a ?? ""), throwsText(b));
+    else if (kind === "throws" || kind === "rejects") add(body(a ?? ""), throwsText(b), "throws");
     else if (kind === "doesNotThrow") add(body(a ?? ""), "does not throw");
   }
 
@@ -99,12 +125,12 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
     const want = matcher?.args[0] ?? "";
     const not = rest[1] ? "not " : "";
     const a = subject.args[0] ?? "";
-    if (/^(toThrow|toThrowError)$/.test(rest[2]!)) add(body(a), rest[1] ? "does not throw" : throwsText(want || undefined));
-    else if (/^(toBeNull)$/.test(rest[2]!)) add(a, `${not}null`);
+    if (/^(toThrow|toThrowError)$/.test(rest[2]!)) add(body(a), rest[1] ? "does not throw" : throwsText(want || undefined), rest[1] ? "other" : "throws");
+    else if (/^(toBeNull)$/.test(rest[2]!)) add(a, `${not}null`, not ? "other" : "equal");
     else if (/^(toBeUndefined)$/.test(rest[2]!)) add(a, `${not}undefined`);
     else if (/^(toBeTruthy)$/.test(rest[2]!)) add(a, `${not}truthy`);
     else if (/^(toBeFalsy)$/.test(rest[2]!)) add(a, `${not}falsy`);
-    else if (/^(toBe|toEqual|toStrictEqual)$/.test(rest[2]!)) add(a, `${not}${want}`);
+    else if (/^(toBe|toEqual|toStrictEqual)$/.test(rest[2]!)) add(a, `${not}${want}`, not ? "other" : "equal");
     else if (want) add(a, `${not}${rest[2]!.replace(/^to/, "").replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`).trim()} ${want}`);
   }
 
@@ -120,7 +146,40 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
       const first = c?.args[0];
       if (first && !/^(?:function|\(|async)/.test(first)) expects.push(c!.args.join(" "));
     }
-    if (expects.length) add(`${method} ${m[3]}`, expects.map(squash).join(", "));
+    // A single status code is an exact check: the response had that status.
+    if (expects.length) add(`${method} ${m[3]}`, expects.map(squash).join(", "), expects.length === 1 && /^\d{3}$/.test(expects[0]!.trim()) ? "equal" : "other");
   }
   return out;
+}
+
+/** What the code actually gave for one check, as far as the run tells us. */
+export interface Actual {
+  text: string;
+  /** "pass": proven by a passing check; "fail": the runner's actual value; "unknown": not shown by the run. */
+  state: "pass" | "fail" | "unknown";
+}
+
+const bare = (s: string) => s.replace(/^['"`]|['"`]$/g, "").replace(/\s+/g, "");
+
+/**
+ * The Actual-output column. A passing equality check proves the output equalled the expected value.
+ * A failing test reports one actual value (the first failed assertion): it goes on the check whose
+ * expected value matches the runner's, else the first one; later checks never ran.
+ */
+export function actualsFor(
+  checks: readonly Check[],
+  result: { status: "passed" | "failed" | "not-run" | "waiting"; assertion?: { expected: string; actual: string }; message?: string },
+): Actual[] {
+  if (result.status === "waiting") return checks.map(() => ({ text: "–", state: "unknown" }));
+  if (result.status === "passed") {
+    return checks.map((c) =>
+      c.kind === "equal" ? { text: c.expected, state: "pass" } : c.kind === "throws" ? { text: c.expected.replace(/^throws/, "threw"), state: "pass" } : { text: "as expected", state: "pass" },
+    );
+  }
+  const reason = result.assertion?.actual ?? (result.message ?? "").split("\n").find((l) => l.trim())?.trim() ?? "failed";
+  if (result.status === "not-run") return checks.map((_, i) => (i === 0 ? { text: "did not run", state: "unknown" } : { text: "–", state: "unknown" }));
+  const want = result.assertion ? bare(result.assertion.expected) : null;
+  let at = want === null ? -1 : checks.findIndex((c) => bare(c.expected) === want);
+  if (at < 0) at = 0;
+  return checks.map((_, i) => (i === at ? { text: reason, state: "fail" } : i < at ? { text: "as expected", state: "pass" } : { text: "not reached", state: "unknown" }));
 }
