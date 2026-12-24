@@ -9,7 +9,7 @@
     "lib/router/layer.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug12-mxst66ko",
+  "runId": "eval-express-langgraph-bug12-my15nswp",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "coverage-target"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 2,
+    "calls": 1,
     "cachedCalls": 4,
-    "inputTokens": 3454,
-    "outputTokens": 202
+    "inputTokens": 1857,
+    "outputTokens": 66
   },
   "tests": [
     {
@@ -142,9 +142,9 @@
     {
       "testId": "t17",
       "name": "decode_param handles non-string value directly when called",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
     },
     {
       "testId": "t18",
@@ -176,35 +176,18 @@
       "testId": "t17",
       "name": "decode_param handles non-string value directly when called",
       "role": "repair-1",
-      "body": "var decodeParam = mod.__get__ ? mod.__get__('decode_param') : require('../../lib/router/layer'); var layer = new mod('/foo', {}, function(req, res, next) {}); var result = layer.match('/foo'); assert.strictEqual(result, true);",
+      "body": "var layer = new mod('/foo', {}, function(req, res, next) {}); var result = layer.match('/foo'); assert.strictEqual(result, true);",
       "buggy": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
       "fixed": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t17",
-      "name": "decode_param handles non-string value directly when called",
-      "role": "repair-2",
-      "body": "var decodeParam = mod.__get__ ? mod.__get__('decode_param') : require('rewire')('../../lib/router/layer').__get__('decode_param'); var result = decodeParam(123); assert.strictEqual(result, 123);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
+      "truth": "passes-on-buggy"
     }
   ],
   "summary": {
@@ -213,5 +196,5 @@
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T10:59:11.293Z"
+  "finishedAt": "2026-12-24T06:07:27.536Z"
 }

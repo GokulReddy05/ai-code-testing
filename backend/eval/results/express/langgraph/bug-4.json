@@ -9,7 +9,7 @@
     "lib/request.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug4-mxsqq8j2",
+  "runId": "eval-express-langgraph-bug4-my12pjr5",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -135,9 +135,9 @@
     {
       "testId": "t16",
       "name": "req.param checks route placeholders and body params",
-      "state": "dropped",
+      "state": "possible-bug",
       "repairs": 2,
-      "dropReason": "broken-test"
+      "dropReason": null
     },
     {
       "testId": "t17",
@@ -184,7 +184,7 @@
     {
       "testId": "t23",
       "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
-      "state": "active",
+      "state": "possible-bug",
       "repairs": 2,
       "dropReason": null
     },
@@ -316,23 +316,6 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t16",
-      "name": "req.param checks route placeholders and body params",
-      "role": "repair-2",
-      "body": "var request = require('supertest'); var app = pkg(); app.use(connect.bodyParser()); app.use('/user/:id', function(req, res){ res.end(req.param('id') + '-' + req.param('name', 'default')); }); await request(app).post('/user/10').send({name: 'tobi'}).expect(200, '10-tobi');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
       "testId": "t18",
       "name": "returns ips when trust proxy is enabled",
       "role": "original",
@@ -420,7 +403,7 @@
     {
       "testId": "t23",
       "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
-      "role": "repair-1",
+      "role": "repair-2",
       "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.status(500); res.send(String(req.fresh)); }); await request(app).get('/').expect(200, 'false');",
       "buggy": [
         "failed",
@@ -433,30 +416,13 @@
         "failed"
       ],
       "truth": "test-bug"
-    },
-    {
-      "testId": "t23",
-      "name": "returns false for fresh when response status is outside valid 2xx or 304 range",
-      "role": "repair-2",
-      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res) { res.status(500); res.send(String(req.fresh)); }); await request(app).get('/').expect(500, 'false');",
-      "buggy": [
-        "passed",
-        "passed",
-        "passed"
-      ],
-      "fixed": [
-        "passed",
-        "passed",
-        "passed"
-      ],
-      "truth": "passes-on-buggy"
     }
   ],
   "summary": {
     "revealed": false,
     "detected": false,
-    "falseAlarms": 0,
+    "falseAlarms": 2,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T08:47:51.567Z"
+  "finishedAt": "2026-12-24T04:47:11.536Z"
 }

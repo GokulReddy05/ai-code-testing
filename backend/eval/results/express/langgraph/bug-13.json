@@ -9,7 +9,7 @@
     "lib/router/index.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug13-mxst6dm1",
+  "runId": "eval-express-langgraph-bug13-my15tg0g",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "coverage-target"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 6,
-    "cachedCalls": 4,
-    "inputTokens": 30334,
-    "outputTokens": 2160
+    "calls": 5,
+    "cachedCalls": 6,
+    "inputTokens": 20586,
+    "outputTokens": 566
   },
   "tests": [
     {
@@ -156,9 +156,9 @@
     {
       "testId": "t19",
       "name": "handles absolute fqdn url parsing correctly",
-      "state": "active",
-      "repairs": 1,
-      "dropReason": null
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
     },
     {
       "testId": "t20",
@@ -338,18 +338,35 @@
       "testId": "t19",
       "name": "handles absolute fqdn url parsing correctly",
       "role": "repair-1",
-      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test').set('Host', 'http://127.0.0.1').expect(200, 'ok');",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://127.0.0.1/test').expect(404);",
       "buggy": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
       "fixed": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
-      "truth": "passes-on-buggy"
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t19",
+      "name": "handles absolute fqdn url parsing correctly",
+      "role": "repair-2",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('http://127.0.0.1/test').expect(200);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
     }
   ],
   "summary": {
@@ -358,5 +375,5 @@
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T11:06:52.010Z"
+  "finishedAt": "2026-12-24T06:15:56.390Z"
 }

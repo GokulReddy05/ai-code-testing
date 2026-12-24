@@ -9,7 +9,7 @@
     "lib/request.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug2-mxspy5lx",
+  "runId": "eval-express-langgraph-bug2-mxsx31y3",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 0,
-    "cachedCalls": 21,
-    "inputTokens": 0,
-    "outputTokens": 0
+    "calls": 15,
+    "cachedCalls": 5,
+    "inputTokens": 88626,
+    "outputTokens": 2220
   },
   "tests": [
     {
@@ -280,23 +280,6 @@
     {
       "testId": "t1",
       "name": "gets request header case-insensitively and supports referrer alias",
-      "role": "repair-1",
-      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res){ res.send({ type: req.get('CONTENT-TYPE'), referer: req.get('referer'), referrer: req.get('Referrer'), missing: req.get('Something') }); }); await request(app).get('/').set('Content-Type', 'text/plain').set('Referer', 'http://example.com').expect(200, { type: 'text/plain', referer: 'http://example.com', referrer: 'http://example.com', missing: '' });",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t1",
-      "name": "gets request header case-insensitively and supports referrer alias",
       "role": "repair-2",
       "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res){ res.send({ type: req.get('CONTENT-TYPE'), referer: req.get('referer'), referrer: req.get('Referrer'), missing: req.get('Something') }); }); await request(app).get('/').set('Content-Type', 'text/plain').set('Referer', 'http://example.com').expect(200, { type: 'text/plain', referer: 'http://example.com', referrer: 'http://example.com' });",
       "buggy": [
@@ -349,7 +332,7 @@
       "testId": "t2",
       "name": "accepts mime types using single string, array, or comma-delimited list",
       "role": "repair-2",
-      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res){ res.send({ a: req.accepts('html'), b: req.accepts(['html', 'json']), c: req.accepts('image/png') }); }); await request(app).get('/').set('Accept', 'text/*, application/json').expect(200, { a: 'html', b: 'json', c: undefined });",
+      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res){ res.send({ a: req.accepts('html'), b: req.accepts(['html', 'json']), c: req.accepts('image/png') }); }); await request(app).get('/').set('Accept', 'text/*, application/json').expect(200, { a: 'html', b: 'html', c: false });",
       "buggy": [
         "failed",
         "failed",
@@ -400,7 +383,7 @@
       "testId": "t8",
       "name": "handles missing range header and invalid types in req.is",
       "role": "repair-2",
-      "body": "var request = require('supertest');var app = pkg();app.get('/', function(req, res){res.json({range: req.range(100), isMissing: req.is('html')});});await request(app).get('/').expect(200, {range: null, isMissing: false});",
+      "body": "var request = require('supertest');var app = pkg();app.get('/', function(req, res){res.json({range: req.range(100),isMissing: req.is('html')});});await request(app).get('/').expect(200, {range: null, isMissing: false});",
       "buggy": [
         "failed",
         "failed",
@@ -502,7 +485,7 @@
       "testId": "t11",
       "name": "returns path and handles freshness checks for GET requests",
       "role": "repair-2",
-      "body": "var request = require('supertest');var app = pkg();app.get('/test', function(req, res){res.setHeader('ETag', '123');res.send({path: req.path,fresh: req.fresh,stale: req.stale});});await request(app).get('/test').set('If-None-Match', '123').expect(200, {\"path\": \"/test\", \"fresh\": true, \"stale\": false});",
+      "body": "var request = require('supertest');var app = pkg();app.get('/test', function(req, res){res.setHeader('ETag', '123');res.send(200, {path: req.path,fresh: req.fresh,stale: req.stale});});await request(app).get('/test').set('If-None-Match', '123').expect(200, {path: '/test',fresh: true,stale: false});",
       "buggy": [
         "failed",
         "failed",
@@ -553,6 +536,40 @@
       "testId": "t27",
       "name": "fresh returns true for GET requests with 2xx status code matching freshness",
       "role": "original",
+      "body": "var app = pkg(); app.get('/', function(req, res){ res.setHeader('ETag', '123'); res.send(req.fresh ? 'fresh' : 'stale'); }); var request = require('supertest'); await request(app).get('/').set('If-None-Match', '123').expect(200, 'fresh');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "fresh returns true for GET requests with 2xx status code matching freshness",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.get('/', function(req, res){ res.setHeader('ETag', '123'); res.send(req.fresh ? 'fresh' : 'stale'); }); var request = require('supertest'); await request(app).get('/').set('If-None-Match', '123').expect('fresh');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "fresh returns true for GET requests with 2xx status code matching freshness",
+      "role": "repair-2",
       "body": "var app = pkg(); app.get('/', function(req, res){ res.setHeader('ETag', '123'); res.send(req.fresh ? 'fresh' : 'stale'); }); var request = require('supertest'); await request(app).get('/').set('If-None-Match', '123').expect(200, 'fresh');",
       "buggy": [
         "failed",
@@ -624,5 +641,5 @@
     "falseAlarms": 5,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T08:28:18.049Z"
+  "finishedAt": "2026-12-24T04:40:26.940Z"
 }

@@ -9,22 +9,22 @@
     "lib/application.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug6-mxsr3rfx",
+  "runId": "eval-express-langgraph-bug6-my133fzz",
   "model": "gemini-3.5-flash-lite",
   "stop": {
-    "reason": "round-limit"
+    "reason": "plateau"
   },
   "rounds": 6,
   "coverage": {
-    "line": 93.55,
-    "branch": 83.33
+    "line": 94.19,
+    "branch": 74.24
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 29,
-    "cachedCalls": 5,
-    "inputTokens": 155830,
-    "outputTokens": 5620
+    "calls": 23,
+    "cachedCalls": 3,
+    "inputTokens": 135835,
+    "outputTokens": 4916
   },
   "tests": [
     {
@@ -71,199 +71,164 @@
     },
     {
       "testId": "t7",
-      "name": "returns mount path combined with parent path",
+      "name": "throws deprecation error when accessing app.router",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t8",
-      "name": "inherits parent settings and engines on mount",
+      "name": "handles unhandled error with default 500 response",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t9",
-      "name": "registers an engine with extension missing leading dot",
+      "name": "supports array of names in app.param",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t10",
-      "name": "accepts an array of names for app.param",
+      "name": "mounts an express app correctly via app.use and inherits settings/parent path",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t11",
-      "name": "handles unhandled error with default error handler in development mode",
+      "name": "handles render errors when view cannot be found",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
+      "testId": "t12",
+      "name": "app.all registers route handler for all HTTP methods",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
-      "testId": "t12",
-      "name": "throws deprecation error when accessing app.router",
-      "state": "active",
-      "repairs": 1,
-      "dropReason": null
-    },
-    {
       "testId": "t13",
-      "name": "enables view cache when NODE_ENV is production",
+      "name": "enables view cache when environment is production",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t14",
-      "name": "calls done callback in app.handle when provided and error occurs",
+      "name": "handles 404 for HEAD requests correctly",
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
     },
     {
       "testId": "t15",
-      "name": "handles HEAD request for 404 response without body",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t16",
-      "name": "applies all methods via app.all route registration",
+      "name": "registers template engine with extension corrected",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
+      "testId": "t16",
+      "name": "renders view successfully using cached view",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
+    },
+    {
       "testId": "t17",
-      "name": "renders view with callback when options are omitted",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
+      "name": "calls user provided done callback on error during handle",
+      "state": "active",
+      "repairs": 1,
+      "dropReason": null
     },
     {
       "testId": "t18",
-      "name": "starts http server and listens on port via app.listen",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
+      "name": "proxies route method to router correctly",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
     },
     {
       "testId": "t19",
-      "name": "handles unhandled error with custom err.status and production mode basic message",
+      "name": "respects err.status in default error handling",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t20",
-      "name": "destroys socket if headers are already sent when an unhandled error occurs",
+      "name": "handles HEAD request for unhandled errors by ending response without body",
       "state": "active",
-      "repairs": 1,
+      "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t21",
-      "name": "handles HEAD request for unhandled error response without body",
+      "name": "restores request and response prototypes when mounted app throws error",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t22",
-      "name": "supports _locals property in options when rendering views",
+      "name": "renders view successfully with callback as second argument",
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
     },
     {
       "testId": "t23",
-      "name": "caches view lookup when view cache is enabled",
-      "state": "active",
-      "repairs": 0,
-      "dropReason": null
-    },
-    {
-      "testId": "t24",
-      "name": "handles error thrown synchronously inside view render",
+      "name": "mixes in options._locals during view rendering",
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
     },
     {
-      "testId": "t25",
-      "name": "returns route instance when calling app.route",
+      "testId": "t24",
+      "name": "listens for connections and returns http.Server",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
+      "testId": "t25",
+      "name": "logs error to stderr in non-test environment when unhandled error occurs",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
+    },
+    {
       "testId": "t26",
-      "name": "logs unhandled error stack to console in non-test environment",
+      "name": "destroys socket when headers are already sent during unhandled error handling",
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
     },
     {
       "testId": "t27",
-      "name": "automatically prepends dot to extension in app.engine if missing",
-      "state": "active",
-      "repairs": 0,
-      "dropReason": null
+      "name": "catches errors thrown synchronously inside view.render during app.render",
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
     },
     {
       "testId": "t28",
-      "name": "fails view lookup and passes error to callback when view file does not exist",
+      "name": "handles 404 for unhandled routes with HEAD method correctly",
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
     },
     {
       "testId": "t29",
-      "name": "destroys socket if headers are sent when unhandled error occurs",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t30",
-      "name": "starts http server via app.listen with port and callback",
+      "name": "prepends dot to extension when registering engine without leading dot",
       "state": "active",
       "repairs": 0,
       "dropReason": null
-    },
-    {
-      "testId": "t31",
-      "name": "destroys socket if headers are sent when unhandled error occurs with done callback",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t32",
-      "name": "logs unhandled error when NODE_ENV is not test",
-      "state": "active",
-      "repairs": 0,
-      "dropReason": null
-    },
-    {
-      "testId": "t33",
-      "name": "restores req and res proto when mounted app handles request via app.use",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t34",
-      "name": "merges options._locals into render options",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
     }
   ],
   "labelled": [
@@ -285,10 +250,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t12",
-      "name": "throws deprecation error when accessing app.router",
-      "role": "original",
-      "body": "var app = pkg(); assert.throws(function () { return app.router; }, /app.router is deprecated/);",
+      "testId": "t6",
+      "name": "handles 404 for unhandled routes",
+      "role": "repair-1",
+      "body": "var request = require('supertest'); var app = pkg(); await request(app).get('/nonexistent').expect(404);",
       "buggy": [
         "failed",
         "failed",
@@ -302,10 +267,95 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t12",
-      "name": "throws deprecation error when accessing app.router",
+      "testId": "t6",
+      "name": "handles 404 for unhandled routes",
+      "role": "repair-2",
+      "body": "var request = require('supertest');\nvar app = pkg();\nawait request(app).get('/nonexistent').expect(404, 'Cannot GET /nonexistent\\n');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t11",
+      "name": "handles render errors when view cannot be found",
+      "role": "original",
+      "body": "var app = pkg(); app.render('nonexistent', function(err, html) { assert.notStrictEqual(err, null); assert.match(err.message, /Failed to lookup view/); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "handles 404 for HEAD requests correctly",
+      "role": "original",
+      "body": "var request = require('supertest'); var app = pkg(); await request(app).head('/not-found').expect(404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t14",
+      "name": "handles 404 for HEAD requests correctly",
       "role": "repair-1",
-      "body": "var app = pkg(); assert.throws(function () { return app.router; }, /'app.router' is deprecated!/);",
+      "body": "var request = require('supertest');\nvar app = pkg();\nawait request(app).head('/not-found').expect(404);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t16",
+      "name": "renders view successfully using cached view",
+      "role": "original",
+      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, callback){ callback(null, 'rendered view'); }); app.set('view engine', 'html'); app.enable('view cache'); app.render('nonexistent', function(err, html){ assert.strictEqual(html, 'rendered view'); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t16",
+      "name": "renders view successfully using cached view",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, callback){ callback(null, 'rendered view'); }); app.set('view engine', 'html'); app.enable('view cache'); app.render('nonexistent', function(err, html){ assert.strictEqual(err.message, 'Failed to lookup view \"nonexistent\" in views directory \"' + __dirname + '\"'); });",
       "buggy": [
         "passed",
         "passed",
@@ -319,61 +369,10 @@
       "truth": "passes-on-buggy"
     },
     {
-      "testId": "t14",
-      "name": "calls done callback in app.handle when provided and error occurs",
+      "testId": "t17",
+      "name": "calls user provided done callback on error during handle",
       "role": "original",
-      "body": "var app = pkg(); app.use(function(req, res, next) { next(new Error('boom')); }); var errCaught = null; await new Promise(function(resolve) { app.handle({ method: 'GET', originalUrl: '/' }, {}, function(err) { errCaught = err; resolve(); }); }); assert.strictEqual(errCaught.message, 'boom');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t14",
-      "name": "calls done callback in app.handle when provided and error occurs",
-      "role": "repair-1",
-      "body": "var app = pkg(); app.use(function(req, res, next) { next(new Error('boom')); }); var errCaught = null; app.lazyrouter(); await new Promise(function(resolve) { app.handle({ method: 'GET', originalUrl: '/' }, {}, function(err) { errCaught = err; resolve(); }); }); assert.strictEqual(errCaught.message, 'boom');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t15",
-      "name": "handles HEAD request for 404 response without body",
-      "role": "original",
-      "body": "var app = pkg(); var request = require('supertest'); var res = await request(app).head('/not-found'); assert.strictEqual(res.status, 404); assert.strictEqual(res.text, undefined);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t15",
-      "name": "handles HEAD request for 404 response without body",
-      "role": "repair-1",
-      "body": "var app = pkg(); var request = require('supertest'); var res = await request(app).head('/not-found'); assert.strictEqual(res.status, 404); assert.strictEqual(res.text, '');",
+      "body": "var app = pkg(); app.use(function(req, res, next){ next(new Error('custom error')); }); var called = false; app.handle({method: 'GET', originalUrl: '/'}, {statusCode: 200, setHeader: function(){}, end: function(){}}, function(err){ called = true; assert.strictEqual(err.message, 'custom error'); }); assert.strictEqual(called, true);",
       "buggy": [
         "failed",
         "failed",
@@ -388,94 +387,9 @@
     },
     {
       "testId": "t17",
-      "name": "renders view with callback when options are omitted",
-      "role": "original",
-      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered view'); }); app.set('views', '/tmp'); app.set('view engine', 'html'); var result = null; app.render('nonexistent', function(err, html) { result = html; }); assert.strictEqual(result, 'rendered view');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t17",
-      "name": "renders view with callback when options are omitted",
+      "name": "calls user provided done callback on error during handle",
       "role": "repair-1",
-      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered view'); }); app.set('views', __dirname); app.set('view engine', 'html'); var result = null; app.render('nonexistent', function(err, html) { result = html; }); assert.strictEqual(result, 'rendered view');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t18",
-      "name": "starts http server and listens on port via app.listen",
-      "role": "original",
-      "body": "var app = pkg(); var server = app.listen(0); var port = server.address().port; var request = require('supertest'); var res = await request('http://127.0.0.1:' + port).get('/'); assert.strictEqual(res.status, 404); server.close();",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t18",
-      "name": "starts http server and listens on port via app.listen",
-      "role": "repair-1",
-      "body": "var app = pkg(); var server = app.listen(0); var request = require('supertest'); var res = await request(server).get('/'); assert.strictEqual(res.status, 404); server.close();",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t20",
-      "name": "destroys socket if headers are already sent when an unhandled error occurs",
-      "role": "original",
-      "body": "var app = pkg(); app.set('env', 'test'); app.use(function(req, res, next) { res.send('headers sent'); next(new Error('boom')); }); var request = require('supertest'); await request(app).get('/').expect(500);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t20",
-      "name": "destroys socket if headers are already sent when an unhandled error occurs",
-      "role": "repair-1",
-      "body": "var app = pkg(); app.set('env', 'test'); app.use(function(req, res, next) { res.send('headers sent'); next(new Error('boom')); }); var request = require('supertest'); await request(app).get('/').expect(200);",
+      "body": "var app = pkg(); app.use(function(req, res, next){ next(new Error('custom error')); }); var called = false; app.handle({method: 'GET', originalUrl: '/', url: '/'}, {statusCode: 200, setHeader: function(){}, end: function(){}}, function(err){ called = true; assert.strictEqual(err.message, 'custom error'); }); assert.strictEqual(called, true);",
       "buggy": [
         "passed",
         "passed",
@@ -490,9 +404,9 @@
     },
     {
       "testId": "t22",
-      "name": "supports _locals property in options when rendering views",
+      "name": "renders view successfully with callback as second argument",
       "role": "original",
-      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, fn) { fn(null, options.title); }); app.render('nonexistent', { _locals: { title: 'hello' } }, function(err, html) { assert.strictEqual(html, 'hello'); });",
+      "body": "var app = pkg();\napp.set('views', __dirname);\nvar called = false;\napp.render('nonexistent', function(err, html) {\n  called = true;\n});\nassert.strictEqual(called, true);",
       "buggy": [
         "failed",
         "failed",
@@ -506,27 +420,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t24",
-      "name": "handles error thrown synchronously inside view render",
-      "role": "original",
-      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, fn) { throw new Error('sync render error'); }); app.render('test.html', {}, function(err, html) { assert.strictEqual(err.message, 'sync render error'); });",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t24",
-      "name": "handles error thrown synchronously inside view render",
+      "testId": "t22",
+      "name": "renders view successfully with callback as second argument",
       "role": "repair-1",
-      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, fn) { throw new Error('sync render error'); }); app.render('index.html', {}, function(err, html) { assert.strictEqual(err.message, 'sync render error'); });",
+      "body": "var app = pkg();\napp.set('views', __dirname);\nvar called = false;\napp.render('nonexistent', function(err, html) {\n  called = true;\n  assert.ok(err);\n});\nassert.strictEqual(called, true);",
       "buggy": [
         "failed",
         "failed",
@@ -540,27 +437,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t24",
-      "name": "handles error thrown synchronously inside view render",
-      "role": "repair-2",
-      "body": "var app = pkg(); app.set('views', __dirname); app.engine('html', function(path, options, fn) { throw new Error('sync render error'); }); app.render('index', {}, function(err, html) { assert.strictEqual(err.message, 'sync render error'); });",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t26",
-      "name": "logs unhandled error stack to console in non-test environment",
+      "testId": "t23",
+      "name": "mixes in options._locals during view rendering",
       "role": "original",
-      "body": "var app = pkg(); app.set('env', 'development'); var origError = console.error; var logged = []; console.error = function(msg) { logged.push(msg); }; try { app.handle({ method: 'GET', originalUrl: '/', socket: { destroy: function() {} } }, { statusCode: 200, setHeader: function() {}, end: function() {}, headersSent: false }, function() { throw new Error('boom'); }); } finally { console.error = origError; } assert.strictEqual(logged.length > 0, true);",
+      "body": "var app = pkg();\napp.set('views', __dirname);\nvar called = false;\napp.render('nonexistent', { _locals: { foo: 'bar' } }, function(err, html) {\n  called = true;\n});\nassert.strictEqual(called, true);",
       "buggy": [
         "failed",
         "failed",
@@ -574,10 +454,44 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t26",
-      "name": "logs unhandled error stack to console in non-test environment",
+      "testId": "t23",
+      "name": "mixes in options._locals during view rendering",
       "role": "repair-1",
-      "body": "var app = pkg(); app.set('env', 'development'); var origError = console.error; var logged = []; console.error = function(msg) { logged.push(msg); }; try { app.handle({ method: 'GET', originalUrl: '/', socket: { destroy: function() {} } }, { statusCode: 200, setHeader: function() {}, end: function() {}, headersSent: false }, function() { throw new Error('boom'); }); } finally { console.error = origError; } assert.strictEqual(logged.length, 0);",
+      "body": "var app = pkg();\napp.set('views', __dirname);\nvar foo;\napp.render('nonexistent', { _locals: { foo: 'bar' } }, function(err, html) {\n  foo = err.view.locals.foo;\n});\nassert.strictEqual(foo, 'bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t23",
+      "name": "mixes in options._locals during view rendering",
+      "role": "repair-2",
+      "body": "var app = pkg();\napp.set('views', __dirname);\nvar foo;\napp.render('nonexistent', { _locals: { foo: 'bar' } }, function(err, html) {\n  foo = err.locals.foo;\n});\nassert.strictEqual(foo, 'bar');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t25",
+      "name": "logs error to stderr in non-test environment when unhandled error occurs",
+      "role": "original",
+      "body": "var app = pkg();\nvar oldEnv = process.env.NODE_ENV;\nprocess.env.NODE_ENV = 'development';\nvar originalError = console.error;\nvar logged = false;\nconsole.error = function() { logged = true; };\ntry {\n  app.use(function(req, res, next) {\n    next(new Error('boom'));\n  });\n  var req = { method: 'GET', originalUrl: '/', socket: { destroy: function() {} } };\n  var res = { statusCode: 200, setHeader: function() {}, end: function() {} };\n  app.handle(req, res);\n  assert.strictEqual(logged, true);\n} finally {\n  console.error = originalError;\n  process.env.NODE_ENV = oldEnv;\n}",
       "buggy": [
         "failed",
         "failed",
@@ -592,9 +506,77 @@
     },
     {
       "testId": "t26",
-      "name": "logs unhandled error stack to console in non-test environment",
+      "name": "destroys socket when headers are already sent during unhandled error handling",
+      "role": "original",
+      "body": "var app = pkg();\nvar destroyed = false;\napp.use(function(req, res, next) {\n  next(new Error('boom'));\n});\nvar req = { method: 'GET', originalUrl: '/', socket: { destroy: function() { destroyed = true; } } };\nvar res = { statusCode: 200, headersSent: true, setHeader: function() {}, end: function() {} };\napp.handle(req, res);\nassert.strictEqual(destroyed, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t26",
+      "name": "destroys socket when headers are already sent during unhandled error handling",
+      "role": "repair-1",
+      "body": "var app = pkg();\nvar destroyed = false;\napp.use(function(req, res, next) {\n  next(new Error('boom'));\n});\nvar req = { method: 'GET', originalUrl: '/', socket: { destroy: function() { destroyed = true; } } };\nvar res = { statusCode: 200, headersSent: true, setHeader: function() {}, end: function() {} };\napp.handle(req, res, function() {});\nassert.strictEqual(destroyed, true);",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "catches errors thrown synchronously inside view.render during app.render",
+      "role": "original",
+      "body": "var app = pkg();\napp.set('views', __dirname);\napp.set('view engine', 'html');\napp.engine('html', function(path, options, fn) {\n  throw new Error('sync render error');\n});\napp.render('test', function(err, html) {\n  assert.notStrictEqual(err, null);\n  assert.strictEqual(err.message, 'sync render error');\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "catches errors thrown synchronously inside view.render during app.render",
+      "role": "repair-1",
+      "body": "var app = pkg();\napp.set('views', __dirname);\napp.set('view engine', 'html');\napp.engine('html', function(path, options, fn) {\n  throw new Error('sync render error');\n});\napp.render('test', function(err, html) {\n  assert.notStrictEqual(err, undefined);\n  assert.strictEqual(err.message, 'sync render error');\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "catches errors thrown synchronously inside view.render during app.render",
       "role": "repair-2",
-      "body": "var app = pkg(); app.set('env', 'development'); var origError = console.error; var logged = []; console.error = function(msg) { logged.push(msg); }; try { app.handle({ method: 'GET', originalUrl: '/', socket: { destroy: function() {} } }, { statusCode: 200, setHeader: function() {}, end: function() {}, headersSent: false }, function() { throw new Error('boom'); }); } finally { console.error = origError; } assert.strictEqual(logged.length, 1);",
+      "body": "var app = pkg();\napp.set('views', __dirname);\napp.set('view engine', 'html');\napp.engine('html', function(path, options, fn) {\n  throw new Error('sync render error');\n});\napp.render('test', function(err, html) {\n  assert.notStrictEqual(err, null);\n  assert.strictEqual(err.message, 'sync render error');\n});",
       "buggy": [
         "failed",
         "failed",
@@ -609,9 +591,9 @@
     },
     {
       "testId": "t28",
-      "name": "fails view lookup and passes error to callback when view file does not exist",
+      "name": "handles 404 for unhandled routes with HEAD method correctly",
       "role": "original",
-      "body": "var app = pkg(); app.render('nonexistent-view-xyz', function(err, html) { assert.strictEqual(err instanceof Error, true); assert.strictEqual(html, undefined); });",
+      "body": "var app = pkg(); var request = require('supertest'); await request(app).head('/not-found').expect(404).expect(res => { assert.strictEqual(res.text, undefined); });",
       "buggy": [
         "failed",
         "failed",
@@ -626,9 +608,9 @@
     },
     {
       "testId": "t28",
-      "name": "fails view lookup and passes error to callback when view file does not exist",
+      "name": "handles 404 for unhandled routes with HEAD method correctly",
       "role": "repair-1",
-      "body": "var app = pkg();\napp.render('nonexistent-view-xyz', function(err, html) {\n  assert.strictEqual(err instanceof Error, true);\n  assert.strictEqual(html, undefined);\n});",
+      "body": "var app = pkg(); var request = require('supertest'); await request(app).head('/not-found').expect(404).expect(res => { assert.strictEqual(res.text, ''); });",
       "buggy": [
         "failed",
         "failed",
@@ -642,146 +624,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t29",
-      "name": "destroys socket if headers are sent when unhandled error occurs",
-      "role": "original",
-      "body": "var app = pkg(); app.set('env', 'development'); var destroyed = false; var req = { method: 'GET', originalUrl: '/', socket: { destroy: function() { destroyed = true; } } }; var res = { statusCode: 200, headersSent: true, setHeader: function() {}, end: function() {} }; app.handle(req, res, function() { throw new Error('fail'); }); assert.strictEqual(destroyed, true);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t29",
-      "name": "destroys socket if headers are sent when unhandled error occurs",
-      "role": "repair-1",
-      "body": "var app = pkg(); app.set('env', 'development'); var destroyed = false; var req = { method: 'GET', originalUrl: '/', socket: { destroy: function() { destroyed = true; } } }; var res = { statusCode: 200, headersSent: true, setHeader: function() {}, end: function() {} }; app.handle(req, res, function() {}); assert.strictEqual(destroyed, true);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t31",
-      "name": "destroys socket if headers are sent when unhandled error occurs with done callback",
-      "role": "original",
-      "body": "var app = pkg();\napp.use(function(req, res, next) {\n  res.setHeader('X-Test', 'true');\n  res.writeHead(200);\n  next(new Error('boom'));\n});\nvar request = require('supertest');\nvar server = app.listen();\nawait request(server).get('/').expect(200);\nserver.close();",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t31",
-      "name": "destroys socket if headers are sent when unhandled error occurs with done callback",
-      "role": "repair-1",
-      "body": "var app = pkg();\napp.use(function(req, res, next) {\n  res.setHeader('X-Test', 'true');\n  res.writeHead(200);\n  next(new Error('boom'));\n});\nvar request = require('supertest');\nvar server = app.listen();\nawait request(server).get('/').expect(500);\nserver.close();",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t33",
-      "name": "restores req and res proto when mounted app handles request via app.use",
-      "role": "original",
-      "body": "var parent = pkg();\nvar child = pkg();\nvar capturedReqProto;\nvar capturedResProto;\nchild.use(function(req, res, next) {\n  capturedReqProto = req.__proto__;\n  capturedResProto = res.__proto__;\n  next();\n});\nchild.get('/', function(req, res) {\n  res.send('ok');\n});\nparent.use('/sub', child);\nvar request = require('supertest');\nvar server = parent.listen();\nawait request(server).get('/sub/').expect(200);\nserver.close();\nassert.strictEqual(capturedReqProto, child.request.__proto__);\nassert.strictEqual(capturedResProto, child.response.__proto__);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t33",
-      "name": "restores req and res proto when mounted app handles request via app.use",
-      "role": "repair-1",
-      "body": "var parent = pkg();\nvar child = pkg();\nvar capturedReqProto;\nvar capturedResProto;\nchild.use(function(req, res, next) {\n  capturedReqProto = req.__proto__;\n  capturedResProto = res.__proto__;\n  next();\n});\nchild.get('/', function(req, res) {\n  res.send('ok');\n});\nparent.use('/sub', child);\nvar request = require('supertest');\nvar server = parent.listen();\nawait request(server).get('/sub/').expect(200);\nserver.close();\nassert.strictEqual(capturedReqProto, parent.request.__proto__);\nassert.strictEqual(capturedResProto, parent.response.__proto__);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t33",
-      "name": "restores req and res proto when mounted app handles request via app.use",
+      "testId": "t28",
+      "name": "handles 404 for unhandled routes with HEAD method correctly",
       "role": "repair-2",
-      "body": "var parent = pkg();\nvar child = pkg();\nvar capturedReqProto;\nvar capturedResProto;\nchild.use(function(req, res, next) {\n  capturedReqProto = req.__proto__;\n  capturedResProto = res.__proto__;\n  next();\n});\nchild.get('/', function(req, res) {\n  res.send('ok');\n});\nparent.use('/sub', child);\nvar request = require('supertest');\nvar server = parent.listen();\nawait request(server).get('/sub/').expect(200);\nserver.close();\nassert.strictEqual(capturedReqProto, child.request.__proto__);\nassert.strictEqual(capturedResProto, child.response.__proto__);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t34",
-      "name": "merges options._locals into render options",
-      "role": "original",
-      "body": "var app = pkg();\napp.set('views', __dirname);\napp.engine('ejs', require('ejs').renderFile);\nvar renderedOptions;\napp.engine('custom', function(path, options, fn) {\n  renderedOptions = options;\n  fn(null, 'ok');\n});\napp.render('test', { _locals: { foo: 'bar' } }, function(err, html) {});\nassert.strictEqual(renderedOptions.foo, 'bar');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t34",
-      "name": "merges options._locals into render options",
-      "role": "repair-1",
-      "body": "var app = pkg();\napp.set('views', __dirname);\napp.engine('custom', function(path, options, fn) {\n  renderedOptions = options;\n  fn(null, 'ok');\n});\napp.set('view engine', 'custom');\nvar renderedOptions;\napp.render('test', { _locals: { foo: 'bar' } }, function(err, html) {});\nassert.strictEqual(renderedOptions.foo, 'bar');",
+      "body": "var app = pkg(); var request = require('supertest'); await request(app).head('/not-found').expect(404);",
       "buggy": [
         "failed",
         "failed",
@@ -801,5 +647,5 @@
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T09:05:04.873Z"
+  "finishedAt": "2026-12-24T05:03:11.420Z"
 }

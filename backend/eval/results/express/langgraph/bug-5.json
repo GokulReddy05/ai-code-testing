@@ -9,7 +9,7 @@
     "lib/utils.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug5-mxsqwly3",
+  "runId": "eval-express-langgraph-bug5-my12y7y0",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "coverage-target"
@@ -22,9 +22,9 @@
   "intentCoverage": 100,
   "usage": {
     "calls": 2,
-    "cachedCalls": 4,
-    "inputTokens": 5139,
-    "outputTokens": 175
+    "cachedCalls": 3,
+    "inputTokens": 5294,
+    "outputTokens": 162
   },
   "tests": [
     {
@@ -128,8 +128,8 @@
     {
       "testId": "t15",
       "name": "compileQueryParser extended parses with qs allowPrototypes",
-      "state": "possible-bug",
-      "repairs": 2,
+      "state": "active",
+      "repairs": 1,
       "dropReason": null
     }
   ],
@@ -184,13 +184,30 @@
         "failed"
       ],
       "truth": "test-bug"
+    },
+    {
+      "testId": "t15",
+      "name": "compileQueryParser extended parses with qs allowPrototypes",
+      "role": "repair-1",
+      "body": "var fn = mod.compileQueryParser('extended'); var query = fn('toString=foo'); assert.strictEqual(typeof query.toString, 'string');",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
     }
   ],
   "summary": {
     "revealed": false,
     "detected": false,
-    "falseAlarms": 1,
+    "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T08:53:25.286Z"
+  "finishedAt": "2026-12-24T04:51:15.240Z"
 }

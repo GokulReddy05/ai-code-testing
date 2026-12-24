@@ -9,7 +9,7 @@
     "lib/response.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug11-mxssv5c9",
+  "runId": "eval-express-langgraph-bug11-my157hzy",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 3,
-    "cachedCalls": 0,
-    "inputTokens": 30094,
-    "outputTokens": 1011
+    "calls": 10,
+    "cachedCalls": 7,
+    "inputTokens": 78018,
+    "outputTokens": 1574
   },
   "tests": [
     {
@@ -226,8 +226,8 @@
     {
       "testId": "t29",
       "name": "json supports deprecated res.json(body, status) signature with deprecation",
-      "state": "possible-bug",
-      "repairs": 2,
+      "state": "active",
+      "repairs": 1,
       "dropReason": null
     },
     {
@@ -325,7 +325,7 @@
       "testId": "t8",
       "name": "sends jsonp response with callback support",
       "role": "repair-2",
-      "body": "var request = require('supertest'); var app = pkg(); app.use(function(req, res){ res.jsonp({ user: 'tj' }); }); await request(app).get('/?callback=cb').expect(200, 'typeof cb === \\'function\\' && cb({\\\"user\\\":\\\"tj\\\"});');",
+      "body": "var request = require('supertest'); var app = pkg(); app.use(function(req, res){ res.jsonp({ user: 'tj' }); }); await request(app).get('/?callback=cb').expect(200, 'typeof cb === \\'function\\' && cb({\"user\":\"tj\"});');",
       "buggy": [
         "failed",
         "failed",
@@ -359,7 +359,7 @@
       "testId": "t13",
       "name": "transfers file using res.sendfile and invokes callback",
       "role": "repair-1",
-      "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'user.html');\nfs.writeFileSync(filePath, '<p>hello</p>');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.sendfile(filePath, function(err){\n    assert.ifError(err);\n  });\n});\nawait request(app).get('/').expect(200, '<p>hello</p>');\nfs.unlinkSync(filePath);",
+      "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'user.html');\nfs.writeFileSync(filePath, '<p>hello</p>');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.sendfile(filePath, function(err){\n    assert.strictEqual(err, null);\n  });\n});\nawait request(app).get('/').expect(200, '<p>hello</p>');\nfs.unlinkSync(filePath);",
       "buggy": [
         "failed",
         "failed",
@@ -376,7 +376,7 @@
       "testId": "t13",
       "name": "transfers file using res.sendfile and invokes callback",
       "role": "repair-2",
-      "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'user.html');\nfs.writeFileSync(filePath, '<p>hello</p>');\nvar app = pkg();\nvar called = false;\napp.get('/', function(req, res){\n  res.sendfile(filePath, function(err){\n    called = true;\n    assert.ifError(err);\n  });\n});\nawait request(app).get('/').expect(200, '<p>hello</p>');\nassert(called);\nfs.unlinkSync(filePath);",
+      "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'user.html');\nfs.writeFileSync(filePath, '<p>hello</p>');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.sendfile(filePath, function(err){\n    assert.strictEqual(err, undefined);\n  });\n});\nawait request(app).get('/').expect(200, '<p>hello</p>');\nfs.unlinkSync(filePath);",
       "buggy": [
         "failed",
         "failed",
@@ -410,23 +410,6 @@
       "testId": "t14",
       "name": "transfers file as download attachment and invokes callback",
       "role": "repair-1",
-      "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'download.txt');\nfs.writeFileSync(filePath, 'download content');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.download(filePath, 'custom.txt', function(err){\n    assert.strictEqual(err, null);\n  });\n});\nawait request(app).get('/').expect(200, 'download content').expect('Content-Disposition', 'attachment; filename=\"custom.txt\"');\nfs.unlinkSync(filePath);",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t14",
-      "name": "transfers file as download attachment and invokes callback",
-      "role": "repair-2",
       "body": "var request = require('supertest');\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'fixtures', 'download.txt');\nfs.writeFileSync(filePath, 'download content');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.download(filePath, 'custom.txt', function(err){\n    assert.ifError(err);\n  });\n});\nawait request(app).get('/').expect(200, 'download content').expect('Content-Disposition', 'attachment; filename=\"custom.txt\"');\nfs.unlinkSync(filePath);",
       "buggy": [
         "failed",
@@ -445,23 +428,6 @@
       "name": "renders view with options and callback",
       "role": "original",
       "body": "var request = require('supertest');\nvar path = require('path');\nvar app = pkg();\napp.set('views', path.join(__dirname, 'fixtures'));\napp.engine('.html', function(path, options, fn){\n  fn(null, options.user + ': ' + options._locals.title);\n});\napp.locals.title = 'App';\napp.get('/', function(req, res){\n  res.render('index.html', { user: 'tj' }, function(err, str){\n    assert.strictEqual(err, null);\n    res.send(str);\n  });\n});\nawait request(app).get('/').expect(200, 'tj: App');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t15",
-      "name": "renders view with options and callback",
-      "role": "repair-1",
-      "body": "var request = require('supertest');\nvar path = require('path');\nvar app = pkg();\napp.set('views', path.join(__dirname, 'fixtures'));\napp.engine('.html', function(path, options, fn){\n  fn(null, options.user + ': ' + options._locals.title);\n});\napp.locals.title = 'App';\napp.get('/', function(req, res){\n  res.render('index.html', { user: 'tj' }, function(err, str){\n    assert.ifError(err);\n    res.send(str);\n  });\n});\nawait request(app).get('/').expect(200, 'tj: App');",
       "buggy": [
         "failed",
         "failed",
@@ -495,7 +461,7 @@
       "testId": "t16",
       "name": "supports legacy res.json(body, status) signature",
       "role": "repair-1",
-      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.json({ error: 'not found' }, 404);\n});\nawait request(app).get('/').expect(404, { error: 'not found' });",
+      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.json({ error: 'not found' }, 404);\n});\nawait request(app).get('/').expect(404, {'error':'not found'});",
       "buggy": [
         "passed",
         "passed",
@@ -529,42 +495,25 @@
       "testId": "t29",
       "name": "json supports deprecated res.json(body, status) signature with deprecation",
       "role": "repair-1",
-      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.json(201, { foo: 'bar' });\n});\nawait request(app).get('/').expect(201, '{\"foo\":\"bar\"}');",
+      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.json({ foo: 'bar' }, 201);\n});\nawait request(app).get('/').expect(201, '{\\n  \"foo\": \"bar\"\\n}');",
       "buggy": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
       "fixed": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t29",
-      "name": "json supports deprecated res.json(body, status) signature with deprecation",
-      "role": "repair-2",
-      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.json({ foo: 'bar' }, 201);\n});\nawait request(app).get('/').expect(201, '{\"foo\":\"bar\"}');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
+      "truth": "passes-on-buggy"
     }
   ],
   "summary": {
     "revealed": false,
     "detected": false,
-    "falseAlarms": 3,
+    "falseAlarms": 2,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T10:55:19.488Z"
+  "finishedAt": "2026-12-24T06:03:04.298Z"
 }

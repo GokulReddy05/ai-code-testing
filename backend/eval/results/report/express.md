@@ -1,6 +1,6 @@
 # Results: BugsJS express
 
-Generated 2026-12-18T11:16:53.369Z from backend/eval/results/express/.
+Generated 2026-12-24T06:34:18.004Z from backend/eval/results/express/.
 
 ## Results per tool
 
@@ -8,12 +8,12 @@ RQ1 = coverage, RQ2 = bugs revealed (a test fails on the buggy code and passes o
 
 | Tool | Bugs | Line cov. (RQ1) | Branch cov. (RQ1) | Revealed (RQ2) | **Reported** (RQ2) | False reports | Hidden (RQ3) | Requests/bug (RQ4) | Input tokens/bug (RQ4) | Stop reasons |
 |---|---|---|---|---|---|---|---|---|---|---|
-| langgraph | 13 | 93.8% [89.9, 97.0] | 81.4% [75.4, 86.5] | 0 | **0** | 19 | 0 of 0 | 16.8 | ~126k | round-limit 9, coverage-target 4 |
+| langgraph | 13 | 93.2% [89.4, 96.5] | 79.5% [73.7, 84.9] | 0 | **0** | 21 | 0 of 0 | 16.5 | ~104k | round-limit 8, coverage-target 3, plateau 2 |
 | testpilot | 13 | 66.9% [61.4, 72.2] | 48.1% [41.4, 56.3] | 1 | **0** | 0 | 0 of 1 | 51.8 | ~24k | finished 9, budget 4 |
 
 Coverage: mean over bugs, with a 95% bootstrap CI. Requests/bug counts every AI answer a run used, cached or not, the same way for both tools. Input tokens/bug is an estimate: the mean size of the requests that were sent live, times requests/bug. TestPilot never reports bugs (it deletes failing tests), so it cannot have false reports.
 
-**LangGraph vs TestPilot on 13 paired bugs:** line coverage 13 of 13 bugs higher with LangGraph; mean difference 26.9 points [23.2, 30.5] (line), 33.3 points [27.5, 38.4] (branch).
+**LangGraph vs TestPilot on 13 paired bugs:** line coverage 13 of 13 bugs higher with LangGraph; mean difference 26.3 points [22.7, 30.1] (line), 31.4 points [26.3, 35.8] (branch).
 
 **McNemar (bugs revealed, 13 paired bugs):** only LangGraph 0, only TestPilot 1, p = 1.000.
 
@@ -21,19 +21,19 @@ Coverage: mean over bugs, with a 95% bootstrap CI. Requests/bug counts every AI 
 
 | Bug | Tool | Target | Revealed | Reported | False reports | Hidden | Coverage | Requests | Stop |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | langgraph | `lib/router/index.js` | no | no | 3 | 0 | 92.73% / 81.06% | 23 | round-limit |
+| 1 | langgraph | `lib/router/index.js` | no | no | 2 | 0 | 92.73% / 81.06% | 23 | round-limit |
 | 2 | langgraph | `lib/request.js` | no | no | 5 | 0 | 100% / 84.52% | 21 | round-limit |
 | 3 | langgraph | `lib/response.js` | no | no | 1 | 0 | 80.62% / 60% | 19 | round-limit |
-| 4 | langgraph | `lib/request.js` | no | no | 0 | 0 | 98.23% / 82.05% | 12 | round-limit |
-| 5 | langgraph | `lib/utils.js` | no | no | 1 | 0 | 98.77% / 90.91% | 6 | coverage-target |
-| 6 | langgraph | `lib/application.js` | no | no | 0 | 0 | 93.55% / 83.33% | 34 | round-limit |
-| 7 | langgraph | `lib/response.js` | no | no | 1 | 0 | 80.65% / 62.5% | 9 | round-limit |
-| 8 | langgraph | `lib/application.js` | no | no | 3 | 0 | 98.25% / 90.16% | 19 | coverage-target |
-| 9 | langgraph | `lib/application.js` | no | no | 0 | 0 | 97.4% / 87.27% | 27 | round-limit |
-| 10 | langgraph | `lib/router/index.js` | no | no | 2 | 0 | 95.51% / 84.06% | 15 | round-limit |
-| 11 | langgraph | `lib/response.js` | no | no | 3 | 0 | 85.54% / 69.36% | 18 | round-limit |
-| 12 | langgraph | `lib/router/layer.js` | no | no | 0 | 0 | 100% / 92.86% | 6 | coverage-target |
-| 13 | langgraph | `lib/router/index.js` | no | no | 0 | 0 | 97.66% / 90.74% | 10 | coverage-target |
+| 4 | langgraph | `lib/request.js` | no | no | 2 | 0 | 98.23% / 82.05% | 12 | round-limit |
+| 5 | langgraph | `lib/utils.js` | no | no | 0 | 0 | 98.77% / 90.91% | 5 | coverage-target |
+| 6 | langgraph | `lib/application.js` | no | no | 0 | 0 | 94.19% / 74.24% | 26 | plateau |
+| 7 | langgraph | `lib/response.js` | no | no | 1 | 0 | 81.61% / 63.54% | 9 | round-limit |
+| 8 | langgraph | `lib/application.js` | no | no | 3 | 0 | 95.91% / 85.25% | 20 | plateau |
+| 9 | langgraph | `lib/application.js` | no | no | 0 | 0 | 97.4% / 80% | 23 | round-limit |
+| 10 | langgraph | `lib/router/index.js` | no | no | 5 | 0 | 88.57% / 78.99% | 24 | round-limit |
+| 11 | langgraph | `lib/response.js` | no | no | 2 | 0 | 85.54% / 69.36% | 17 | round-limit |
+| 12 | langgraph | `lib/router/layer.js` | no | no | 0 | 0 | 100% / 92.86% | 5 | coverage-target |
+| 13 | langgraph | `lib/router/index.js` | no | no | 0 | 0 | 97.66% / 90.74% | 11 | coverage-target |
 | 1 | testpilot | `lib/router/index.js` | no | no | 0 | 0 | 62.73% / 41.67% | 58 | finished |
 | 2 | testpilot | `lib/request.js` | no | no | 0 | 0 | 63.48% / 40.48% | 48 | finished |
 | 3 | testpilot | `lib/response.js` | yes | no | 0 | 0 | 47.69% / 30.73% | 58 | finished |

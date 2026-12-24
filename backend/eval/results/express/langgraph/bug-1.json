@@ -9,7 +9,7 @@
     "lib/router/index.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug1-mxspnlsq",
+  "runId": "eval-express-langgraph-bug1-mxswsv4q",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 0,
-    "cachedCalls": 23,
-    "inputTokens": 0,
-    "outputTokens": 0
+    "calls": 15,
+    "cachedCalls": 8,
+    "inputTokens": 80682,
+    "outputTokens": 2786
   },
   "tests": [
     {
@@ -80,7 +80,7 @@
       "testId": "t8",
       "name": "responds to OPTIONS request automatically when no explicit handler exists",
       "state": "active",
-      "repairs": 1,
+      "repairs": 2,
       "dropReason": null
     },
     {
@@ -184,8 +184,8 @@
     {
       "testId": "t23",
       "name": "throws TypeError when router use receives non-function in use arguments list",
-      "state": "possible-bug",
-      "repairs": 2,
+      "state": "active",
+      "repairs": 1,
       "dropReason": null
     },
     {
@@ -274,7 +274,7 @@
       "testId": "t7",
       "name": "handles FQDN url correctly in router",
       "role": "repair-1",
-      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test').expect(200, 'ok');",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/test', function(req, res) { res.send('ok'); }); var app = pkg(); app.use(router); await request(app).get('/test').set('Host', 'example.com').expect(200, 'ok');",
       "buggy": [
         "passed",
         "passed",
@@ -308,6 +308,23 @@
       "testId": "t8",
       "name": "responds to OPTIONS request automatically when no explicit handler exists",
       "role": "repair-1",
+      "body": "var request = require('supertest'); var router = mod(); router.get('/user', function(req, res) { res.send(); }); var app = pkg(); app.use(router); await request(app).options('/user').expect(200, '');",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t8",
+      "name": "responds to OPTIONS request automatically when no explicit handler exists",
+      "role": "repair-2",
       "body": "var request = require('supertest'); var router = mod(); router.get('/user', function(req, res) { res.send(); }); var app = pkg(); app.use(router); await request(app).options('/user').expect(200, 'GET');",
       "buggy": [
         "passed",
@@ -342,7 +359,7 @@
       "testId": "t10",
       "name": "processes params correctly with parameter modifier functions",
       "role": "repair-1",
-      "body": "var request = require('supertest'); var router = mod(); router.param(function(name, fn) { return function(req, res, next, val) { req.processedId = val * 2; next(); }; }); router.param('id', function(req, res, next, id){ next(); }); router.get('/item/:id', function(req, res) { res.send(String(req.processedId)); }); var app = pkg(); app.use(router); await request(app).get('/item/21').expect(200, '42');",
+      "body": "var request = require('supertest'); var router = mod(); router.param(function(name, fn) { return function(req, res, next, val) { req.processedId = val * 2; next(); }; }); router.param('id', function(req, res, next, val) {}); router.get('/item/:id', function(req, res) { res.send(String(req.processedId)); }); var app = pkg(); app.use(router); await request(app).get('/item/21').expect(200, '42');",
       "buggy": [
         "passed",
         "passed",
@@ -360,40 +377,6 @@
       "name": "merges parameters with parent params correctly when numeric indices exist",
       "role": "original",
       "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {\"0\":\"foo\",\"1\":\"foo\"});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t14",
-      "name": "merges parameters with parent params correctly when numeric indices exist",
-      "role": "repair-1",
-      "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {\"0\":\"parent\",\"1\":\"foo\"});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t14",
-      "name": "merges parameters with parent params correctly when numeric indices exist",
-      "role": "repair-2",
-      "body": "var router = mod({ mergeParams: true }); router.route('/:0').get(function(req, res){ res.json(req.params); }); var app = pkg(); app.use('/parent/:0', router); var request = require('supertest'); await request(app).get('/parent/foo').expect(200, {'0':'parent','2':'foo'});",
       "buggy": [
         "failed",
         "failed",
@@ -458,23 +441,6 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t19",
-      "name": "merges parent params when parent is null or non-object",
-      "role": "repair-2",
-      "body": "var mergeParams = mod.route ? require('../lib/router/index').mergeParams : null; var res1 = mergeParams({a: '1'}, null); assert.deepStrictEqual(res1, {a: '1'}); var res2 = mergeParams({a: '1'}, undefined); assert.deepStrictEqual(res2, {a: '1'});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
       "testId": "t20",
       "name": "handles numeric gaps in param merging correctly",
       "role": "original",
@@ -495,7 +461,7 @@
       "testId": "t20",
       "name": "handles numeric gaps in param merging correctly",
       "role": "repair-1",
-      "body": "var mergeParams = mod.__get__ ? mod.__get__('mergeParams') : require('../lib/router').mergeParams;\nvar res = mergeParams({'0': 'a'}, {'1': 'b'});\nassert.strictEqual(res['0'], 'a');\nassert.strictEqual(res['1'], 'b');",
+      "body": "var mergeParams = require('../lib/router/index').mergeParams; var res = mergeParams({'0': 'a'}, {'1': 'b'}); assert.strictEqual(res['0'], 'a'); assert.strictEqual(res['1'], 'b');",
       "buggy": [
         "failed",
         "failed",
@@ -512,7 +478,7 @@
       "testId": "t20",
       "name": "handles numeric gaps in param merging correctly",
       "role": "repair-2",
-      "body": "var mergeParams = mod.mergeParams || require('../lib/router/index').mergeParams || (mod.__get__ && mod.__get__('mergeParams'));\nif (!mergeParams) {\n  var Router = mod;\n  var router = Router();\n  mergeParams = router.mergeParams;\n}\nvar res = mergeParams({'0': 'a'}, {'1': 'b'});\nassert.strictEqual(res['0'], 'a');\nassert.strictEqual(res['1'], 'b');",
+      "body": "var mergeParams = require('../lib/router/route').mergeParams; var res = mergeParams({'0': 'a'}, {'1': 'b'}); assert.strictEqual(res['0'], 'a'); assert.strictEqual(res['1'], 'b');",
       "buggy": [
         "failed",
         "failed",
@@ -546,18 +512,18 @@
       "testId": "t23",
       "name": "throws TypeError when router use receives non-function in use arguments list",
       "role": "repair-1",
-      "body": "var router = mod(); var err; try { router.use(123); } catch (e) { err = e; } assert.strictEqual(err instanceof TypeError, true); assert.strictEqual(err.message.includes('Router.use() requires middleware function but got a Number'), true);",
+      "body": "var router = mod(); var err; try { router.use(123); } catch (e) { err = e; } assert.strictEqual(err instanceof TypeError, true); assert.strictEqual(err.message.includes('Router.use() requires middleware functions'), true);",
       "buggy": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
       "fixed": [
-        "failed",
-        "failed",
-        "failed"
+        "passed",
+        "passed",
+        "passed"
       ],
-      "truth": "test-bug"
+      "truth": "passes-on-buggy"
     },
     {
       "testId": "t24",
@@ -682,8 +648,8 @@
   "summary": {
     "revealed": false,
     "detected": false,
-    "falseAlarms": 3,
+    "falseAlarms": 2,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T08:21:04.084Z"
+  "finishedAt": "2026-12-18T11:40:49.941Z"
 }

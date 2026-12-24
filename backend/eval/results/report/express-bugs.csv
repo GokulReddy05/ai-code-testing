@@ -1,17 +1,17 @@
 project,bug,config,target,category,revealed,detected,false_alarms,hidden,line,branch,intent,requests,cached_calls,input_tokens,output_tokens,rounds,stop,label_problem
-express,1,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,3,0,92.73,81.06,100,23,23,0,0,6,round-limit,false
-express,2,langgraph,lib/request.js,"incomplete feature implementation --> incomplete data processing",false,false,5,0,100,84.52,100,21,21,0,0,6,round-limit,false
-express,3,langgraph,lib/response.js,"incomplete feature implementation --> incomplete data processing",false,false,1,0,80.62,60,100,19,5,184672,4515,6,round-limit,false
-express,4,langgraph,lib/request.js,"incomplete feature implementation --> missing input validation",false,false,0,0,98.23,82.05,100,12,12,0,0,6,round-limit,false
-express,5,langgraph,lib/utils.js,"incorrect feature implementation --> incorrect filepath",false,false,1,0,98.77,90.91,100,6,4,5139,175,3,coverage-target,false
-express,6,langgraph,lib/application.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,93.55,83.33,100,34,5,155830,5620,6,round-limit,false
-express,7,langgraph,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,1,0,80.65,62.5,100,9,2,100157,2596,6,round-limit,false
-express,8,langgraph,lib/application.js,"incorrect feature implementation --> incorrect input validation --> empty input parameters",false,false,3,0,98.25,90.16,100,19,7,69486,2138,5,coverage-target,false
-express,9,langgraph,lib/application.js,"generic --> variable initialization --> incorrect variable initialization",false,false,0,0,97.4,87.27,100,27,5,115070,4190,6,round-limit,false
-express,10,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect input validation",false,false,2,0,95.51,84.06,100,15,3,88159,3501,6,round-limit,false
-express,11,langgraph,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,3,0,85.54,69.36,100,18,0,167537,5167,6,round-limit,false
-express,12,langgraph,lib/router/layer.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,100,92.86,100,6,4,3454,202,4,coverage-target,false
-express,13,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,97.66,90.74,100,10,4,30334,2160,5,coverage-target,false
+express,1,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,2,0,92.73,81.06,100,23,8,80682,2786,6,round-limit,false
+express,2,langgraph,lib/request.js,"incomplete feature implementation --> incomplete data processing",false,false,5,0,100,84.52,100,21,5,88626,2220,6,round-limit,false
+express,3,langgraph,lib/response.js,"incomplete feature implementation --> incomplete data processing",false,false,1,0,80.62,60,100,19,9,101520,1146,6,round-limit,false
+express,4,langgraph,lib/request.js,"incomplete feature implementation --> missing input validation",false,false,2,0,98.23,82.05,100,12,12,0,0,6,round-limit,false
+express,5,langgraph,lib/utils.js,"incorrect feature implementation --> incorrect filepath",false,false,0,0,98.77,90.91,100,5,3,5294,162,3,coverage-target,false
+express,6,langgraph,lib/application.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,94.19,74.24,100,26,3,135835,4916,6,plateau,false
+express,7,langgraph,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,1,0,81.61,63.54,100,9,6,30873,338,6,round-limit,false
+express,8,langgraph,lib/application.js,"incorrect feature implementation --> incorrect input validation --> empty input parameters",false,false,3,0,95.91,85.25,100,20,7,70613,1553,6,plateau,false
+express,9,langgraph,lib/application.js,"generic --> variable initialization --> incorrect variable initialization",false,false,0,0,97.4,80,100,23,7,87493,2560,6,round-limit,false
+express,10,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect input validation",false,false,5,0,88.57,78.99,100,24,4,132429,3889,6,round-limit,false
+express,11,langgraph,lib/response.js,"incorrect feature implementation --> incorrect data processing",false,false,2,0,85.54,69.36,100,17,7,78018,1574,6,round-limit,false
+express,12,langgraph,lib/router/layer.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,100,92.86,100,5,4,1857,66,4,coverage-target,false
+express,13,langgraph,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,97.66,90.74,100,11,6,20586,566,5,coverage-target,false
 express,1,testpilot,lib/router/index.js,"incorrect feature implementation --> incorrect data processing",false,false,0,0,62.73,41.67,,58,39,13683,2167,1,finished,false
 express,2,testpilot,lib/request.js,"incomplete feature implementation --> incomplete data processing",false,false,0,0,63.48,40.48,,48,48,0,0,1,finished,false
 express,3,testpilot,lib/response.js,"incomplete feature implementation --> incomplete data processing",true,false,0,0,47.69,30.73,,58,0,22650,6099,1,finished,false

@@ -9,7 +9,7 @@
     "lib/response.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug3-mxsq7ggn",
+  "runId": "eval-express-langgraph-bug3-mxsx986l",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -21,10 +21,10 @@
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 14,
-    "cachedCalls": 5,
-    "inputTokens": 184672,
-    "outputTokens": 4515
+    "calls": 10,
+    "cachedCalls": 9,
+    "inputTokens": 101520,
+    "outputTokens": 1146
   },
   "tests": [
     {
@@ -278,23 +278,6 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t6",
-      "name": "redirects to the given url with default status",
-      "role": "repair-1",
-      "body": "var request = require('supertest'); var app = pkg(); app.get('/', function(req, res){ res.redirect('/foo'); }); var res2 = await request(app).get('/'); assert.strictEqual(res2.status, 302); assert.strictEqual(res2.header.location, '/foo');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
       "testId": "t16",
       "name": "clears cookie and returns ServerResponse for chaining",
       "role": "original",
@@ -349,7 +332,7 @@
       "testId": "t17",
       "name": "sets location header with back alias and returns ServerResponse for chaining",
       "role": "repair-1",
-      "body": "var app = pkg(); app.get('/', function(req, res) { var chain = res.location('back'); assert.strictEqual(chain, res); res.end(); }); var request = require('supertest'); await request(app).get('/').set('Referer', '/previous').expect('Location', '/previous');",
+      "body": "var app = pkg(); app.get('/', function(req, res) { var chain = res.location('back'); res.send(); assert.strictEqual(chain, res); }); var request = require('supertest'); await request(app).get('/').set('Referer', '/previous').expect('Location', '/previous');",
       "buggy": [
         "passed",
         "passed",
@@ -383,7 +366,7 @@
       "testId": "t18",
       "name": "adds field to vary and returns ServerResponse for chaining",
       "role": "repair-1",
-      "body": "var app = pkg(); app.get('/', function(req, res) { res.vary('User-Agent'); res.send(); }); var request = require('supertest'); await request(app).get('/').expect('Vary', 'User-Agent');",
+      "body": "var app = pkg(); app.get('/', function(req, res) { var chain = res.vary('User-Agent'); assert.strictEqual(chain, res); res.send(); }); var request = require('supertest'); await request(app).get('/').expect(200);",
       "buggy": [
         "passed",
         "passed",
@@ -417,7 +400,7 @@
       "testId": "t19",
       "name": "transfers file using res.sendfile and invokes callback",
       "role": "repair-1",
-      "body": "var request = require('supertest');\n    var app = pkg();\n    app.get('/', function(req, res){\n      res.sendfile(__filename, function(err){\n        if (res.headersSent) return;\n        res.end('done:' + !!err);\n      });\n    });\n    await request(app).get('/').expect(200, 'done:false');",
+      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.sendfile(__filename, function(err){\n    if (res.headersSent) return;\n    res.end('done:' + !!err);\n  });\n});\nawait request(app).get('/').expect(200, 'done:false');",
       "buggy": [
         "failed",
         "failed",
@@ -434,7 +417,7 @@
       "testId": "t19",
       "name": "transfers file using res.sendfile and invokes callback",
       "role": "repair-2",
-      "body": "var request = require('supertest');\n    var app = pkg();\n    app.get('/', function(req, res){\n      res.sendfile(__filename, function(err){\n        if (res.headersSent) return;\n        res.end('done:' + !!err);\n      });\n    });\n    await request(app).get('/').expect(200);",
+      "body": "var request = require('supertest');\nvar app = pkg();\napp.get('/', function(req, res){\n  res.sendfile(__filename, function(err){\n    if (res.headersSent) return;\n    res.end('done:' + !!err);\n  });\n});\nawait request(app).get('/').expect(200);",
       "buggy": [
         "passed",
         "passed",
@@ -502,7 +485,7 @@
       "testId": "t24",
       "name": "res.cookie throws error for signed cookies without secret",
       "role": "repair-1",
-      "body": "var app = pkg(); app.get('/', function(req, res) { res.cookie('name', 'val', { signed: true }); res.send(); }); var request = require('supertest'); var res = await request(app).get('/'); assert.strictEqual(res.status, 500); assert.strictEqual(res.text, 'Internal Server Error');",
+      "body": "var app = pkg(); app.get('/', function(req, res) { res.cookie('name', 'val', { signed: true }); res.send(); }); var request = require('supertest'); var res = await request(app).get('/'); assert.strictEqual(res.text, 'cookieParser(\"secret\") required for signed cookies');",
       "buggy": [
         "failed",
         "failed",
@@ -519,7 +502,7 @@
       "testId": "t24",
       "name": "res.cookie throws error for signed cookies without secret",
       "role": "repair-2",
-      "body": "var app = pkg(); app.get('/', function(req, res) { res.cookie('name', 'val', { signed: true }); res.send(); }); var request = require('supertest'); var res = await request(app).get('/'); assert.strictEqual(res.status, 500); assert.strictEqual(res.text, 'cookieParser(\"secret\") required for signed cookies');",
+      "body": "var app = pkg(); app.get('/', function(req, res) { res.cookie('name', 'val', { signed: true }); res.send(); }); var request = require('supertest'); var res = await request(app).get('/'); assert.strictEqual(res.text, 'Internal Server Error');",
       "buggy": [
         "failed",
         "failed",
@@ -539,5 +522,5 @@
     "falseAlarms": 1,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T08:42:54.217Z"
+  "finishedAt": "2026-12-18T11:55:44.439Z"
 }

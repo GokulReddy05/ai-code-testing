@@ -9,22 +9,22 @@
     "lib/application.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug8-mxsrwj8f",
+  "runId": "eval-express-langgraph-bug8-my1405x9",
   "model": "gemini-3.5-flash-lite",
   "stop": {
-    "reason": "coverage-target"
+    "reason": "plateau"
   },
-  "rounds": 5,
+  "rounds": 6,
   "coverage": {
-    "line": 98.25,
-    "branch": 90.16
+    "line": 95.91,
+    "branch": 85.25
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 12,
+    "calls": 13,
     "cachedCalls": 7,
-    "inputTokens": 69486,
-    "outputTokens": 2138
+    "inputTokens": 70613,
+    "outputTokens": 1553
   },
   "tests": [
     {
@@ -142,14 +142,14 @@
     {
       "testId": "t17",
       "name": "app.render renders view successfully with callback",
-      "state": "active",
+      "state": "possible-bug",
       "repairs": 2,
       "dropReason": null
     },
     {
       "testId": "t18",
       "name": "app.render handles missing view file with error",
-      "state": "possible-bug",
+      "state": "active",
       "repairs": 2,
       "dropReason": null
     },
@@ -170,9 +170,9 @@
     {
       "testId": "t21",
       "name": "app.render mixes in options._locals",
-      "state": "active",
-      "repairs": 1,
-      "dropReason": null
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
     },
     {
       "testId": "t22",
@@ -198,9 +198,9 @@
     {
       "testId": "t25",
       "name": "app.render catches error thrown during view render and invokes callback with error",
-      "state": "active",
+      "state": "dropped",
       "repairs": 2,
-      "dropReason": null
+      "dropReason": "broken-test"
     },
     {
       "testId": "t26",
@@ -208,6 +208,13 @@
       "state": "dropped",
       "repairs": 2,
       "dropReason": "broken-test"
+    },
+    {
+      "testId": "t27",
+      "name": "app.render caches view and serves from cache when view cache is enabled",
+      "state": "active",
+      "repairs": 0,
+      "dropReason": null
     }
   ],
   "labelled": [
@@ -246,23 +253,6 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t17",
-      "name": "app.render renders view successfully with callback",
-      "role": "repair-2",
-      "body": "var app = pkg(); app.engine('html', function(path, options, fn) { fn(null, 'rendered ' + options.name); }); app.set('view engine', 'html'); app.set('views', '.'); app.render('nonexistent', { name: 'world' }, function(err, html) { assert.strictEqual(err.message, 'Failed to lookup view \"nonexistent\" in views directory \".\"'); });",
-      "buggy": [
-        "passed",
-        "passed",
-        "passed"
-      ],
-      "fixed": [
-        "passed",
-        "passed",
-        "passed"
-      ],
-      "truth": "passes-on-buggy"
-    },
-    {
       "testId": "t18",
       "name": "app.render handles missing view file with error",
       "role": "original",
@@ -278,6 +268,40 @@
         "failed"
       ],
       "truth": "test-bug"
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "role": "repair-1",
+      "body": "var app = pkg(); app.set('views', '/nonexistent-directory'); app.set('view engine', 'pug'); app.render('missing-view', function(err, html) { assert.ok(err); assert.ok(err.message.includes('Failed to lookup view')); });",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t18",
+      "name": "app.render handles missing view file with error",
+      "role": "repair-2",
+      "body": "var app = pkg(); app.set('views', '/nonexistent-directory'); app.set('view engine', 'ejs'); app.render('missing-view', function(err, html) { assert.ok(err); assert.ok(err.message.includes('Failed to lookup view')); });",
+      "buggy": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "fixed": [
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "truth": "passes-on-buggy"
     },
     {
       "testId": "t21",
@@ -300,18 +324,18 @@
       "testId": "t21",
       "name": "app.render mixes in options._locals",
       "role": "repair-1",
-      "body": "var app = pkg(); app.set('view engine', 'html'); app.engine('html', function(path, options, fn) { fn(null, ''); }); app.render('nonexistent', { _locals: { foo: 'bar' } }, function(err) { assert.strictEqual(err.view.root.includes('views'), true); });",
+      "body": "var app = pkg(); app.set('view engine', 'html'); app.render('nonexistent', { _locals: { foo: 'bar' } }, function(err) { assert.strictEqual(err.view.root.includes('views'), true); });",
       "buggy": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
       "fixed": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
-      "truth": "passes-on-buggy"
+      "truth": "test-bug"
     },
     {
       "testId": "t22",
@@ -351,7 +375,7 @@
       "testId": "t24",
       "name": "logerror logs error stack when env is not test",
       "role": "repair-1",
-      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; try { app.handle({ url: '/' }, { end: function() {} }, function(err) { throw err; }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; app.handle({ url: '/' }, { end: function() {} }, function() { throw new Error('boom'); }); console.error = oldError; assert.strictEqual(logged, true);",
       "buggy": [
         "failed",
         "failed",
@@ -368,7 +392,7 @@
       "testId": "t24",
       "name": "logerror logs error stack when env is not test",
       "role": "repair-2",
-      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; app.use(function(req, res, next){ next(new Error('boom')); }); try { app.handle({ url: '/' }, { end: function() {} }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
+      "body": "var app = pkg(); app.set('env', 'development'); var oldError = console.error; var logged = false; console.error = function() { logged = true; }; try { app.handle({ url: '/' }, { end: function() {} }, function() { throw new Error('boom'); }); } catch (e) {} console.error = oldError; assert.strictEqual(logged, true);",
       "buggy": [
         "failed",
         "failed",
@@ -402,7 +426,7 @@
       "testId": "t25",
       "name": "app.render catches error thrown during view render and invokes callback with error",
       "role": "repair-1",
-      "body": "var app = pkg();\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('views', __dirname);\napp.set('view engine', 'ejs');\napp.render('test', function(err, html) {\n  assert.strictEqual(err.message, 'render fail');\n});",
+      "body": "var app = pkg();\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('view engine', 'ejs');\napp.set('views', __dirname);\napp.render('test', function(err, html) {\n  assert.strictEqual(err.message, 'render fail');\n});",
       "buggy": [
         "failed",
         "failed",
@@ -419,18 +443,18 @@
       "testId": "t25",
       "name": "app.render catches error thrown during view render and invokes callback with error",
       "role": "repair-2",
-      "body": "var app = pkg();\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'test.ejs');\nfs.writeFileSync(filePath, '');\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('views', __dirname);\napp.set('view engine', 'ejs');\napp.render('test', function(err, html) {\n  fs.unlinkSync(filePath);\n  assert.strictEqual(err.message, 'render fail');\n});",
+      "body": "var app = pkg();\nfs = require('fs');\nfs.writeFileSync(__dirname + '/test.ejs', '');\napp.engine('ejs', function(path, options, fn) { throw new Error('render fail'); });\napp.set('view engine', 'ejs');\napp.set('views', __dirname);\napp.render('test', function(err, html) {\n  assert.strictEqual(err.message, 'render fail');\n  fs.unlinkSync(__dirname + '/test.ejs');\n});",
       "buggy": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
       "fixed": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
-      "truth": "passes-on-buggy"
+      "truth": "test-bug"
     },
     {
       "testId": "t26",
@@ -456,5 +480,5 @@
     "falseAlarms": 3,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T09:22:31.438Z"
+  "finishedAt": "2026-12-24T05:30:16.230Z"
 }

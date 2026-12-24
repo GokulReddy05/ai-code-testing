@@ -9,7 +9,7 @@
     "lib/application.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug9-mxss56sd",
+  "runId": "eval-express-langgraph-bug9-my14hmb3",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
@@ -17,14 +17,14 @@
   "rounds": 6,
   "coverage": {
     "line": 97.4,
-    "branch": 87.27
+    "branch": 80
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 22,
-    "cachedCalls": 5,
-    "inputTokens": 115070,
-    "outputTokens": 4190
+    "calls": 16,
+    "cachedCalls": 7,
+    "inputTokens": 87493,
+    "outputTokens": 2560
   },
   "tests": [
     {
@@ -184,9 +184,9 @@
     {
       "testId": "t23",
       "name": "primes and uses cache when view cache is enabled in app.render",
-      "state": "active",
-      "repairs": 1,
-      "dropReason": null
+      "state": "dropped",
+      "repairs": 2,
+      "dropReason": "broken-test"
     },
     {
       "testId": "t24",
@@ -197,63 +197,35 @@
     },
     {
       "testId": "t25",
-      "name": "handles .use with multiple arguments or different parameter shapes",
+      "name": "handles more than two arguments in app.use correctly as pass-through",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t26",
-      "name": "restores req and res prototype after sub-app handles request with error",
+      "name": "restores request and response prototypes after sub-app error in app.use",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
       "testId": "t27",
-      "name": "primes the view cache on successful render when cache option is enabled",
+      "name": "catches errors thrown during view rendering in app.render",
       "state": "active",
-      "repairs": 0,
+      "repairs": 2,
       "dropReason": null
     },
     {
       "testId": "t28",
-      "name": "catches exceptions thrown inside view render and passes to callback",
-      "state": "active",
-      "repairs": 1,
-      "dropReason": null
-    },
-    {
-      "testId": "t29",
-      "name": "does not log error to console when environment is test",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t30",
-      "name": "handles .use signature with single path string and non-app function",
+      "name": "logs error via logerror when env is not test and error has no stack",
       "state": "active",
       "repairs": 0,
       "dropReason": null
     },
     {
-      "testId": "t31",
-      "name": "merges _locals from options when rendering view",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t32",
-      "name": "fails to lookup view when view path is missing",
-      "state": "dropped",
-      "repairs": 2,
-      "dropReason": "broken-test"
-    },
-    {
-      "testId": "t33",
-      "name": "logs error when environment is not test",
+      "testId": "t29",
+      "name": "logs error using string representation when error has no stack",
       "state": "active",
       "repairs": 0,
       "dropReason": null
@@ -265,23 +237,6 @@
       "name": "initializes default settings and values",
       "role": "original",
       "body": "var app = pkg(); app.init(); assert.strictEqual(app.enabled('x-powered-by'), true); assert.strictEqual(app.get('etag'), 'weak');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t1",
-      "name": "initializes default settings and values",
-      "role": "repair-1",
-      "body": "var app = pkg(); app.defaultConfiguration(); assert.strictEqual(app.enabled('x-powered-by'), true); assert.strictEqual(app.get('etag'), 'weak');",
       "buggy": [
         "failed",
         "failed",
@@ -349,24 +304,7 @@
       "testId": "t16",
       "name": "renders view with options and callback",
       "role": "repair-1",
-      "body": "var app = pkg();\napp.set('views', __dirname);\napp.engine('ejs', { renderFile: function(path, options, fn) { fn(null, 'rendered ' + options.name); } });\napp.set('view engine', 'ejs');\napp.render('nonexistent', { name: 'Tobi' }, function(err, html) {\n  assert.notStrictEqual(err, null);\n  assert.strictEqual(html, undefined);\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t16",
-      "name": "renders view with options and callback",
-      "role": "repair-2",
-      "body": "var app = pkg();\napp.set('views', __dirname);\napp.engine('ejs', { renderFile: function(path, options, fn) { fn(null, 'rendered ' + options.name); } });\napp.set('view engine', 'ejs');\napp.render('email', { name: 'Tobi' }, function(err, html) {\n  assert.ifError(err);\n  assert.strictEqual(html, 'rendered Tobi');\n});",
+      "body": "var app = pkg();\napp.set('views', __dirname);\napp.engine('ejs', { renderFile: function(path, options, fn) { fn(null, 'rendered ' + options.name); } });\napp.set('view engine', 'ejs');\napp.render('nonexistent', { name: 'Tobi' }, function(err, html) {\n  assert.notStrictEqual(err, null);\n  assert.strictEqual(err.message, 'Failed to lookup view \"nonexistent\" in views directory \"' + __dirname + '\"');\n});",
       "buggy": [
         "failed",
         "failed",
@@ -431,44 +369,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t21",
-      "name": "supports callback function as second argument in app.render and handles missing view",
-      "role": "repair-1",
-      "body": "var app = pkg();\napp.render('nonexistent', function(err, html){\n  assert.notStrictEqual(err, null);\n  assert.strictEqual(html, undefined);\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
       "testId": "t22",
       "name": "supports _locals property in options for app.render",
       "role": "original",
       "body": "var app = pkg();app.engine('html', function(path, options, fn){fn(null, options.title);});app.set('views', '.');app.render('test.html', {_locals: {title: 'Hello'}}, function(err, html){assert.strictEqual(html, 'Hello');});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t22",
-      "name": "supports _locals property in options for app.render",
-      "role": "repair-1",
-      "body": "var app = pkg();app.engine('html', function(path, options, fn){fn(null, options.title);});app.set('views', '.');app.render('test.html', {_locals: {title: 'Hello'}}, function(err, html){assert.ifError(err);assert.strictEqual(html, 'Hello');});",
       "buggy": [
         "failed",
         "failed",
@@ -502,18 +406,18 @@
       "testId": "t23",
       "name": "primes and uses cache when view cache is enabled in app.render",
       "role": "repair-1",
-      "body": "var app = pkg();var fs = require('fs');app.enable('view cache');app.engine('html', function(path, options, fn){fn(null, 'cached');});app.set('views', '.');fs.writeFileSync('test.html', 'content');try{app.render('test.html', {}, function(err, html){assert.strictEqual(html, 'cached');});app.render('test.html', {}, function(err, html){assert.strictEqual(html, 'cached');});}finally{fs.unlinkSync('test.html');}",
+      "body": "var app = pkg();app.enable('view cache');app.engine('html', function(path, options, fn){fn(null, 'cached');});app.set('views', '.');app.render('test.html', {}, function(err, html){assert.ifError(err);assert.strictEqual(html, 'cached');app.render('test.html', {}, function(err, html){assert.ifError(err);assert.strictEqual(html, 'cached');});});",
       "buggy": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
       "fixed": [
-        "passed",
-        "passed",
-        "passed"
+        "failed",
+        "failed",
+        "failed"
       ],
-      "truth": "passes-on-buggy"
+      "truth": "test-bug"
     },
     {
       "testId": "t24",
@@ -536,7 +440,7 @@
       "testId": "t24",
       "name": "logs error to console when env is not test",
       "role": "repair-1",
-      "body": "var app = pkg();\napp.set('env', 'development');\nvar originalError = console.error;\nvar logged = false;\nconsole.error = function(){\n  logged = true;\n};\ntry {\n  var modApp = require('../lib/application');\n  var req = { url: '/' };\n  var res = { end: function() {} };\n  var done = function(err) {\n    modApp.handle.call(app, req, res, done);\n  };\n  // Trigger error handling through logerror via finalhandler\n  var finalhandler = require('finalhandler');\n  var fn = finalhandler(req, res, {\n    env: app.get('env'),\n    onerror: function(err) {\n      if (app.get('env') !== 'test') console.error(err.stack || err.toString());\n    }\n  });\n  fn(new Error('boom'));\n} finally {\n  console.error = originalError;\n}\nassert.strictEqual(logged, true);",
+      "body": "var app = pkg();app.set('env', 'development');var originalError = console.error;var logged = false;console.error = function(){logged = true;};try {var modApp = require('../lib/application');modApp.handle.call({get: function(s){return 'development';}}, {url: '/'}, function(){});} finally {console.error = originalError;}assert.strictEqual(logged, true);",
       "buggy": [
         "failed",
         "failed",
@@ -553,7 +457,7 @@
       "testId": "t24",
       "name": "logs error to console when env is not test",
       "role": "repair-2",
-      "body": "var app = pkg();\napp.set('env', 'development');\nvar originalError = console.error;\nvar logged = false;\nconsole.error = function(){\n  logged = true;\n};\ntry {\n  var req = { url: '/' };\n  var res = { end: function() {} };\n  var done = function(err) {\n    mod.handle.call(app, req, res, done);\n  };\n  var finalhandler = require('finalhandler');\n  var fn = finalhandler(req, res, {\n    env: app.get('env'),\n    onerror: function(err) {\n      if (app.get('env') !== 'test') console.error(err.stack || err.toString());\n    }\n  });\n  fn(new Error('boom'));\n} finally {\n  console.error = originalError;\n}\nassert.strictEqual(logged, true);",
+      "body": "var app = pkg();app.set('env', 'development');var originalError = console.error;var logged = false;console.error = function(){logged = true;};try {var modApp = require('../lib/application');modApp.handle.call({get: function(s){return s === 'env' ? 'development' : undefined;}}, {url: '/'}, function(){});} finally {console.error = originalError;}assert.strictEqual(logged, true);",
       "buggy": [
         "failed",
         "failed",
@@ -567,10 +471,10 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t28",
-      "name": "catches exceptions thrown inside view render and passes to callback",
+      "testId": "t27",
+      "name": "catches errors thrown during view rendering in app.render",
       "role": "original",
-      "body": "var app = pkg(); app.engine('bad', function(path, options, fn){ throw new Error('render-fail'); }); app.set('views', __dirname); app.set('view engine', 'bad'); app.render('testview', function(err, html){ assert.strictEqual(err.message, 'render-fail'); });",
+      "body": "var app = pkg();\napp.engine('custom', function(path, options, fn) { throw new Error('render error'); });\napp.set('view engine', 'custom');\napp.render('testview', function(err, html) {\n  assert.strictEqual(err.message, 'render error');\n});",
       "buggy": [
         "failed",
         "failed",
@@ -584,10 +488,27 @@
       "truth": "test-bug"
     },
     {
-      "testId": "t28",
-      "name": "catches exceptions thrown inside view render and passes to callback",
+      "testId": "t27",
+      "name": "catches errors thrown during view rendering in app.render",
       "role": "repair-1",
-      "body": "var fs = require('fs'); var path = require('path'); var app = pkg(); app.engine('bad', function(path, options, fn){ throw new Error('render-fail'); }); app.set('views', __dirname); app.set('view engine', 'bad'); fs.writeFileSync(path.join(__dirname, 'testview.bad'), ''); try { app.render('testview', function(err, html){ assert.strictEqual(err.message, 'render-fail'); }); } finally { fs.unlinkSync(path.join(__dirname, 'testview.bad')); }",
+      "body": "var app = pkg();\napp.engine('custom', function(path, options, fn) { throw new Error('render error'); });\napp.set('view engine', 'custom');\napp.set('views', __dirname);\napp.render('testview', function(err, html) {\n  assert.strictEqual(err.message, 'render error');\n});",
+      "buggy": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "fixed": [
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "truth": "test-bug"
+    },
+    {
+      "testId": "t27",
+      "name": "catches errors thrown during view rendering in app.render",
+      "role": "repair-2",
+      "body": "var app = pkg();\nvar fs = require('fs');\nvar path = require('path');\nvar filePath = path.join(__dirname, 'testview.custom');\nfs.writeFileSync(filePath, '');\napp.engine('custom', function(path, options, fn) { throw new Error('render error'); });\napp.set('view engine', 'custom');\napp.set('views', __dirname);\napp.render('testview', function(err, html) {\n  fs.unlinkSync(filePath);\n  assert.strictEqual(err.message, 'render error');\n});",
       "buggy": [
         "passed",
         "passed",
@@ -599,125 +520,6 @@
         "passed"
       ],
       "truth": "passes-on-buggy"
-    },
-    {
-      "testId": "t29",
-      "name": "does not log error to console when environment is test",
-      "role": "original",
-      "body": "var app = pkg(); app.set('env', 'test'); var originalError = console.error; var called = false; console.error = function(){ called = true; }; try { var err = new Error('test-err'); mod.handle.call(app, {headers:{}}, {on:function(){}, end:function(){}, emit:function(){}}); assert.strictEqual(called, false); } finally { console.error = originalError; }",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t29",
-      "name": "does not log error to console when environment is test",
-      "role": "repair-1",
-      "body": "var app = pkg(); app.set('env', 'test'); var originalError = console.error; var called = false; console.error = function(){ called = true; }; try { var err = new Error('test-err'); var req = {headers:{}}; var res = {on:function(){}, end:function(){}, emit:function(){}}; var done = require('finalhandler')(req, res, {env: app.get('env'), onerror: function(err){ if (app.get('env') !== 'test') console.error(err.stack || err.toString()); }}); done(err); assert.strictEqual(called, false); } finally { console.error = originalError; }",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t29",
-      "name": "does not log error to console when environment is test",
-      "role": "repair-2",
-      "body": "var app = pkg(); app.set('env', 'test'); var originalError = console.error; var called = false; console.error = function(){ called = true; }; try { var err = new Error('test-err'); var req = {headers:{}}; var res = {on:function(){}, end:function(){}, emit:function(){}}; app.handle(req, res, function(){}); app.set('env', 'development'); var done = require('finalhandler')(req, res, {env: app.get('env'), onerror: function(err){ if (app.get('env') !== 'test') console.error(err.stack || err.toString()); }}); done(err); assert.strictEqual(called, false); } finally { console.error = originalError; }",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t31",
-      "name": "merges _locals from options when rendering view",
-      "role": "original",
-      "body": "var app = pkg();\napp.engine('ejs', require('ejs').renderFile);\napp.set('views', __dirname);\nvar fs = require('fs');\nvar path = require('path');\nvar viewPath = path.join(__dirname, 'test-locals.ejs');\nfs.writeFileSync(viewPath, '<%= _localsTest %>');\napp.render('test-locals', { _locals: { _localsTest: 'success' } }, function(err, html) {\n  fs.unlinkSync(viewPath);\n  assert.ifError(err);\n  assert.strictEqual(html, 'success');\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t32",
-      "name": "fails to lookup view when view path is missing",
-      "role": "original",
-      "body": "var app = pkg();\napp.render('non-existent-view-xyz', {}, function(err, html) {\n  assert.ok(err);\n  assert.ok(err.message.includes('Failed to lookup view'));\n  assert.ok(err.view);\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t32",
-      "name": "fails to lookup view when view path is missing",
-      "role": "repair-1",
-      "body": "var app = pkg();\napp.render('non-existent-view-xyz', {}, function(err, html) {\n  assert.ok(err);\n  assert.ok(err.message.includes('Failed to lookup view'));\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
-    },
-    {
-      "testId": "t32",
-      "name": "fails to lookup view when view path is missing",
-      "role": "repair-2",
-      "body": "var app = pkg();\napp.render('non-existent-view-xyz', {}, function(err, html) {\n  assert.ok(err);\n  assert.equal(err.message, 'Failed to lookup view \"non-existent-view-xyz\" in views directory \"' + require('path').resolve('views') + '\"');\n});",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
     }
   ],
   "summary": {
@@ -726,5 +528,5 @@
     "falseAlarms": 0,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T09:29:44.281Z"
+  "finishedAt": "2026-12-24T06:23:02.543Z"
 }

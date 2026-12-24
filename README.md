@@ -94,22 +94,22 @@ npm run eval:report                                                 # tables in 
 
 ### Results (Express bugs 1–13, `gemini-3.5-flash-lite`)
 
-> These results are from the version before 2026-12-18's repair fix (commit `bd8385c`). A repair may no longer change the input a test uses, and the repairer now sees everything the docs promise. The 13 bugs are being re-run with the fix.
+> Run of 2026-12-24, with the rule that a repair may not change the input a test uses. The run before that rule (commit `bd8385c`) gave 93.8% of lines, 81.4% of branches and 19 false reports, so the rule did not improve these numbers. The evaluation uses unit tests only.
 
 | | TestingTool | TestPilot |
 |---|---|---|
-| Line coverage (95% CI) | **93.8%** [89.9, 97.0] | 66.9% [61.4, 72.2] |
-| Branch coverage (95% CI) | **81.4%** [75.4, 86.5] | 48.1% [41.4, 56.3] |
+| Line coverage (95% CI) | **93.2%** [89.4, 96.5] | 66.9% [61.4, 72.2] |
+| Branch coverage (95% CI) | **79.5%** [73.7, 84.9] | 48.1% [41.4, 56.3] |
 | Bugs revealed by a test | 0 of 13 | 1 of 13 (bug 3) |
 | Bugs reported to the user | 0 | 0 (it deletes failing tests) |
-| False reports | 19 | none possible |
-| AI requests per bug | **16.8** | 51.8 |
-| Input tokens per bug (estimate) | ~126k | **~24k** |
+| False reports | 21 | none possible |
+| AI requests per bug | **16.5** | 51.8 |
+| Input tokens per bug (estimate) | ~104k | **~24k** |
 
-- **Coverage is clearly higher:** on all 13 bugs, by 26.9 points for lines and 33.3 for branches on average. It comes from the rounds: 47.9% of lines after round 1, 86.7% after round 3, 93.8% at the end.
-- **Higher coverage did not find the bugs.** TestingTool's tests revealed none of the 13, and all 19 of its "possible bug" reports were wrong tests. TestPilot's retry wrote one test that revealed bug 3, then deleted it because it failed. A difference of one bug is not statistically meaningful (McNemar p = 1.0).
-- **Bugs hidden by repairs could not be measured here**, because TestingTool wrote no bug-revealing test for a repair to hide. It does happen: in a real run on `examples/pricing.js`, the repairer changed a correct test for a discount of -1 to use 101 instead, and the planted bug went unreported.
-- **Cost is mixed:** about a third of the requests, but about five times the input tokens, because each request carries the whole source file.
+- **Coverage is clearly higher:** on all 13 bugs, by 26.3 points for lines and 31.4 for branches on average. It comes from the rounds: 47.8% of lines after round 1, 87.0% after round 3, 93.2% at the end.
+- **Higher coverage did not find the bugs.** TestingTool's tests revealed none of the 13, and all 21 of its "possible bug" reports were wrong tests. TestPilot's retry wrote one test that revealed bug 3, then deleted it because it failed. A difference of one bug is not statistically meaningful (McNemar p = 1.0).
+- **Bugs hidden by repairs could not be measured here**, because TestingTool wrote no bug-revealing test for a repair to hide. It did happen before the new rule: in a real run on `examples/pricing.js`, the repairer changed a correct test for a discount of -1 to use 101 instead, and the planted bug went unreported. It is reported now. A repair can still change the expected result; the web app marks those tests "Check this".
+- **Cost is mixed:** about a third of the requests, but about four times the input tokens, because each request carries the whole source file.
 
 So a "possible bug" is a hint to check, and "all tests passed" does not prove the code is correct. The full tables are in [`backend/eval/results/report/express.md`](backend/eval/results/report/express.md).
 

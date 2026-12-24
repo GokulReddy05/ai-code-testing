@@ -25,13 +25,11 @@
 | 3 | Point at line 9 of `pricing.js` | "The comment promises a RangeError if the discount is outside 0 to 100, but the code only checks above 100. That is a planted bug. Watch what happens to the test for it." |
 | 4 | **Start test run** | "It works in rounds, as a LangGraph agent graph: an analyzer reads the code, a test writer writes tests, a runner runs them in Docker, a repairer fixes failing tests, then it measures coverage and decides whether to go on." (about 30–60 s) |
 | 5 | Result line and the report table | "For every test: the input, the expected output, the actual output, and PASS or FAIL. 100% of lines and branches tested." |
-| 6 | The `applyDiscount` test "throws RangeError when discount percent is below 0" | "This is our main limitation. The test writer tested -1 correctly and the test failed, because of the planted bug. The repairer assumed the test was wrong and changed the input to 101, so now it passes. 100% coverage, and the bug is hidden." |
+| 6 | The failed row "throws RangeError when discount percent is below 0", then **Possible bugs** | "The test writer tried `applyDiscount(100, -1)`. The comment promises a RangeError, but the code finished without one, so the test failed. The repairer may fix a test's set-up, but it is not allowed to change the input being tested, so it could not turn -1 into 101 to make the test pass. After two tries the test still fails, so it is kept and reported. The row says what ran, why it failed, and what to do: fix the code if a RangeError is right." |
 | 7 | **Your code** tab | "And which lines the tests ran." |
-| 8 | Results slide or `backend/eval/results/report/express.md` | "On 13 real Express bugs we tested 93.8% of lines against TestPilot's 66.9%, with a third of the requests but more tokens. Neither tool reported a bug. So rounds raise coverage a lot, and coverage alone does not find bugs." |
+| 8 | Results slide or `backend/eval/results/report/express.md` | "On 13 real Express bugs we tested 93.2% of lines against TestPilot's 66.9%, with a third of the requests but more tokens. Neither tool reported a bug. So rounds raise coverage a lot, and coverage alone does not find bugs." |
 
-Step 6 describes the real run of 2026-12-18 (`run-20261218-135527-34ca`). Rehearse first and describe what your own run shows: a change to the code or the prompts gives new answers.
-
-**To show a failing row and the Possible bugs tab,** use Plan B's example data.
+Step 6 describes the real run of 2026-12-18 (`run-20261218-165820-be26`), after the repair guard was added. Before the guard, a repair changed -1 to 101 and hid the bug (`run-20261218-135527-34ca`); if asked about limitations, say that the guard only blocks changes to the input, so a repair can still change the expected result. The row then says "Check this". Rehearse first and describe what your own run shows: a change to the code or the prompts gives new answers.
 
 ## If something goes wrong
 | Symptom | Fix |

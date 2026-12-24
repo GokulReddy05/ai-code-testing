@@ -9,22 +9,22 @@
     "lib/response.js"
   ],
   "image": "node:8",
-  "runId": "eval-express-langgraph-bug7-mxsrir9v",
+  "runId": "eval-express-langgraph-bug7-my13ismr",
   "model": "gemini-3.5-flash-lite",
   "stop": {
     "reason": "round-limit"
   },
   "rounds": 6,
   "coverage": {
-    "line": 80.65,
-    "branch": 62.5
+    "line": 81.61,
+    "branch": 63.54
   },
   "intentCoverage": 100,
   "usage": {
-    "calls": 7,
-    "cachedCalls": 2,
-    "inputTokens": 100157,
-    "outputTokens": 2596
+    "calls": 3,
+    "cachedCalls": 6,
+    "inputTokens": 30873,
+    "outputTokens": 338
   },
   "tests": [
     {
@@ -278,23 +278,6 @@
         "failed"
       ],
       "truth": "test-bug"
-    },
-    {
-      "testId": "t18",
-      "name": "transfers file using sendfile with callback",
-      "role": "repair-2",
-      "body": "var app = pkg(); var path = require('path'); app.get('/', function(req, res){ res.sendfile(path.resolve(__filename), function(err){ assert.ifError(err); res.end('done'); }); }); var request = require('supertest'); await request(app).get('/').expect(200, 'done');",
-      "buggy": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "fixed": [
-        "failed",
-        "failed",
-        "failed"
-      ],
-      "truth": "test-bug"
     }
   ],
   "summary": {
@@ -303,5 +286,5 @@
     "falseAlarms": 1,
     "hidden": 0
   },
-  "finishedAt": "2026-12-18T09:15:47.640Z"
+  "finishedAt": "2026-12-24T05:16:41.843Z"
 }
