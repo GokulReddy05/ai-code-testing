@@ -40,6 +40,19 @@ test.describe("Run results: the answer first, then every test", () => {
     await expect(page.locator('[data-testid^="test-t"]')).toHaveCount(10);
   });
 
+  test("the first possible bug is on the first screen, and See the test opens its row", async ({ page }) => {
+    const bug = page.getByTestId("first-bug");
+    await expect(bug).toContainText("the test ran applyDiscount(100, -5).");
+    await expect(bug).toContainText("but your code returned 105");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(bug).toBeInViewport({ ratio: 1 });
+    // It opens even when a filter hides the failed tests.
+    await page.getByRole("button", { name: "Passed 10" }).click();
+    await bug.getByRole("button", { name: "See the test" }).click();
+    await expect(page.getByTestId("test-t3")).toBeInViewport();
+    await expect(page.getByTestId("test-detail")).toContainText("Possible bug in your code");
+  });
+
   test("a row expands to expected vs. got, the fix, and the stack", async ({ page }) => {
     await page.getByRole("button", { name: /rounds to 2 decimals/ }).click();
     const detail = page.getByTestId("test-detail");
@@ -80,7 +93,7 @@ test.describe("Run results: the answer first, then every test", () => {
 test("a failed test says why, in plain words and without opening it", async ({ page }) => {
   await startRun(page);
   await waitForStop(page);
-  const why = page.getByTestId("why-failed");
+  const why = page.getByTestId("test-results").getByTestId("why-failed");
   await expect(why).toHaveCount(1);
   await expect(why).toContainText("Why it failed: the test ran applyDiscount(100, -5).");
   await expect(why).toContainText("but your code returned 105");
@@ -96,7 +109,7 @@ test("a passing test whose expected result the AI changed asks the user to check
   // Only tests that were fixed carry the note: none is left when the failed ones are shown.
   await page.getByRole("button", { name: /^Failed/ }).click();
   await expect(notes).toHaveCount(0);
-  await expect(page.getByTestId("why-failed")).toHaveCount(1);
+  await expect(page.getByTestId("test-results").getByTestId("why-failed")).toHaveCount(1);
 });
 
 test("the agent graph shows the six agents, which one works now, and where the run stopped", async ({ page }, info) => {
@@ -109,8 +122,8 @@ test("the agent graph shows the six agents, which one works now, and where the r
   await expect(page.getByTestId("agent-now")).toContainText("Now:");
   await waitForStop(page);
   await expect(graph.locator('[aria-current="step"]')).toHaveCount(0);
+  await expect(graph.locator('[data-agent="end"]')).toBeVisible();
   await expect(graph.locator('[data-agent="end"]')).toHaveAttribute("data-state", "done");
-  await expect(page.getByTestId("agent-now")).toHaveText("Stopped: enough of the code was tested.");
   // Desktop draws the loop back to the analyzer; a phone says it in words.
   if (info.project.name === "desktop") await expect(page.getByTestId("loop-line")).toBeVisible();
   else await expect(graph.getByText("Then back to Read the code for the next round.")).toBeVisible();
@@ -120,8 +133,8 @@ test("every failed or changed test, and the run, say what to do next", async ({ 
   await startRun(page);
   await expect(page.getByTestId("next-step")).toContainText("What to do next: Wait");
   await waitForStop(page);
-  await expect(page.getByTestId("next-step")).toContainText("Read the failed test below");
-  const todo = page.getByTestId("what-to-do");
+  await expect(page.getByTestId("first-bug")).toContainText("Why it failed:");
+  const todo = page.getByTestId("test-results").getByTestId("what-to-do");
   // 1 possible bug + 2 tests whose expected result the AI changed.
   await expect(todo).toHaveCount(3);
   await page.getByRole("button", { name: /^Failed/ }).click();

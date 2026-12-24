@@ -1,6 +1,6 @@
 "use client";
 /**
- * Run results: the answer first (one sentence), the counts, then the tabs:
+ * Run results: the answer first (one sentence, then why the first possible bug failed), the counts, then the tabs:
  * Test results (default) | Possible bugs | Your code | How the run went.
  */
 import dynamic from "next/dynamic";
@@ -12,9 +12,10 @@ import { BugsPanel } from "@/components/BugsPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ProgressPanel } from "@/components/ProgressPanel";
 import { TestResults } from "@/components/TestResults";
+import { WhyFailed } from "@/components/WhyFailed";
 import { formatPct } from "@/lib/format";
 import { runSource } from "@/lib/run-source";
-import { countTests, possibleBugs, resultSentence, STOP_LABEL, type RunState } from "@/lib/run-state";
+import { countTests, possibleBugs, resultSentence, type RunState, type TestState } from "@/lib/run-state";
 import { useRun } from "@/lib/run-store";
 import { nextStep } from "@/lib/what-to-do";
 
@@ -30,11 +31,22 @@ export default function RunPage() {
   const runId = decodeURIComponent(id);
   const run = useRun(runId);
   const [tab, setTab] = useState<Tab>("results");
+  const [shown, setShown] = useState<{ testId: string | null; times: number }>({ testId: null, times: 0 });
 
   const input = run.started?.input;
   const file = input ? (input.kind === "paste" ? input.fileName : input.filePath) : "…";
   const phase = run.failed ? "failed" : run.stopped ? "finished" : "running";
   const result = resultSentence(run);
+
+  const bugs = possibleBugs(run);
+  const firstBug = bugs[0];
+
+  /** Open one test's row in the Test results tab, whatever filter was set there. */
+  function seeTest(testId: string) {
+    setTab("results");
+    setShown((s) => ({ testId, times: s.times + 1 }));
+    requestAnimationFrame(() => document.querySelector(`[data-testid="test-${CSS.escape(testId)}"]`)?.scrollIntoView({ block: "center" }));
+  }
 
   function openBug(testId: string) {
     setTab("checks");
@@ -85,24 +97,22 @@ export default function RunPage() {
       />
 
       <div className="flex flex-col gap-5 px-4 py-5 sm:px-3">
-        <p
-          role="status"
-          data-testid="result-sentence"
-          className={`rounded-panel border-l-4 bg-surface px-4 py-3 text-section font-semibold ${
-            result.tone === "bug" ? "border-carmine text-carmine" : result.tone === "failed" ? "border-carmine text-ink" : "border-ink text-ink"
-          }`}
+        <section
+          aria-label="Result"
+          className={`flex flex-col gap-1 rounded-panel border-l-4 bg-surface px-4 py-3 ${result.tone === "neutral" ? "border-ink" : "border-carmine"}`}
         >
-          {result.text}
-          {run.stopped && (
-            <span className="block text-body font-normal text-ink-muted" data-testid="run-heading">
-              Stopped: {STOP_LABEL[run.stopped.reason]}
-            </span>
+          <p role="status" data-testid="result-sentence" className={`text-section font-semibold ${result.tone === "bug" ? "text-carmine" : "text-ink"}`}>
+            {result.text}
+          </p>
+          {run.stopped && firstBug ? (
+            <FirstBug test={firstBug} more={bugs.length - 1} onSeeTest={() => seeTest(firstBug.id)} onSeeAll={() => setTab("checks")} />
+          ) : (
+            <p data-testid="next-step">
+              <span className="font-semibold">What to do next: </span>
+              {nextStep(run)}
+            </p>
           )}
-          <span className="mt-1 block text-body font-normal text-ink" data-testid="next-step">
-            <span className="font-semibold">What to do next: </span>
-            {nextStep(run)}
-          </span>
-        </p>
+        </section>
 
         <AgentGraph run={run} />
 
@@ -111,7 +121,7 @@ export default function RunPage() {
         <Tabs run={run} tab={tab} setTab={setTab} />
 
         <div role="tabpanel" aria-label={TAB_LABEL[tab]} className="min-w-0">
-          {tab === "results" && <TestResults run={run} onOpenBug={openBug} />}
+          {tab === "results" && <TestResults key={shown.times} run={run} onOpenBug={openBug} initialOpen={shown.testId} />}
           {tab === "checks" && <BugsPanel run={run} />}
           {tab === "code" && <YourCode runId={runId} run={run} />}
           {tab === "activity" && (
@@ -138,6 +148,25 @@ function StatusPill({ phase }: { phase: "running" | "finished" | "failed" }) {
       <span aria-hidden>{s.mark}</span>
       {s.text}
     </span>
+  );
+}
+
+/** Why the first possible bug failed, in one sentence, and the way to its test. */
+function FirstBug({ test, more, onSeeTest, onSeeAll }: { test: TestState; more: number; onSeeTest: () => void; onSeeAll: () => void }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1" data-testid="first-bug">
+      <WhyFailed test={test} />
+      <p className="flex flex-wrap gap-x-5 gap-y-1">
+        <button type="button" onClick={onSeeTest} className="text-cobalt hover:underline">
+          See the test
+        </button>
+        {more > 0 && (
+          <button type="button" onClick={onSeeAll} className="text-cobalt hover:underline">
+            See {more} more possible {more === 1 ? "bug" : "bugs"}
+          </button>
+        )}
+      </p>
+    </div>
   );
 }
 

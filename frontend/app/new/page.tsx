@@ -8,7 +8,6 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { PrivacyNote } from "@/components/PrivacyNote";
 import { SAMPLE_CODE, SAMPLE_FILE_NAME } from "@/fixtures/sample-run";
 import { runSource } from "@/lib/run-source";
 
@@ -97,13 +96,14 @@ export default function NewRun() {
           <SourceTabs source={source} setSource={setSource} />
           {source === "paste" ? (
             <>
-              <div className="h-[min(60dvh,640px)] min-h-[300px] overflow-hidden rounded-panel border border-rule bg-surface" data-testid="editor">
-                <CodeEditor value={code} onChange={setCode} label="Code to test" readOnly={false} annotations={{}} />
-              </div>
               <label className="flex max-w-sm flex-col gap-1">
                 <span className="text-ink-muted">File name</span>
                 <input value={fileName} onChange={(e) => setFileName(e.target.value)} className={input} spellCheck={false} />
               </label>
+              {/* No fixed height: the box is as tall as the code, so its last line is never hidden. */}
+              <div className="min-h-[300px] overflow-hidden rounded-panel border border-rule bg-surface" data-testid="editor">
+                <CodeEditor value={code} onChange={setCode} label="Code to test" readOnly={false} annotations={{}} />
+              </div>
             </>
           ) : (
             <div role="tabpanel" className="flex flex-col gap-4 rounded-panel border border-rule bg-surface p-4">
@@ -152,7 +152,6 @@ export default function NewRun() {
               </li>
             </ul>
           </div>
-          <PrivacyNote />
           {runSource.kind === "mock" && <p className="text-caption text-ink-muted">Demo mode: every run replays a built-in example on pricing.js.</p>}
         </aside>
       </div>

@@ -37,9 +37,9 @@ function linesOf(test: TestState): Array<{ check: Check; actual: Actual }> {
   return checks.map((check, i) => ({ check, actual: actuals[i]! }));
 }
 
-export function TestResults({ run, onOpenBug }: { run: RunState; onOpenBug: (testId: string) => void }) {
+export function TestResults({ run, onOpenBug, initialOpen = null }: { run: RunState; onOpenBug: (testId: string) => void; initialOpen?: string | null }) {
   const [filter, setFilter] = useState<ResultFilter>("all");
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(initialOpen);
   const counts = countTests(run);
   const count: Record<ResultFilter, number> = { all: counts.conditions, works: counts.works, fails: counts.fails };
 

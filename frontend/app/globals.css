@@ -8,7 +8,6 @@
   --color-rule: #d3dae0;
   --color-cobalt: #2853c2; /* main action, links, coverage: lines */
   --color-carmine: #b0203f; /* possible bugs in the code (the only blame colour) */
-  --color-ochre: #8f6400; /* notes (the privacy note) */
   --color-teal: #00897b; /* chart only: coverage: branches (dataviz-validated pair with cobalt) */
   --color-white: #ffffff;
   --color-surface: #ffffff; /* panels, tables, the editor */

@@ -297,6 +297,24 @@ The user's words: "when the test cases run we should be able to understand what 
 - **Run level:** under the result sentence, one "What to do next" line: possible bugs → "Read the N failed tests below, starting with the first."; all passed → "Nothing to fix. N% of lines were tested; the rest has no tests yet."; running → "Wait: results fill in as each round finishes."; nothing tested → how to make the code loadable.
 - Fixed rules (`frontend/lib/what-to-do.ts`), no AI.
 
+## 3j. The bug first (2026-12-24, changes 3i and Home)
+
+A reader must see the bug without scrolling past the graph.
+
+```
+| Your code works in 8 of 9 conditions tested. 1 possible bug.
+| Why it failed: the test sent GET /users/99999. The response should be 404, but your code answered 200 "OK".   See the test
+ [ agent graph, 3h ]
+ [ Tests run | Passed | Failed | Code tested ]
+```
+
+- **Two lines at the top:** the result sentence, then the "Why it failed" sentence (3g) of the first possible bug, in place of "What to do next". A large red "should give / your code gave" box was tried here and rejected as too much (user, 2026-12-24). What to do stays on the test's row.
+- **"See the test"** opens that test's row, whatever filter is set. With more than one bug, "See N more possible bugs" opens the Possible bugs tab.
+- **The middle stays as it was** (user, 2026-12-24): the full agent graph, then the four count boxes, always open. A version that closed them to one line each was tried and rejected. The stop reason stands only in the graph.
+- **Home** is the header and the recent runs only (user, 2026-12-24). The three "How it works" cards, and the worked example that briefly replaced them, are removed.
+
+- **New test run** no longer shows the free-tier Gemini privacy note (user, 2026-12-24); the `ochre` token went with it.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.
@@ -320,7 +338,7 @@ The user's words: "when the test cases run we should be able to understand what 
 ## 6. Quality floor
 
 - Works down to 375px wide with no sideways scrolling.
-- One vertical scroll for the page's content (2026-12-24): the Your code view is as tall as its code, so the page's own scrollbar reaches the last line. Only the New test run editor and the sidebar's run list scroll by themselves, and the sidebar's scrollbar is `sidebar-text` so it can be seen.
+- One vertical scroll for the page's content (2026-12-24): the Your code view is as tall as its code, so the page's own scrollbar reaches the last line. The New test run code box grows with its code too, with the file name above it. Only the sidebar's run list scrolls by itself, and its scrollbar is `sidebar-text` so it can be seen.
 - Panels fill the content width (2026-12-24): the side margin is 12px (16px on a phone), with no empty right half on a wide screen. How the run went puts the chart and the steps side by side from 1280px; the failure notes and the GitHub form are as wide as their panel.
 - Visible keyboard focus. A whole run can be done with the keyboard alone.
 - Respects `prefers-reduced-motion`.

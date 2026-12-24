@@ -15,7 +15,7 @@ export async function startRun(page: Page) {
 
 /** Wait until the recorded run has finished. */
 export async function waitForStop(page: Page) {
-  await expect(page.getByTestId("run-heading")).toHaveText("Stopped: enough of the code was tested", { timeout: 30_000 });
+  await expect(page.getByTestId("agent-now")).toHaveText("Stopped: enough of the code was tested.", { timeout: 30_000 });
 }
 
 export async function openTab(page: Page, name: RegExp) {
