@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { AgentGraph } from "@/components/AgentGraph";
 import { BugsPanel } from "@/components/BugsPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ProgressPanel } from "@/components/ProgressPanel";
@@ -15,6 +16,7 @@ import { formatPct } from "@/lib/format";
 import { runSource } from "@/lib/run-source";
 import { countTests, possibleBugs, resultSentence, STOP_LABEL, type RunState } from "@/lib/run-state";
 import { useRun } from "@/lib/run-store";
+import { nextStep } from "@/lib/what-to-do";
 
 const CodeEditor = dynamic(() => import("@/components/CodeEditor").then((m) => m.CodeEditor), {
   ssr: false,
@@ -96,7 +98,13 @@ export default function RunPage() {
               Stopped: {STOP_LABEL[run.stopped.reason]}
             </span>
           )}
+          <span className="mt-1 block text-body font-normal text-ink" data-testid="next-step">
+            <span className="font-semibold">What to do next: </span>
+            {nextStep(run)}
+          </span>
         </p>
+
+        <AgentGraph run={run} />
 
         <Counts run={run} />
 

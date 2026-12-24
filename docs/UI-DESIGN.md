@@ -261,6 +261,42 @@ The user's words: "for failed tests it is not showing the reason it failed and i
 - **A passing test whose expected result the AI changed says so,** in the same place with a grey edge: "Check this: the AI changed the expected result of `shippingCost(500)` from `0` to `40` to make this test pass. If `0` was right, your code has a bug." A fix that changed only the set-up shows no warning.
 - Fixed rules (`frontend/lib/why-failed.ts`), no AI. The raw error and the stack trace stay in the opened row.
 
+## 3h. Agent graph (2026-12-24, adds to the run page)
+
+The loop is a LangGraph graph of six agents; the page must show that it is a loop, and which agent works now. It also serves as the paper's agent-graph figure.
+
+```
+ Round 2 of up to 6
+ ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐   ┌────────────┐
+ │Read the    │ ▸ │Write tests │ ▸ │Run tests   │ ▸ │Fix failing │ ▸ │Measure code│ ▸ │Stop or     │ ▸ Stop
+ │code        │   │            │   │            │   │tests       │   │tested      │   │go on       │
+ │analyzer    │   │test_writer │   │runner      │   │repairer    │   │measure     │   │decide      │
+ └────────────┘   └────────────┘   └━━━━━━━━━━━━┘   └────────────┘   └────────────┘   └────────────┘
+       ▲                                                                                    │
+       └──────────────────────────────── next round ────────────────────────────────────────┘
+ Now: Run tests. The tests the AI wrote run in an isolated container; nothing runs on your computer.
+```
+
+- **Where:** directly under the result sentence, on every tab, so the user never has to look for it.
+- **Each node:** the plain step name (body) with the agent name under it (caption, mono: it is a name in the code).
+- **State:** the running node has a cobalt border and "in progress" for screen readers; done nodes in this round are ink; nodes not reached yet are muted. A run that failed marks its node carmine ("stopped here").
+- **The loop:** a line from Stop or go on back to Read the code, labelled "next round". The **Stop** end shows the stop reason when the run ends ("Stopped: enough of the code was tested").
+- **"Now:" sentence:** one line saying what the running agent does, in plain words. Fixed text per step, no AI.
+- **Phone:** the nodes stack in a vertical list; the loop line becomes the sentence "Then back to Read the code for the next round."
+- No motion: the highlight moves when the event arrives, without animation.
+
+## 3i. What to do (2026-12-24, adds to 3g)
+
+The user's words: "when the test cases run we should be able to understand what it ran and what was the result and what should we do."
+
+- **Every row note has three parts:** what ran (Input column + "Why it failed"), the result (Result badge + Actual output), and **"What to do:"**, one plain action:
+  - Possible bug: "If `0` is the right result for `shippingCost(500)`, fix your code; the test stays as a check. If it is not, ignore this test."
+  - Being fixed: "Nothing yet: wait for the AI's fix."
+  - Could not run: "Make the file loadable on its own (install or fake the missing module), then run again."
+  - Expected result changed by the AI: "Decide which result is right. If `0` was, fix your code."
+- **Run level:** under the result sentence, one "What to do next" line: possible bugs → "Read the N failed tests below, starting with the first."; all passed → "Nothing to fix. N% of lines were tested; the rest has no tests yet."; running → "Wait: results fill in as each round finishes."; nothing tested → how to make the code loadable.
+- Fixed rules (`frontend/lib/what-to-do.ts`), no AI.
+
 ## 4. Principles
 
 1. **Colour means blame.** Cobalt means the test was wrong, carmine means the code, ochre means the oracle isn't sure. No colour is used just for decoration.

@@ -98,3 +98,33 @@ test("a passing test whose expected result the AI changed asks the user to check
   await expect(notes).toHaveCount(0);
   await expect(page.getByTestId("why-failed")).toHaveCount(1);
 });
+
+test("the agent graph shows the six agents, which one works now, and where the run stopped", async ({ page }, info) => {
+  await startRun(page);
+  const graph = page.getByTestId("agent-graph");
+  await expect(graph).toBeVisible();
+  await expect(graph.locator("[data-agent]")).toHaveCount(7);
+  // While the run is live, exactly one agent is marked as working, and the sentence says what it does.
+  await expect(graph.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(page.getByTestId("agent-now")).toContainText("Now:");
+  await waitForStop(page);
+  await expect(graph.locator('[aria-current="step"]')).toHaveCount(0);
+  await expect(graph.locator('[data-agent="end"]')).toHaveAttribute("data-state", "done");
+  await expect(page.getByTestId("agent-now")).toHaveText("Stopped: enough of the code was tested.");
+  // Desktop draws the loop back to the analyzer; a phone says it in words.
+  if (info.project.name === "desktop") await expect(page.getByTestId("loop-line")).toBeVisible();
+  else await expect(graph.getByText("Then back to Read the code for the next round.")).toBeVisible();
+});
+
+test("every failed or changed test, and the run, say what to do next", async ({ page }) => {
+  await startRun(page);
+  await expect(page.getByTestId("next-step")).toContainText("What to do next: Wait");
+  await waitForStop(page);
+  await expect(page.getByTestId("next-step")).toContainText("Read the failed test below");
+  const todo = page.getByTestId("what-to-do");
+  // 1 possible bug + 2 tests whose expected result the AI changed.
+  await expect(todo).toHaveCount(3);
+  await page.getByRole("button", { name: /^Failed/ }).click();
+  await expect(todo).toHaveCount(1);
+  await expect(todo).toContainText("What to do: If applyDiscount(100, -5) should stop with an error matching /between 0 and 100/, fix your code");
+});

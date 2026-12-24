@@ -4,7 +4,7 @@
  * (docs/UI-DESIGN.md 3d).
  */
 import { bugReportMarkdown } from "@/lib/bug-report";
-import { WhyFailed } from "@/components/WhyFailed";
+import { WhatToDo, WhyFailed } from "@/components/WhyFailed";
 import { possibleBugs, type RunState, type TestState } from "@/lib/run-state";
 
 export function BugsPanel({ run }: { run: RunState }) {
@@ -59,7 +59,10 @@ function BugCard({ test }: { test: TestState }) {
         {test.name}
       </h3>
 
-      <WhyFailed test={test} className="max-w-[90ch]" />
+      <div className="max-w-[90ch]">
+        <WhyFailed test={test} />
+        <WhatToDo test={test} />
+      </div>
 
       {test.assertion ? (
         <dl className="grid gap-3 sm:grid-cols-2">

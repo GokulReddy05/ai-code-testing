@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { actualsFor, checksIn, type Actual, type Check } from "@/lib/checks";
-import { ChangedExpectationNote, WhyFailed } from "@/components/WhyFailed";
+import { ChangedExpectationNote, WhatToDo, WhyFailed } from "@/components/WhyFailed";
 import { changedExpectations } from "@/lib/why-failed";
 import { byFunction, countTests, inFilter, type ResultFilter, type RunState, type TestState, type TestStatus } from "@/lib/run-state";
 
@@ -195,6 +195,7 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
               <WhyFailed test={test} />
               <ChangedExpectationNote test={test} />
               {test.status === "failed" && <p className="mt-1 text-ink-muted">The AI is now checking whether the test is wrong.</p>}
+              <WhatToDo test={test} />
             </div>
           </td>
         </tr>

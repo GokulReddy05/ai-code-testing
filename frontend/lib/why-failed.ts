@@ -81,7 +81,7 @@ export function changedExpectations(test: Pick<TestState, "status" | "code" | "t
 const firstLine = (s?: string) => (s ?? "").split("\n").find((l) => l.trim())?.trim() ?? "";
 const isRequest = (k: Check) => /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) /.test(k.input);
 
-function shouldThrow(check?: Check): Part[] {
+export function shouldThrow(check?: Check): Part[] {
   const what = check?.expected.replace(/^throws\s+/, "");
   if (!what || what === "an error") return [t("stop with an error")];
   return what.startsWith("/") ? [t("stop with an error matching "), c(what)] : [t("stop with "), c(what)];
