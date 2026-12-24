@@ -7,7 +7,7 @@
  * a generated test fail on a real bug instead of locking the bug in.
  */
 import type { IntentClause, IntentSpec, Unit } from "@testingtool/core";
-import { projectRules, type ProjectContext } from "../test-file.ts";
+import { apiRules, projectRules, type ApiContext, type ProjectContext } from "../test-file.ts";
 
 export const WRITE_TESTS_ID = "write-tests";
 
@@ -26,6 +26,8 @@ export interface WriteTestsInput {
   openClauses?: IntentClause[];
   /** Project mode: tests may also use `pkg` and the listed dev tools. Omit for a pasted file. */
   project?: ProjectContext;
+  /** The file's routes, when the run writes API tests. */
+  api?: ApiContext;
 }
 
 export const WRITE_TESTS_SYSTEM = `You write unit tests for JavaScript and TypeScript code.
@@ -73,9 +75,10 @@ export function writeTestsPrompt(input: WriteTestsInput): { system: string; inpu
     `\`mod\` is require("./${input.fileName}"). Exported names: ${targets.filter((u) => u.exported && !u.name.includes(".")).map((u) => u.name).join(", ") || "(see source)"}.`,
     ...(input.project && isEsModule(input.source) ? [ESM_NOTE] : []), // a repo file runs as written; a pasted file is converted to CommonJS first
     ...(input.project ? [projectRules(input.project)] : []),
+    ...(input.api ? [apiRules(input.api)] : []),
     "",
-    "What each function is meant to do (from names, signatures and docs):",
-    targets.map((u) => describeIntent(u.name, u.intent)).join("\n") || "(no functions found)",
+    `What each function${input.api ? " and route" : ""} is meant to do (from names, signatures and docs):`,
+    (input.api ? input.units : targets).map((u) => describeIntent(u.name, u.intent)).join("\n") || "(no functions found)",
     "",
     "Source, with line numbers:",
     numbered,

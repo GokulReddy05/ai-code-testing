@@ -13,9 +13,10 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { RunEvent, RunInput } from "@testingtool/core";
+import type { RunEvent, RunInput, RunSettings } from "@testingtool/core";
 import { GeminiClient, Generator, pickFlashLite, type ProjectContext } from "@testingtool/generator";
 import type { Trust } from "@testingtool/sandbox";
+import { apiTools } from "./api-tests.ts";
 import { RunStore } from "./checkpoint.ts";
 import { runEngine } from "./engine.ts";
 import { fakeableImports, projectContext } from "./project.ts";
@@ -160,6 +161,9 @@ function print(e: RunEvent) {
   }
 }
 
+/** API tests need a modern Node (supertest 7); BugsJS subjects keep unit tests only, as in the evaluation. */
+const testKinds = (spec: RunSpec): RunSettings["testKinds"] => (spec.trust === "benchmark" ? ["unit"] : ["unit", "api"]);
+
 async function main() {
   const fromArgs = specFromArgs();
   const envFile = path.join(REPO, ".env");
@@ -201,10 +205,10 @@ async function main() {
       targetFile: spec.targetFile,
       ...(spec.readme !== undefined ? { readme: spec.readme } : {}),
       ...(spec.project ? { project: spec.project } : {}),
-      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: ["unit"], intentCoverage: spec.intentCoverage },
+      settings: { coverageTarget: spec.coverageTarget, maxRounds: spec.maxRounds, testKinds: testKinds(spec), intentCoverage: spec.intentCoverage },
       maxTestsPerRound: spec.maxTests,
       writer: generator,
-      session: new DockerSession({ source: spec.sessionSource, targetFile: spec.targetFile, image: spec.image, trust: spec.trust }),
+      session: new DockerSession({ source: spec.sessionSource, targetFile: spec.targetFile, image: spec.image, trust: spec.trust, tools: apiTools(spec.targetFile, spec.source, { testKinds: testKinds(spec) }) }),
       store,
       onEvent: print,
       manifestExtras: { image: spec.image, trust: spec.trust, gitCommit: gitCommit() },

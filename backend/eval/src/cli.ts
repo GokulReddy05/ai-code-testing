@@ -3,6 +3,8 @@
  *
  *   npm run eval -- --project express --bugs 1-5 [--config langgraph|testpilot]
  *
+ *   npm run eval -- --project express --bugs 11 --relabel     (label finished langgraph runs again; no AI calls)
+ *
  * Re-running the same command continues: finished bugs are skipped, and a bug paused by the
  * daily quota resumes from its checkpoint (cached AI answers make the repeat free).
  * Results: backend/eval/results/<project>/<config>/bug-<N>.json (committed: the paper's data).
@@ -13,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
-import { CONFIGS, runBug, type Config } from "./run-bug.ts";
+import { CONFIGS, relabelBug, runBug, type Config } from "./run-bug.ts";
 import { parseBugList, prepareSubject, readBugMeta } from "./subjects.ts";
 
 const REPO = path.resolve(import.meta.dirname, "../../..");
@@ -39,6 +41,7 @@ async function main() {
       config: { type: "string", default: "langgraph" },
       repo: { type: "string" },
       dataset: { type: "string" },
+      relabel: { type: "boolean", default: false },
     },
   });
   const project = values.project!.toLowerCase();
@@ -49,6 +52,16 @@ async function main() {
   const dataset = path.resolve(values.dataset ?? path.join(REPO, "..", "bug-dataset"));
   if (!existsSync(path.join(repo, ".git"))) throw new Error(`No ${project} git clone at ${repo} (clone github.com/BugsJS/${project} there, with tags)`);
   const meta = existsSync(dataset) ? readBugMeta(dataset, project) : new Map();
+
+  if (values.relabel) {
+    if (config !== "langgraph") throw new Error("--relabel works on langgraph runs only");
+    for (const bug of parseBugList(values.bugs)) {
+      const subject = prepareSubject({ repo, project, bug, subjectsDir: path.join(EVAL, "subjects"), meta: meta.get(bug) });
+      const r = await relabelBug({ subject, runsDir: path.join(REPO, "runs"), resultsDir: path.join(EVAL, "results") });
+      console.log(`Bug ${bug} relabelled: ${r.labelled.length} versions, ${JSON.stringify(r.summary)}${r.labelProblem ? `\n  labelling problem: ${r.labelProblem.split("\n")[0]}` : ""}`);
+    }
+    return;
+  }
 
   const envFile = path.join(REPO, ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);

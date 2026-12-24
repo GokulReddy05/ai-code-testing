@@ -71,7 +71,7 @@ export function Sidebar() {
       ) : runs.length === 0 ? (
         <p className="px-4 py-2 text-caption text-sidebar-text">No runs yet. Start one to see it here.</p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:var(--color-sidebar-hover)_transparent] [scrollbar-width:thin]" data-testid="recent-runs">
+        <ul className="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:var(--color-sidebar-text)_transparent] [scrollbar-width:thin]" data-testid="recent-runs">
           {runs.map((r) => {
             const d = describe(r);
             const isCurrent = r.runId === current;

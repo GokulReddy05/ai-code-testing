@@ -11,7 +11,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { DockerSession, fakeableImports, projectContext, RunStore, runEngine, toCommonJs, type SessionSource } from "@testingtool/engine";
+import { apiTools, DockerSession, fakeableImports, projectContext, RunStore, runEngine, toCommonJs, type SessionSource } from "@testingtool/engine";
 import { GeminiClient, Generator, pickFlashLite } from "@testingtool/generator";
 import type { Launcher, StartRunRequest } from "./runs.ts";
 
@@ -95,7 +95,7 @@ export function realLauncher(opts: { repoRoot: string; runsDir: string }): Launc
       settings: req.settings,
       maxTestsPerRound: MAX_TESTS_PER_ROUND,
       writer: generator,
-      session: new DockerSession({ source: sessionSource, targetFile, image: IMAGE, trust: "user" }),
+      session: new DockerSession({ source: sessionSource, targetFile, image: IMAGE, trust: "user", tools: apiTools(targetFile, source, req.settings) }),
       store,
       onEvent: emit,
       manifestExtras: { image: IMAGE, trust: "user", gitCommit: null },

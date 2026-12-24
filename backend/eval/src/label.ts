@@ -77,7 +77,7 @@ export interface LabelOptions {
 
 export interface LabelResult {
   versions: LabelledVersion[];
-  /** Set when the labelling file could not even load on one side (then no truth is trusted). */
+  /** Set when no version could be run on one side (then no truth is trusted). */
   problem?: string;
 }
 
@@ -96,11 +96,9 @@ export async function labelVersions(versions: readonly TestVersion[], opts: Labe
   if (versions.length === 0) return { versions: [] };
   const repeats = opts.repeats ?? 3;
   // A version with a syntax error can pass on neither side, and one such body would stop the whole file from loading.
-  const file = assembleTestFile(
-    opts.targetFile,
-    versions.filter((v) => compiles(v.body)).map((v) => ({ name: versionKey(v), body: v.body })),
-    opts.project,
-  );
+  const valid = versions.filter((v) => compiles(v.body));
+  const fileOf = (vs: readonly TestVersion[]) => assembleTestFile(opts.targetFile, vs.map((v) => ({ name: versionKey(v), body: v.body })), opts.project);
+  const file = fileOf(valid);
   const outcomes: Record<"buggy" | "fixed", Map<string, Outcome[]>> = { buggy: new Map(), fixed: new Map() };
   for (const which of ["buggy", "fixed"] as const) {
     const session = opts.session(which);
@@ -108,8 +106,21 @@ export async function labelVersions(versions: readonly TestVersion[], opts: Labe
       await session.prepare();
       for (let i = 0; i < repeats; i++) {
         const run = await session.run(file);
-        if (!run.reportFound) return { versions: [], problem: `The labelling file did not load on the ${which} version:\n${run.stderrTail}` };
-        const byTitle = new Map(run.cases.map((c) => [c.title, c.outcome]));
+        const cases = [...run.cases];
+        if (!run.reportFound) {
+          // One test can take the whole process down (Express bug 11: an assertion thrown inside a
+          // callback). Run each version in a file of its own, so a crash counts only against itself.
+          let anyReport = false;
+          if (valid.length > 1) {
+            for (const v of valid) {
+              const alone = await session.run(fileOf([v]));
+              anyReport ||= alone.reportFound;
+              cases.push(...alone.cases);
+            }
+          }
+          if (!anyReport) return { versions: [], problem: `The labelling file did not load on the ${which} version:\n${run.stderrTail}` };
+        }
+        const byTitle = new Map(cases.map((c) => [c.title, c.outcome]));
         for (const v of versions) {
           const k = versionKey(v);
           const list = outcomes[which].get(k) ?? [];

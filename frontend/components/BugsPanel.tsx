@@ -59,7 +59,7 @@ function BugCard({ test }: { test: TestState }) {
         {test.name}
       </h3>
 
-      <div className="max-w-[90ch]">
+      <div>
         <WhyFailed test={test} />
         <WhatToDo test={test} />
       </div>

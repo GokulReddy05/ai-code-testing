@@ -2,7 +2,7 @@
  * Prompt for the Repairer agent: fix a failing test (at most 2 tries). A test that still fails
  * after the last try is kept and reported as a possible bug in the code.
  */
-import { projectRules, type ProjectContext } from "../test-file.ts";
+import { apiRules, projectRules, type ApiContext, type ProjectContext } from "../test-file.ts";
 import { ESM_NOTE, isEsModule } from "./write-tests.ts";
 
 export const REPAIR_TEST_ID = "repair-test";
@@ -19,6 +19,8 @@ export interface RepairTestInput {
   lostInputs?: string[];
   /** Project mode: the test may also use `pkg` and the listed dev tools. */
   project?: ProjectContext;
+  /** The file's routes, when the run writes API tests. */
+  api?: ApiContext;
 }
 
 export const REPAIR_TEST_SYSTEM = `You fix a unit test that failed.
@@ -44,6 +46,7 @@ export function repairTestPrompt(input: RepairTestInput): { system: string; inpu
       `File under test: ${input.fileName}`,
       `What the code is meant to do: ${input.intentSummary}`,
       ...(input.project ? [projectRules(input.project)] : []),
+      ...(input.api ? [apiRules(input.api)] : []),
       ...(input.project && isEsModule(input.source) ? [ESM_NOTE] : []), // a repo file runs as written; a pasted file is converted to CommonJS first
       "",
       `Test "${input.testName}":`,

@@ -47,3 +47,13 @@ describe("a fix that changed the expected result", () => {
     expect(changed("assert.equal(mod.f(1), 'x');", 'mod.reset(); assert.equal(mod.f(1), "x");')).toEqual([]);
   });
 });
+
+describe("an API test (run-20261224-115449-7405)", () => {
+  const code = "const res = await request(app).get('/users/99999').expect(404);\nassert.strictEqual(typeof res.body.error, 'string');";
+  it("blames the request whose status was wrong, not the check on its body", () => {
+    expect(say({ code, message: 'expected 404 "Not Found", got 200 "OK"' })).toBe('the test sent GET /users/99999. The response should be 404, but your code answered 200 "OK".');
+  });
+  it("a wrong body is about the request that returned it", () => {
+    expect(say({ code, assertion: { expected: "string", actual: "undefined" } })).toBe("the test sent GET /users/99999. Afterwards typeof res.body.error should be 'string', but it was undefined.");
+  });
+});

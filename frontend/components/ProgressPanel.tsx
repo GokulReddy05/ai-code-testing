@@ -9,7 +9,7 @@ export function ProgressPanel({ run }: { run: RunState }) {
   const settings = run.started?.settings;
   const currentRound = run.rounds.at(-1)?.round ?? 0;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="progress-panel">
       <CoverageChart points={run.coverage} target={settings?.coverageTarget ?? 90} maxRounds={settings?.maxRounds ?? 6} />
       <section aria-labelledby="steps-title">
         <h3 id="steps-title" className="mb-3 text-section font-medium">

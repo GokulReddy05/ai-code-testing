@@ -21,6 +21,7 @@ import { STEPS, type Coverage, type IntentSpec, type RunEvent, type RunInput, ty
 import { assembleTestFile, BudgetError, InvalidResponseError, QuotaError, type GeneratedTestDraft, type ProjectContext, type RepairTestInput, type Usage, type WriteTestsInput } from "@testingtool/generator";
 import type { EngineState, EngineTest, RunStore } from "./checkpoint.ts";
 import type { RoundRun, TestSession } from "./session.ts";
+import { apiRoutes } from "./api-tests.ts";
 import { failureKind } from "./failure-kind.ts";
 import { lostInputs } from "./test-inputs.ts";
 import { runGraph } from "./graph.ts";
@@ -140,6 +141,11 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   const maxTests = opts.maxTestsPerRound ?? 6;
   const useIntent = opts.settings.intentCoverage !== false;
   const knownClauses = () => new Set(state.clauses.map((c) => c.id));
+  // The routes API tests are written for; undefined when the file has none (or the run asks for unit tests only).
+  const api = () => {
+    const routes = apiRoutes(opts.source, state.units, opts.settings);
+    return routes.length > 0 ? { routes: routes.map((u) => u.name) } : undefined;
+  };
   // Set by executeSuite (also from inside the repair step), read by the measure step.
   let lastRun = null as RoundRun | null;
 
@@ -179,7 +185,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
   /** Run every test still in the suite (active and possible bugs) once, and record each outcome. */
   const executeSuite = async (round: number): Promise<void> => {
     const inSuite = state.tests.filter((t) => t.state === "active" || t.state === "possible-bug");
-    const file = assembleTestFile(opts.targetFile, inSuite.map((t) => ({ name: t.name, body: t.body })), opts.project);
+    const file = assembleTestFile(opts.targetFile, inSuite.map((t) => ({ name: t.name, body: t.body })), opts.project, api());
     lastRun = await opts.session.run(file);
     const run = lastRun;
     const byName = new Map(run.cases.map((c) => [c.title, c]));
@@ -227,7 +233,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
 
   /** The units a test targets (all callable units when it names none): their intent goes into the repair prompt. */
   const unitsFor = (t: EngineTest) => {
-    const callable = state.units.filter((u) => u.kind !== "route");
+    const callable = api() ? state.units : state.units.filter((u) => u.kind !== "route");
     const targeted = callable.filter((u) => t.targets.includes(u.name));
     return targeted.length > 0 ? targeted : callable;
   };
@@ -256,6 +262,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
           intentSummary: unitsFor(t).map((u) => documentedIntent(u.intent)).join("\n"),
           ...(t.lostInputs?.length ? { lostInputs: t.lostInputs } : {}),
           ...(opts.project ? { project: opts.project } : {}),
+          ...(api() ? { api: api()! } : {}),
         });
         answers.push({ t, body: fix.body });
       }
@@ -329,6 +336,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
               maxTests,
               ...(useIntent ? { openClauses: state.clauses.filter((c) => state.openClauses.includes(c.id)) } : {}),
               ...(opts.project ? { project: opts.project } : {}),
+              ...(api() ? { api: api()! } : {}),
             });
           } catch (e) {
             if (!(e instanceof InvalidResponseError)) throw e;
@@ -346,7 +354,7 @@ export async function runEngine(opts: EngineOptions, resume?: EngineState): Prom
               state: "active" as const,
             }));
           state.tests.push(...fresh);
-          emit({ type: "tests.generated", round, tests: fresh.map((t) => ({ id: t.id, name: t.name, kind: "unit" as const, code: t.body, targets: t.targets })) });
+          emit({ type: "tests.generated", round, tests: fresh.map((t) => ({ id: t.id, name: t.name, kind: api() && /\brequest\s*\(/.test(t.body) ? ("api" as const) : ("unit" as const), code: t.body, targets: t.targets })) });
           break;
         }
 

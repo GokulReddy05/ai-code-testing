@@ -91,7 +91,7 @@ export default function NewRun() {
         }
       />
 
-      <div className="grid gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 px-4 py-6 sm:px-3 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Code to test" className="flex min-w-0 flex-col gap-3" data-testid="editor-pane">
           <h2 className="text-section font-semibold">1. The code to test</h2>
           <SourceTabs source={source} setSource={setSource} />
@@ -106,7 +106,7 @@ export default function NewRun() {
               </label>
             </>
           ) : (
-            <div role="tabpanel" className="flex max-w-xl flex-col gap-4 rounded-panel border border-rule bg-surface p-4">
+            <div role="tabpanel" className="flex flex-col gap-4 rounded-panel border border-rule bg-surface p-4">
               <label className="flex flex-col gap-1">
                 <span className="text-ink-muted">Repository URL</span>
                 <input

@@ -84,7 +84,7 @@ export default function RunPage() {
         }
       />
 
-      <div className="flex flex-col gap-5 px-4 py-5 sm:px-8">
+      <div className="flex flex-col gap-5 px-4 py-5 sm:px-3">
         <p
           role="status"
           data-testid="result-sentence"
@@ -115,7 +115,7 @@ export default function RunPage() {
           {tab === "checks" && <BugsPanel run={run} />}
           {tab === "code" && <YourCode runId={runId} run={run} />}
           {tab === "activity" && (
-            <div className="max-w-3xl rounded-panel border border-rule bg-surface p-5">
+            <div className="rounded-panel border border-rule bg-surface p-5">
               <ProgressPanel run={run} />
             </div>
           )}
@@ -226,7 +226,8 @@ function YourCode({ runId, run }: { runId: string; run: RunState }) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-ink-muted">The margin shows which lines the tests ran.</p>
-      <div className="h-[min(70dvh,760px)] min-h-[320px] overflow-hidden rounded-panel border border-rule bg-surface" data-testid="editor">
+      {/* No fixed height: the box is as tall as the code, so only the page scrolls. */}
+      <div className="min-h-[320px] overflow-hidden rounded-panel border border-rule bg-surface" data-testid="editor">
         <CodeEditor value={src.code} onChange={() => {}} label={`Code of ${src.fileName}`} readOnly annotations={{ lineStatus: run.lineStatus }} />
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-caption text-ink-muted" aria-label="Editor legend" data-testid="editor-legend">

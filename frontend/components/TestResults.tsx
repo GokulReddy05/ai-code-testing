@@ -191,7 +191,7 @@ function Row({ n, test, open, onToggle, onOpenBug }: { n: number; test: TestStat
         <tr className={`border-b border-rule ${open ? "bg-paper" : ""}`}>
           <td />
           <td colSpan={5} className="px-3 pb-3">
-            <div className={`sticky left-3 w-fit max-w-[min(90ch,calc(100vw-5rem))] border-l-4 bg-paper px-3 py-2 ${test.status === "possible-bug" ? "border-carmine" : "border-rule"}`}>
+            <div className={`sticky left-3 w-fit max-w-[calc(100vw-5rem)] border-l-4 lg:w-full lg:max-w-none bg-paper px-3 py-2 ${test.status === "possible-bug" ? "border-carmine" : "border-rule"}`}>
               <WhyFailed test={test} />
               <ChangedExpectationNote test={test} />
               {test.status === "failed" && <p className="mt-1 text-ink-muted">The AI is now checking whether the test is wrong.</p>}

@@ -59,3 +59,13 @@ describe("what a test checks, read from its code (real tests the AI wrote)", () 
     expect(actualsFor(checksIn("expect(() => f(-5)).toThrow(RangeError);"), { status: "passed" })[0]).toEqual({ text: "threw RangeError", state: "pass" });
   });
 });
+
+describe("API tests", () => {
+  it("lists the request first, what it sent, and each check on its response", () => {
+    const code = "const res = await request(app)\n  .post('/users')\n  .send({ name: 'Kiran' })\n  .expect(400);\nassert.strictEqual(res.body.error, 'x');";
+    expect(checksIn(code)).toEqual([
+      { input: "POST /users", expected: "400", kind: "equal", setup: ["body = { name: 'Kiran' }"] },
+      { input: "POST /users", subject: "res.body.error", expected: "'x'", kind: "equal", setup: ["body = { name: 'Kiran' }"] },
+    ]);
+  });
+});

@@ -102,6 +102,30 @@ export function resultFile(resultsDir: string, project: string, config: Config, 
   return path.join(resultsDir, project, config, `bug-${bug}.json`);
 }
 
+/** Label a finished run again (its first labelling crashed): no AI calls, the run itself is not touched. */
+export async function relabelBug(opts: Pick<RunBugOptions, "subject" | "runsDir" | "resultsDir" | "sessionFor">): Promise<BugResult> {
+  const { subject } = opts;
+  const file = resultFile(opts.resultsDir, subject.project, "langgraph", subject.bug);
+  const { labelProblem: _old, ...result } = JSON.parse(readFileSync(file, "utf8")) as BugResult;
+  const store = new RunStore(opts.runsDir, result.runId);
+  const labelling = await labelVersions(versionsToLabel(store.loadState(), store.readEvents()), {
+    targetFile: result.target,
+    project: projectContext(subject.buggyDir),
+    session: (which) => {
+      const dir = which === "buggy" ? subject.buggyDir : subject.fixedDir;
+      return opts.sessionFor?.(dir, result.target, subject.nodeImage) ?? new DockerSession({ source: { kind: "dir", dir }, targetFile: result.target, image: subject.nodeImage, trust: "benchmark" });
+    },
+  });
+  const next: BugResult = {
+    ...result,
+    labelled: labelling.versions,
+    ...(labelling.problem ? { labelProblem: labelling.problem } : {}),
+    summary: summarize(result.tests, labelling.versions),
+  };
+  writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
+  return next;
+}
+
 export async function runBug(opts: RunBugOptions): Promise<RunBugOutcome> {
   const { subject, config, generator } = opts;
   const target = subject.changedFiles[0]!;

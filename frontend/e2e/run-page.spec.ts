@@ -128,3 +128,42 @@ test("every failed or changed test, and the run, say what to do next", async ({ 
   await expect(todo).toHaveCount(1);
   await expect(todo).toContainText("What to do: If applyDiscount(100, -5) should stop with an error matching /between 0 and 100/, fix your code");
 });
+
+test("Your code has no scrollbar of its own: scrolling the page reaches the last line", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+  await startRun(page);
+  await waitForStop(page);
+  await openTab(page, /^Your code/);
+  const scroller = page.getByTestId("editor").locator(".cm-scroller");
+  await expect(scroller).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  // CodeMirror draws lines as they come into view, so scroll until the bottom is reached.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByTestId("editor").locator(".cm-line").last()).toBeInViewport({ timeout: 500 });
+    await expect(page.getByTestId("editor-legend")).toBeInViewport({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+});
+
+test("How the run went fills the content width on a wide screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "wide screens only");
+  await page.setViewportSize({ width: 1920, height: 950 });
+  await startRun(page);
+  await waitForStop(page);
+  await openTab(page, /^How the run went/);
+  const right = async (id: string) => page.getByTestId(id).evaluate((el) => el.getBoundingClientRect().right);
+  // 21px: the panel's padding and border.
+  expect(Math.abs((await right("agent-graph")) - (await right("progress-panel")))).toBeLessThanOrEqual(22);
+});
+
+test("How the run went still fits after the window is made smaller", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "resizing a window is a desktop case");
+  await startRun(page);
+  await waitForStop(page);
+  await openTab(page, /^How the run went/);
+  for (const width of [1920, 1100, 768, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    // The chart measures itself, so give it a moment to follow the window.
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
+});

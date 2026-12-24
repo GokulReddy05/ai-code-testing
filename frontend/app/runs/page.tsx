@@ -17,7 +17,7 @@ export default function AllRuns() {
           </Link>
         }
       />
-      <div className="px-4 py-6 sm:px-8">
+      <div className="px-4 py-6 sm:px-3">
         {error && (
           <p role="alert" className="mb-3 text-carmine">
             {error}

@@ -5,5 +5,6 @@ export { DockerSession, type DockerSessionOptions, type RoundRun, type SessionSo
 export { decideStop, DEFAULT_STOP_RULES, type StopRuleSettings } from "./stop-rules.ts";
 export { looksLikeEsm, toCommonJs, UnsupportedModuleError } from "./to-commonjs.ts";
 export { fakeableImports, projectContext } from "./project.ts";
+export { apiRoutes, apiTools, pastedPackages } from "./api-tests.ts";
 export { lostInputs, testInputs } from "./test-inputs.ts";
 export { failureKind, type FailureKind } from "./failure-kind.ts";

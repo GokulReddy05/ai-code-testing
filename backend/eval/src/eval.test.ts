@@ -120,6 +120,21 @@ describe("labelling in the sandbox", () => {
     expect(res.versions.map((v) => v.truth)).toEqual(["test-bug", "passes-on-buggy"]);
   });
 
+  it("a test that takes the whole process down on one version counts only against itself (Express bug 11)", async () => {
+    const session = (which: "buggy" | "fixed"): TestSession => ({
+      prepare: async () => {},
+      dispose: async () => {},
+      run: async (file) => {
+        const titles = [...file.content.matchAll(/it\("([^"]+)"/g)].map((m) => m[1]!);
+        if (which === "fixed" && titles.includes("t1/original")) return { reportFound: false, cases: [], coverage: null, lineStatus: null, stderrTail: "AssertionError" };
+        return { reportFound: true, cases: titles.map((t) => ({ fullTitle: t, title: t, outcome: which === "fixed" ? ("passed" as const) : ("failed" as const), durationMs: 1 })), coverage: null, lineStatus: null, stderrTail: "" };
+      },
+    });
+    const res = await labelVersions([{ testId: "t1", name: "a", role: "original", body: "x" }, { testId: "t2", name: "b", role: "original", body: "y" }], { targetFile: "x.js", session });
+    expect(res.problem).toBeUndefined();
+    expect(res.versions.map((v) => [v.testId, v.truth])).toEqual([["t1", "test-bug"], ["t2", "code-bug"]]);
+  });
+
   it("refuses to label when the file does not load", async () => {
     const broken: TestSession = { prepare: async () => {}, dispose: async () => {}, run: async () => ({ reportFound: false, cases: [], coverage: null, lineStatus: null, stderrTail: "SyntaxError" }) };
     const res = await labelVersions([{ testId: "t1", name: "a", role: "original", body: "x" }], { targetFile: "x.js", session: () => broken });

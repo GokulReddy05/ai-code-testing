@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Coverage } from "@testingtool/core";
 import { GENERATED_TEST_DIR } from "@testingtool/generator";
+import { pastedPackages } from "./api-tests.ts";
 import {
   createWorkspace,
   disposeWorkspace,
@@ -49,6 +50,8 @@ export interface DockerSessionOptions {
   image: string;
   trust: Trust;
   timeoutMs?: number;
+  /** Extra test tools to install, e.g. supertest for API tests. */
+  tools?: string[];
 }
 
 /** Mocha that still runs on the chosen Node (BugsJS needs Node 8). */
@@ -67,9 +70,11 @@ export class DockerSession implements TestSession {
     let hasMocha = false;
     let esm = /\.mjs$/.test(this.opts.targetFile);
     if (this.opts.source.kind === "paste") {
+      // The npm packages the pasted code loads (installed in Docker, install scripts never run).
+      const dependencies = Object.fromEntries(pastedPackages(this.opts.source.code).map((p) => [p, "latest"]));
       this.tempDir = mkdtempSync(path.join(tmpdir(), "tt-run-"));
       writeFileSync(path.join(this.tempDir, this.opts.source.fileName), this.opts.source.code);
-      writeFileSync(path.join(this.tempDir, "package.json"), JSON.stringify({ name: "tt-subject", version: "1.0.0", private: true }, null, 2));
+      writeFileSync(path.join(this.tempDir, "package.json"), JSON.stringify({ name: "tt-subject", version: "1.0.0", private: true, dependencies }, null, 2));
       sourceDir = this.tempDir;
     } else {
       sourceDir = this.opts.source.dir;
@@ -82,7 +87,7 @@ export class DockerSession implements TestSession {
       }
     }
     this.ws = await createWorkspace({ image: this.opts.image, sourceDir });
-    const tools = ["nyc@15", ...(hasMocha ? [] : [mochaFor(this.opts.image)])];
+    const tools = ["nyc@15", ...(hasMocha ? [] : [mochaFor(this.opts.image)]), ...(this.opts.tools ?? [])];
     const result = await install(this.ws, { trust: this.opts.trust, tools });
     if (!result.ok) throw new Error(`Installing dependencies failed:\n${result.logTail}`);
     if (esm) await this.prepareEsModule();

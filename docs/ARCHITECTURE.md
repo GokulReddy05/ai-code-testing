@@ -136,7 +136,14 @@ The single door to Gemini.
 ## 5. Unit tests and API tests
 
 - Both kinds are written as Mocha tests with Node's `assert`.
-- **API tests** use Supertest against the exported app object, so no real network port is needed.
+- **API tests** are written when the file defines Express routes (`app.get("/users/:id", …)`) and the run asks for them (the UI and `npm run tt` always do).
+  - **Promises:** each route's comment ("Responds 404 when there is no such user") goes into the prompt, so a test checks what the route should do, not what it does.
+  - **`app` and `request`:** the test file prepares both. `app` is the exported app, an exported router mounted in a fresh app, or the server the code starts. `listen()` on a real port is recorded, not opened, so a file that ends in `app.listen(3000)` works.
+  - **Supertest** sends the requests in memory; the container still has no network.
+  - **Pasted code** may load npm packages. They are installed in Docker with `--ignore-scripts`. Files of its own project cannot be imported: use a Git repository for that.
+- **Limits:** Express only (not Fastify or Koa); a router is tested at `/`, without the prefix its project mounts it at.
+- The BugsJS evaluation asks for unit tests only, so its prompts and results do not depend on this.
+- Example: `npm run tt -- examples/users-api.js` (one planted bug: a missing user gives 200 instead of 404).
 
 ## 5a. Files in a GitHub repo: ES modules and faked imports
 

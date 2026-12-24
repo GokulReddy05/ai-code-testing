@@ -26,7 +26,7 @@ export default function Home() {
           </Link>
         }
       />
-      <div className="flex flex-col gap-8 px-4 py-6 sm:px-8">
+      <div className="flex flex-col gap-8 px-4 py-6 sm:px-3">
         <section aria-labelledby="how-title" className="flex flex-col gap-3">
           <h2 id="how-title" className="text-section font-semibold">
             How it works

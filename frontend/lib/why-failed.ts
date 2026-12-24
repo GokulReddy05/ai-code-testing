@@ -2,7 +2,7 @@
  * Why a test failed, as one plain sentence (docs/UI-DESIGN.md 3g): what ran, what should have
  * happened, and what happened instead. Fixed rules on the recorded failure; no AI.
  */
-import { checksIn, failingCheck, gotText, type Check } from "@/lib/checks";
+import { checksIn, failingCheck, gotText, isRequest, type Check } from "@/lib/checks";
 import type { TestState } from "@/lib/run-state";
 
 /** A piece of the sentence; `code` pieces are shown in the code font. */
@@ -79,7 +79,6 @@ export function changedExpectations(test: Pick<TestState, "status" | "code" | "t
 }
 
 const firstLine = (s?: string) => (s ?? "").split("\n").find((l) => l.trim())?.trim() ?? "";
-const isRequest = (k: Check) => /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) /.test(k.input);
 
 export function shouldThrow(check?: Check): Part[] {
   const what = check?.expected.replace(/^throws\s+/, "");

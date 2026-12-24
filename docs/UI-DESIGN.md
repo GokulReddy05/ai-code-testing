@@ -320,6 +320,8 @@ The user's words: "when the test cases run we should be able to understand what 
 ## 6. Quality floor
 
 - Works down to 375px wide with no sideways scrolling.
+- One vertical scroll for the page's content (2026-12-24): the Your code view is as tall as its code, so the page's own scrollbar reaches the last line. Only the New test run editor and the sidebar's run list scroll by themselves, and the sidebar's scrollbar is `sidebar-text` so it can be seen.
+- Panels fill the content width (2026-12-24): the side margin is 12px (16px on a phone), with no empty right half on a wide screen. How the run went puts the chart and the steps side by side from 1280px; the failure notes and the GitHub form are as wide as their panel.
 - Visible keyboard focus. A whole run can be done with the keyboard alone.
 - Respects `prefers-reduced-motion`.
 - The `@axe-core/playwright` scan finds no serious problems.

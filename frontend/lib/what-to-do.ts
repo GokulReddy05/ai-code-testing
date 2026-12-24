@@ -2,7 +2,7 @@
  * What the user should do next, as one plain sentence (docs/UI-DESIGN.md 3i): per test, and for the
  * whole run. Fixed rules on the recorded result; no AI.
  */
-import { checksIn, failingCheck } from "@/lib/checks";
+import { checksIn, failingCheck, isRequest } from "@/lib/checks";
 import { countTests, type RunState, type TestState } from "@/lib/run-state";
 import { changedExpectations, shouldThrow, type Part } from "@/lib/why-failed";
 
@@ -22,7 +22,8 @@ export function whatToDo(test: TestInput): Part[] | null {
     if (check.kind === "throws") {
       return [t("If "), c(check.input), t(" should "), ...shouldThrow(check), t(", fix your code; the test stays as a check. If it should not, ignore this test.")];
     }
-    return [t("If "), c(check.expected), t(" is the right result for "), c(check.input), t(", fix your code; the test stays as a check. If it is not, ignore this test.")];
+    if (check.subject) return [t("If "), c(check.subject), t(" should be "), c(check.expected), t(" after "), c(check.input), t(", fix your code; the test stays as a check. If it should not, ignore this test.")];
+    return [t("If "), c(check.expected), t(isRequest(check) ? " is the right response to " : " is the right result for "), c(check.input), t(", fix your code; the test stays as a check. If it is not, ignore this test.")];
   }
   if (test.status === "failed") return [t("Nothing yet: wait for the AI's fix.")];
   if (test.status === "not-run") return [t("Make the file loadable on its own (install or fake the module it needs), then run it again.")];

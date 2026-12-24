@@ -261,10 +261,10 @@ describe("pasted ES-module code", () => {
     expect((mod.exports["square"] as (x: number) => number)(3)).toBe(9);
   });
 
-  it("leaves CommonJS alone and refuses files that import other modules", () => {
+  it("leaves CommonJS alone and refuses files that import other project files", () => {
     expect(looksLikeEsm(SOURCE)).toBe(false);
     expect(toCommonJs(SOURCE)).toBe(SOURCE);
-    expect(() => toCommonJs('import fs from "fs";\nexport const a = 1;')).toThrow(UnsupportedModuleError);
+    expect(() => toCommonJs('import { db } from "./db.js";\nexport const a = 1;')).toThrow(UnsupportedModuleError);
   });
 });
 

@@ -93,10 +93,23 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
   const call = callAt && callArgsFound ? `${callAt[0].replace(/\s*\($/, "")}(${callArgsFound.args.join(", ")})` : null;
   const setup = callArgsFound ? callArgsFound.args.filter((a) => objects.has(a)).map((a) => `${a} = ${objects.get(a)}`) : [];
 
-  const out: Check[] = [];
+  // `const res = await request(app).get('/users/1')`: a check on `res.body` is about that request.
+  const responses = new Map<string, { input: string; setup: string[] }>();
+  for (const m of code.matchAll(/\b(?:var|let|const)\s+(\w+)\s*=\s*await\s+request\s*\(\s*\w+\s*\)\s*\.(get|post|put|patch|delete|del|head|options)\s*\(\s*(['"`])([^'"`]*)\3/g)) {
+    responses.set(m[1]!, { input: requestText(m[2]!, m[4]!), setup: sentBody(code.slice(m.index! + m[0].length)) });
+  }
+
+  const found: Array<Check & { at: number }> = [];
+  let at = 0; // where the check stands in the code, so checks are listed in the order they run
+  const out = { push: (c: Check) => found.push({ ...c, at }) };
   const add = (input: string, expected: string, kind: Check["kind"] = "other") => {
-    if (!input || !expected || out.length >= 6) return;
+    if (!input || !expected) return;
     const shown = show(input);
+    const response = [...responses].find(([name]) => new RegExp(`\\b${name}\\.`).test(shown))?.[1];
+    if (response) {
+      out.push({ input: response.input, subject: shown, expected: squash(expected), kind, ...(response.setup.length ? { setup: response.setup } : {}) });
+      return;
+    }
     // A variable or field (no call in it), and the test does call the code: show that call as the input.
     if (call && !/\(/.test(shown)) out.push({ input: show(call), subject: shown, expected: squash(expected), kind, ...(setup.length ? { setup } : {}) });
     else out.push({ input: shown, expected: squash(expected), kind });
@@ -104,6 +117,7 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
 
   // node:assert
   for (const m of code.matchAll(/\bassert(?:\.(\w+))?\s*\(/g)) {
+    at = m.index!;
     const call = callArgs(code, m.index! + m[0].length - 1);
     if (!call) continue;
     const [a, b] = call.args;
@@ -117,6 +131,7 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
 
   // expect(x).toBe(y) and friends (Jest, Vitest)
   for (const m of code.matchAll(/(?<![.\w])expect\s*\(/g)) {
+    at = m.index!;
     const subject = callArgs(code, m.index! + m[0].length - 1);
     if (!subject) continue;
     const rest = /^\s*\.(not\.)?(\w+)\s*\(/.exec(code.slice(subject.end));
@@ -137,7 +152,7 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
 
   // supertest: request(app).get('/x').send(..).expect(200)
   for (const m of code.matchAll(/\.(get|post|put|patch|delete|del|head|options)\s*\(\s*(['"`])([^'"`]*)\2/g)) {
-    const method = m[1] === "del" ? "DELETE" : m[1]!.toUpperCase();
+    at = m.index!;
     const after = code.slice(m.index! + m[0].length);
     const until = after.search(/\brequest\s*\(|\bit\s*\(/);
     const chain = until >= 0 ? after.slice(0, until) : after;
@@ -148,9 +163,31 @@ export function checksIn(code: string | undefined, target?: string): Check[] {
       if (first && !/^(?:function|\(|async)/.test(first)) expects.push(c!.args.join(" "));
     }
     // A single status code is an exact check: the response had that status.
-    if (expects.length) add(`${method} ${m[3]}`, expects.map(squash).join(", "), expects.length === 1 && /^\d{3}$/.test(expects[0]!.trim()) ? "equal" : "other");
+    const setup = sentBody(chain);
+    if (expects.length) {
+      out.push({
+        input: requestText(m[1]!, m[3]!),
+        expected: expects.map(squash).join(", "),
+        kind: expects.length === 1 && /^\d{3}$/.test(expects[0]!.trim()) ? "equal" : "other",
+        ...(setup.length ? { setup } : {}),
+      });
+    }
   }
-  return out;
+  return found
+    .sort((a, b) => a.at - b.at)
+    .slice(0, 6)
+    .map(({ at: _at, ...c }) => c);
+}
+
+const requestText = (method: string, url: string) => `${method === "del" ? "DELETE" : method.toUpperCase()} ${url}`;
+
+/** The JSON a request sends, from its own `.send({...})`, e.g. ["body = { name: 'a' }"]. */
+function sentBody(chain: string): string[] {
+  const end = chain.search(/;|\brequest\s*\(/);
+  const own = end >= 0 ? chain.slice(0, end) : chain;
+  const m = /\.send\s*\(/.exec(own);
+  const sent = m ? callArgs(own, m.index + m[0].length - 1)?.args[0] : undefined;
+  return sent ? [`body = ${squash(sent)}`] : [];
 }
 
 /** What the code actually gave for one check, as far as the run tells us. */
@@ -169,8 +206,14 @@ export function gotText(f: Failure): string | null {
   return f.assertion?.actual ?? null;
 }
 
+/** The check sends an HTTP request, e.g. `GET /users`. */
+export const isRequest = (c: Pick<Check, "input">) => /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) /.test(c.input);
+
 /** Which check failed: the one whose expected value is the runner's, else the first. */
 export function failingCheck(checks: readonly Check[], f: Failure): number {
+  // supertest: `expected 404 "Not Found", got 200 "OK"` is about a request, not about an assert on its body.
+  const status = /^expected (\d{3}) "/.exec((f.message ?? "").trim())?.[1];
+  if (status) return Math.max(0, checks.findIndex((c) => !c.subject && isRequest(c) && new RegExp(`\\b${status}\\b`).test(c.expected)));
   if (!f.assertion) return 0;
   const want = bare(f.assertion.expected);
   return Math.max(0, checks.findIndex((c) => bare(c.expected) === want || (c.kind === "other" && bare(c.expected).endsWith(want))));
